@@ -1,0 +1,7 @@
+# Messages d'erreur de l'API en français (validation, sécurité).
+framework:
+    default_locale: fr
+    enabled_locales: ['fr']
+    translator:
+        default_path: '%kernel.project_dir%/translations'
+        fallbacks: ['fr']

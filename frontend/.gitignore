@@ -1,0 +1,12 @@
+# Dépendances et builds
+node_modules/
+dist/
+dev-dist/
+coverage/
+# Environnement local (adresses d'API)
+.env
+.env.local
+# Éditeurs
+.vscode/
+.idea/
+*.log

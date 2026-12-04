@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DépôtPro — Guide de démarrage des fonctionnalités</title>
+<style>
+:root{--bg:#F3F5F4;--card:#FFF;--ink:#14211C;--muted:#56636B;--line:#E3E8E6;--side:#10231C;--sidetxt:#C9DAD2;
+--green:#0F7B5F;--green-d:#0B5E48;--green-s:#E3F3EC;--amber:#9A5800;--amber-s:#FBF0DF}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+.layout{display:flex;min-height:100vh}
+nav.toc{width:270px;flex:none;background:var(--side);color:var(--sidetxt);padding:22px 16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:#1FA97A;display:grid;place-items:center;color:#06261B;font-weight:800}
+.brand{font-weight:700;font-size:18px;color:#fff;line-height:1.1}.brand small{display:block;font-weight:400;font-size:12px;color:#9DB8AC}
+nav.toc ul{list-style:none;margin:0;padding:0}nav.toc li a{display:block;padding:6px 10px;border-radius:7px;color:var(--sidetxt);text-decoration:none;font-size:14px}
+nav.toc li a:hover{background:#18332A;color:#fff}nav.toc ul ul a{padding-left:24px;font-size:13px;color:#9DB8AC}
+nav.toc .autres{margin-top:18px;border-top:1px solid #23423A;padding-top:12px;font-size:13px}nav.toc .autres a{color:#7FD3B1}
+main{flex:1;min-width:0;padding:32px clamp(16px,4vw,56px)}
+article{max-width:900px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px clamp(18px,4vw,44px)}
+h1{font-size:30px;margin:0 0 10px;color:var(--green-d)}h2{font-size:23px;margin:38px 0 12px;padding-top:12px;border-top:2px solid var(--green-s)}
+h3{font-size:18px;margin:26px 0 8px}h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.01em;scroll-margin-top:16px}
+a{color:var(--green)}code{background:#EEF1F0;border-radius:5px;padding:1px 6px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:14px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--green-s);color:var(--green-d)}tr:nth-child(even) td{background:#FAFBFB}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--amber-s);border-left:4px solid var(--amber);border-radius:0 8px 8px 0}blockquote p{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}li{margin:4px 0}
+.retour{position:fixed;right:18px;bottom:18px;background:var(--green);color:#fff;border-radius:999px;padding:9px 14px;text-decoration:none;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+footer{max-width:900px;margin:16px auto 0;color:var(--muted);font-size:12px;text-align:center}
+@media (max-width:860px){.layout{display:block}nav.toc{position:static;width:auto;height:auto}}
+@media print{nav.toc,.retour{display:none}body{background:#fff}main{padding:0}article{border:0;padding:0}h2{break-after:avoid}table,blockquote{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Sommaire">
+<div class="logo"><div class="logo-mark">D</div><div class="brand">DépôtPro<small>Documentation utilisateur</small></div></div>
+<ul><li><a href="#vue-densemble">Vue d'ensemble</a><ul></ul></li><li><a href="#etape-1-creer-le-depot-equipe-depotpro">Étape 1 — Créer le dépôt (équipe DépôtPro)</a><ul></ul></li><li><a href="#etape-2-premiere-connexion-du-proprietaire">Étape 2 — Première connexion du propriétaire</a><ul></ul></li><li><a href="#etape-3-parametrer-le-depot-proprietaire-ou-gerant">Étape 3 — Paramétrer le dépôt (propriétaire ou gérant)</a><ul></ul></li><li><a href="#etape-4-creer-lequipe">Étape 4 — Créer l'équipe</a><ul></ul></li><li><a href="#etape-5-enregistrer-les-appareils">Étape 5 — Enregistrer les appareils</a><ul></ul></li><li><a href="#etape-6-demarrer-le-stock">Étape 6 — Démarrer le stock</a><ul></ul></li><li><a href="#etape-7-enregistrer-les-clients-a-credit">Étape 7 — Enregistrer les clients à crédit</a><ul></ul></li><li><a href="#fonctionnement-au-quotidien">Fonctionnement au quotidien</a><ul><li><a href="#la-journee-type">La journée type</a></li><li><a href="#la-consigne-des-casiers">La consigne des casiers</a></li><li><a href="#le-credit-client">Le crédit client</a></li><li><a href="#mobile-money">Mobile money</a></li><li><a href="#hors-ligne">Hors ligne</a></li><li><a href="#controles-anti-fuite-integres">Contrôles anti-fuite intégrés</a></li></ul></li><li><a href="#aide-et-assistance">Aide et assistance</a><ul></ul></li><li><a href="#comptes-de-demonstration-environnement-de-test">Comptes de démonstration (environnement de test)</a><ul></ul></li></ul>
+<div class="autres"><div><a href="tutoriel-par-profil.html">Tutoriel par profil</a></div></div>
+</nav>
+<main>
+<article>
+<h1 id="depotpro-guide-de-demarrage-des-fonctionnalites">DépôtPro — Guide de démarrage des fonctionnalités</h1>
+<p>Ce guide décrit <strong>dans quel ordre</strong> mettre en service un dépôt dans DépôtPro, puis comment démarrer chaque fonctionnalité. Pour le détail des écrans de chaque profil, voir le <a href="tutoriel-par-profil.html">tutoriel par profil</a>.</p>
+<hr>
+<h2 id="vue-densemble">Vue d'ensemble</h2>
+<p>DépôtPro gère un dépôt de boissons de bout en bout :</p>
+<table>
+<thead>
+<tr>
+<th>Fonctionnalité</th>
+<th>Ce qu'elle apporte</th>
+<th>Qui s'en sert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Comptes et codes</strong></td>
+<td>Un code personnel à 4 chiffres par utilisateur : chaque opération est attribuée</td>
+<td>Tout le monde</td>
+</tr>
+<tr>
+<td><strong>Vente</strong></td>
+<td>Ticket, consigne des casiers, espèces / MTN MoMo / Moov Money / crédit</td>
+<td>Vendeur, gérant</td>
+</tr>
+<tr>
+<td><strong>Caisse</strong></td>
+<td>Ouverture, clôture, écart calculé par le système</td>
+<td>Vendeur, gérant</td>
+</tr>
+<tr>
+<td><strong>Stock plein et vides</strong></td>
+<td>Deux stocks suivis séparément, journal de chaque mouvement</td>
+<td>Magasinier, gérant</td>
+</tr>
+<tr>
+<td><strong>Réception fournisseur</strong></td>
+<td>Comptage à l'aveugle, écart avec le facturé</td>
+<td>Magasinier → gérant</td>
+</tr>
+<tr>
+<td><strong>Inventaire</strong></td>
+<td>Comptage à l'aveugle, écarts motivés et valorisés</td>
+<td>Magasinier → gérant</td>
+</tr>
+<tr>
+<td><strong>Casse</strong></td>
+<td>Déclaration immédiate, comptée dans les pertes</td>
+<td>Magasinier</td>
+</tr>
+<tr>
+<td><strong>Clients et crédits</strong></td>
+<td>Dette en argent et en casiers, plafond, relances WhatsApp</td>
+<td>Gérant (vendeur en lecture)</td>
+</tr>
+<tr>
+<td><strong>Alertes</strong></td>
+<td>Écarts, stock bas, plafond, hors horaires, code oublié… dans l'appli et par WhatsApp</td>
+<td>Gérant, propriétaire</td>
+</tr>
+<tr>
+<td><strong>Rapports</strong></td>
+<td>CA, marge, pertes, emballages, vendeurs, export CSV ; vue multi-dépôts</td>
+<td>Gérant, propriétaire</td>
+</tr>
+<tr>
+<td><strong>Hors ligne</strong></td>
+<td>Vente, réception, inventaire et casse sans réseau ; envoi automatique ensuite</td>
+<td>Tout le monde sur le terrain</td>
+</tr>
+<tr>
+<td><strong>Assistance</strong></td>
+<td>L'équipe DépôtPro ouvre votre espace en lecture seule, avec motif et traçabilité</td>
+<td>Support, propriétaire (contrôle)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="etape-1-creer-le-depot-equipe-depotpro">Étape 1 — Créer le dépôt (équipe DépôtPro)</h2>
+<p>Le <strong>Super-admin</strong> :</p>
+<ol>
+<li><strong>Dépôts</strong> → <strong>Nouveau dépôt</strong> : nom, ville, téléphone, consigne d'un casier (3 600 FCFA par défaut).</li>
+<li>Renseigne le <strong>propriétaire</strong> : nom, téléphone, <strong>code provisoire à 4 chiffres</strong> (proposé automatiquement).</li>
+<li><strong>Créer</strong> : le dépôt, le compte propriétaire et un <strong>abonnement d'essai</strong> sont créés. Le propriétaire reçoit son code provisoire par WhatsApp.</li>
+<li><strong>Abonnements</strong> : choisit le pack (Essentiel, Contrôle, Premium) une fois l'essai terminé.</li>
+<li><strong>Comptes plateforme</strong> → confie le dépôt à un <strong>Support</strong> pour l'assistance.</li>
+</ol>
+<hr>
+<h2 id="etape-2-premiere-connexion-du-proprietaire">Étape 2 — Première connexion du propriétaire</h2>
+<ol>
+<li>Le propriétaire se connecte avec son téléphone et le code provisoire.</li>
+<li>L'application lui fait <strong>choisir son code personnel</strong> (4 chiffres, ni <code>0000</code> ni <code>1234</code>).</li>
+<li>Il arrive sur son <strong>Tableau de bord</strong>.</li>
+</ol>
+<hr>
+<h2 id="etape-3-parametrer-le-depot-proprietaire-ou-gerant">Étape 3 — Paramétrer le dépôt (propriétaire ou gérant)</h2>
+<p><strong>Paramètres</strong> :</p>
+<ol>
+<li><strong>Informations</strong> : nom, ville, téléphone, IFU, RCCM (repris sur les tickets et bons).</li>
+<li><strong>Consigne et équipes</strong> :
+   - <strong>Consigne d'un casier (FCFA)</strong> ;
+   - <strong>Délai de retour des emballages (jours)</strong> accordé aux clients ;
+   - <strong>Horaires des équipes</strong> (ex. jour <code>07:00-19:00</code>, soir <code>19:00-23:30</code>) : une vente hors de ces horaires déclenche une alerte.</li>
+<li><strong>Catalogue &amp; prix</strong> : les produits du <strong>catalogue commun</strong> sont déjà proposés ; fixez le <strong>prix de vente</strong> et le <strong>prix d'achat</strong> de chacun. Ajoutez les produits propres au dépôt si besoin. Chaque changement de prix est historisé.</li>
+<li><strong>Alertes</strong> : cochez les alertes à recevoir par WhatsApp (stock bas, écarts, plafond, annulation de ticket, <strong>code oublié</strong>…), saisissez les <strong>numéros destinataires</strong> et l'<strong>heure d'envoi du rapport journalier</strong>.</li>
+</ol>
+<hr>
+<h2 id="etape-4-creer-lequipe">Étape 4 — Créer l'équipe</h2>
+<p><strong>Utilisateurs</strong> → <strong>Nouveau compte</strong> :</p>
+<table>
+<thead>
+<tr>
+<th>Qui crée</th>
+<th>Peut créer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Propriétaire</td>
+<td>Gérants, vendeurs, magasiniers</td>
+</tr>
+<tr>
+<td>Gérant</td>
+<td>Vendeurs, magasiniers</td>
+</tr>
+</tbody>
+</table>
+<p>Pour chaque compte : prénom, nom, téléphone, rôle, équipe (jour / soir), <strong>code provisoire</strong> (proposé automatiquement). La personne reçoit le code par WhatsApp et choisit son code à la première connexion.</p>
+<p><strong>Comment fonctionne le code d'accès :</strong></p>
+<ul>
+<li>Chaque utilisateur a <strong>son</strong> code à 4 chiffres : il sert à se connecter <strong>et</strong> à rouvrir l'application sans réseau.</li>
+<li><strong>Première connexion</strong> ou <strong>code réinitialisé</strong> : l'application impose le choix d'un nouveau code avant tout le reste.</li>
+<li><strong>Code oublié</strong> : l'utilisateur touche « Code oublié ? » et saisit son téléphone. Son responsable voit le badge <strong>Code demandé</strong> (et une alerte) et touche <strong>Réinitialiser le code</strong>. L'ancien code cesse aussitôt de fonctionner, même hors ligne.</li>
+<li><strong>Session de 4 heures</strong> à partir de la connexion ; ensuite, l'utilisateur retape son code.</li>
+<li>5 codes faux de suite bloquent la connexion 15 minutes.</li>
+</ul>
+<hr>
+<h2 id="etape-5-enregistrer-les-appareils">Étape 5 — Enregistrer les appareils</h2>
+<p>Sur <strong>chaque</strong> téléphone ou tablette du dépôt :</p>
+<ol>
+<li>Ouvrez DépôtPro et installez-le : <strong>Mon compte</strong> → <strong>Installer DépôtPro sur cet appareil</strong>.</li>
+<li>Le gérant se connecte sur l'appareil → <strong>Appareils</strong> → <strong>Enregistrer cet appareil</strong> : libellé (« Caisse 1 ») et <strong>préfixe des tickets</strong> (<code>C1</code>).</li>
+<li>Reconnectez-vous : les tickets de cet appareil seront numérotés <code>C1-000001</code>, <code>C1-000002</code>…</li>
+</ol>
+<p>Un appareil enregistré garde les codes de l'équipe pour le <strong>déverrouillage hors ligne</strong>. Un appareil perdu ou volé se <strong>désactive</strong> dans <strong>Appareils</strong> : il ne peut plus rien envoyer.</p>
+<hr>
+<h2 id="etape-6-demarrer-le-stock">Étape 6 — Démarrer le stock</h2>
+<ol>
+<li><strong>Seuils</strong> : dans <strong>Stocks &amp; emballages</strong>, fixez pour chaque produit le <strong>seuil</strong> (en casiers) sous lequel une alerte « stock bas » part.</li>
+<li><strong>Stock de départ</strong> : faites faire un <strong>inventaire complet</strong> par le magasinier (pleins et vides comptés), puis validez-le dans <strong>Validations</strong>. Chaque écart demande un motif : pour ce premier comptage, choisissez <strong>Erreur de saisie</strong>. Le stock du dépôt devient égal au comptage.<blockquote>
+<p>Il n'y a pas encore d'écran dédié à la saisie du stock initial : l'inventaire en tient lieu.</p>
+</blockquote>
+</li>
+<li><strong>Fournisseurs</strong> : SOBEBRA et les autres fournisseurs se choisissent à la réception.</li>
+</ol>
+<hr>
+<h2 id="etape-7-enregistrer-les-clients-a-credit">Étape 7 — Enregistrer les clients à crédit</h2>
+<p><strong>Clients &amp; crédits</strong> → <strong>Nouveau client</strong> : nom, type (maquis, bar, hôtel…), quartier, téléphone, <strong>plafond de crédit</strong>.</p>
+<ul>
+<li>Seuls les clients enregistrés peuvent acheter <strong>à crédit</strong> ou faire <strong>inscrire des casiers au compte</strong>.</li>
+<li>Le <strong>client comptoir</strong> paie toujours comptant, consigne comprise.</li>
+</ul>
+<hr>
+<h2 id="fonctionnement-au-quotidien">Fonctionnement au quotidien</h2>
+<h3 id="la-journee-type">La journée type</h3>
+<table>
+<thead>
+<tr>
+<th>Moment</th>
+<th>Qui</th>
+<th>Quoi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ouverture</td>
+<td>Vendeur</td>
+<td><strong>Ma caisse</strong> → <strong>Ouvrir la caisse</strong> avec le fond de caisse</td>
+</tr>
+<tr>
+<td>Matin</td>
+<td>Gérant / propriétaire</td>
+<td><strong>Tableau de bord</strong> et <strong>Alertes</strong> de la nuit</td>
+</tr>
+<tr>
+<td>Toute la journée</td>
+<td>Vendeur</td>
+<td><strong>Nouvelle vente</strong> : produits, vides rapportés, consigne, paiement</td>
+</tr>
+<tr>
+<td>Livraison</td>
+<td>Magasinier</td>
+<td><strong>Réception</strong> : compte les casiers, vides rendus, photo du bon</td>
+</tr>
+<tr>
+<td>Après livraison</td>
+<td>Gérant</td>
+<td><strong>Validations</strong> → valide la réception (le stock bouge à ce moment-là)</td>
+</tr>
+<tr>
+<td>Au besoin</td>
+<td>Magasinier</td>
+<td><strong>Casse</strong></td>
+</tr>
+<tr>
+<td>Au besoin</td>
+<td>Gérant</td>
+<td><strong>Clients &amp; crédits</strong> : encaisser une dette, retour d'emballages, relance WhatsApp</td>
+</tr>
+<tr>
+<td>Fin de vacation</td>
+<td>Vendeur</td>
+<td><strong>Ma caisse</strong> : espèces comptées → clôture (justification au-delà de 5 000 FCFA d'écart)</td>
+</tr>
+<tr>
+<td>Fin de vacation</td>
+<td>Gérant</td>
+<td><strong>Caisse</strong> → <strong>Valider la caisse</strong></td>
+</tr>
+<tr>
+<td>Soir</td>
+<td>Propriétaire</td>
+<td>Reçoit le <strong>rapport journalier</strong> par WhatsApp</td>
+</tr>
+<tr>
+<td>Chaque semaine (conseillé)</td>
+<td>Magasinier → gérant</td>
+<td><strong>Inventaire</strong> à l'aveugle, puis validation avec motifs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="la-consigne-des-casiers">La consigne des casiers</h3>
+<p>À chaque vente de produits consignés : casiers sortis − vides rapportés = <strong>casiers manquants</strong>.</p>
+<ul>
+<li><strong>Payer la consigne</strong> : le client paie les casiers manquants (consigne du dépôt × nombre).</li>
+<li><strong>Inscrire au compte</strong> : les casiers manquants sont dus par le client (client enregistré uniquement).</li>
+<li>Un client qui rapporte plus de vides que nécessaire : un <strong>retour de casiers</strong> est inscrit à son compte.</li>
+<li>L'eau en pack (non consignée) n'a pas de vides.</li>
+</ul>
+<h3 id="le-credit-client">Le crédit client</h3>
+<ul>
+<li>Le <strong>plafond</strong> de chaque client limite sa dette. Au-delà, la vente à crédit est refusée ; seul un gérant peut la forcer, avec un motif.</li>
+<li>Un client passe <strong>en retard</strong> quand sa plus ancienne dette a plus de 10 jours.</li>
+<li><strong>Relancer (WhatsApp)</strong> envoie un rappel au client.</li>
+</ul>
+<h3 id="mobile-money">Mobile money</h3>
+<p>Pour un paiement MTN MoMo ou Moov Money, le vendeur saisit le <strong>numéro de transaction</strong>. Le système rapproche automatiquement les paiements toutes les 5 minutes ; un paiement non confirmé à la clôture déclenche une alerte.</p>
+<h3 id="hors-ligne">Hors ligne</h3>
+<ul>
+<li>Vente, réception, inventaire, casse et clôture de caisse fonctionnent <strong>sans réseau</strong> : l'opération est gardée sur l'appareil et part toute seule au retour du réseau.</li>
+<li>Les contrôles (stock, plafond) sont refaits par le serveur à l'arrivée : en cas de problème, une <strong>alerte</strong> prévient le gérant plutôt que de perdre l'opération.</li>
+<li>L'application se rouvre sans réseau avec le <strong>code à 4 chiffres</strong>.</li>
+<li>La validation d'un inventaire, elle, se fait <strong>en ligne</strong>.</li>
+</ul>
+<h3 id="controles-anti-fuite-integres">Contrôles anti-fuite intégrés</h3>
+<ul>
+<li><strong>Comptage à l'aveugle</strong> : le magasinier ne voit ni le stock théorique ni les quantités facturées.</li>
+<li><strong>Validation par une autre personne</strong> que le compteur.</li>
+<li><strong>Motif obligatoire</strong> pour chaque écart d'inventaire, valorisé en FCFA.</li>
+<li><strong>Écart de caisse</strong> calculé par le système, justification au-delà de 5 000 FCFA.</li>
+<li><strong>Rien ne s'efface</strong> : un ticket annulé reste visible, avec son motif et son auteur.</li>
+<li><strong>Journal d'audit</strong> : qui a fait quoi, avant / après.</li>
+<li><strong>Code personnel</strong> : chaque opération est signée par son auteur ; partager son code, c'est signer à la place d'un autre.</li>
+</ul>
+<hr>
+<h2 id="aide-et-assistance">Aide et assistance</h2>
+<ul>
+<li><strong>Un utilisateur bloqué</strong> : son gérant ou son propriétaire peut réinitialiser son code (<strong>Utilisateurs</strong> → <strong>Réinitialiser le code</strong>).</li>
+<li><strong>Un propriétaire bloqué</strong> : « Code oublié ? » → l'équipe DépôtPro réinitialise son code.</li>
+<li><strong>Un problème dans l'application</strong> : contactez l'équipe DépôtPro. Un agent Support peut ouvrir votre espace <strong>en lecture seule</strong> pendant 30 minutes, avec un motif ; chaque intervention est visible par le propriétaire dans <strong>Interventions support</strong>.</li>
+</ul>
+<hr>
+<h2 id="comptes-de-demonstration-environnement-de-test">Comptes de démonstration (environnement de test)</h2>
+<table>
+<thead>
+<tr>
+<th>Profil</th>
+<th>Téléphone</th>
+<th>Secret</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Super-admin</td>
+<td><code>90 00 00 01</code></td>
+<td>mot de passe <code>DepotPro2026!</code></td>
+</tr>
+<tr>
+<td>Support</td>
+<td><code>90 00 00 02</code></td>
+<td>mot de passe <code>DepotPro2026!</code></td>
+</tr>
+<tr>
+<td>Propriétaire</td>
+<td><code>97 00 00 01</code></td>
+<td>code <code>2580</code></td>
+</tr>
+<tr>
+<td>Gérant (Fifadji)</td>
+<td><code>97 00 00 02</code></td>
+<td>code <code>2580</code></td>
+</tr>
+<tr>
+<td>Vendeuse (Fifadji)</td>
+<td><code>97 00 00 03</code></td>
+<td>code <code>2580</code></td>
+</tr>
+<tr>
+<td>Magasinier (Fifadji)</td>
+<td><code>97 00 00 04</code></td>
+<td>code <code>2580</code></td>
+</tr>
+<tr>
+<td>Gérante (Calavi)</td>
+<td><code>97 00 00 05</code></td>
+<td>code <code>2580</code></td>
+</tr>
+<tr>
+<td>Vendeur (Calavi)</td>
+<td><code>97 00 00 06</code></td>
+<td>code <code>2580</code></td>
+</tr>
+</tbody>
+</table>
+</article>
+<footer>DépôtPro · document généré depuis guide-demarrage-fonctionnalites.md · imprimable (Ctrl+P)</footer>
+</main>
+</div>
+<a class="retour" href="#">↑ Haut de page</a>
+</body>
+</html>

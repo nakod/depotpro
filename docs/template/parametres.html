@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paramètres · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<body data-page="parametres" data-menu="" data-roles="manager">
+<div data-layout>
+
+  <div class="head">
+    <div><h1>Paramètres</h1><p>Réglages du site, des paiements, du crédit et des alertes.</p></div>
+    <button type="button" class="btn pri big" id="save"><span data-ico="check"></span>Enregistrer</button>
+  </div>
+
+  <div class="tabs" id="ptabs" role="tablist" aria-label="Rubriques"></div>
+
+  <div data-panel="site" class="split">
+    <section class="card"><h2>Le site</h2><p class="sub">Imprimé sur les tickets et les bons.</p>
+      <div class="grid2">
+        <div class="field"><label for="p-nom">Nom du site *</label><input class="input" id="p-nom"></div>
+        <div class="field"><label for="p-ville">Ville, quartier</label><input class="input" id="p-ville" value="Akpakpa, Cotonou"></div>
+        <div class="field"><label for="p-tel">Téléphone</label><input class="input" id="p-tel" inputmode="tel" value="+229 01 97 00 00 00"></div>
+        <div class="field"><label for="p-ifu">N° IFU</label><input class="input" id="p-ifu" value="3202600000000"></div>
+      </div>
+    </section>
+    <section class="card"><h2>Horaires</h2><p class="sub">Une caisse ouverte après l'heure de fermeture déclenche une alerte.</p>
+      <div class="grid2">
+        <div class="field"><label for="p-ouv">Ouverture</label><input class="input" id="p-ouv" type="time" value="07:00"></div>
+        <div class="field"><label for="p-fer">Fermeture</label><input class="input" id="p-fer" type="time" value="21:00"></div>
+      </div>
+    </section>
+  </div>
+
+  <div data-panel="paiements" class="split" hidden>
+    <section class="card"><h2>Modes acceptés</h2><p class="sub">Ceux qui apparaissent au paiement d'une vente.</p>
+      <label class="chk"><input type="checkbox" checked disabled><span>Espèces</span></label>
+      <label class="chk"><input type="checkbox" checked><span>MTN MoMo</span></label>
+      <label class="chk"><input type="checkbox" checked><span>Moov Money</span></label>
+      <label class="chk"><input type="checkbox" checked><span>Vente à crédit (clients enregistrés)</span></label>
+    </section>
+    <section class="card"><h2>Numéros marchands</h2><p class="sub">Pour rapprocher les paiements mobiles à la clôture.</p>
+      <div class="field"><label for="p-mtn">MTN MoMo</label><input class="input" id="p-mtn" inputmode="tel" value="+229 01 97 00 00 10"></div>
+      <div class="field"><label for="p-moov">Moov Money</label><input class="input" id="p-moov" inputmode="tel" value="+229 01 95 00 00 11"></div>
+      <div class="field"><label for="p-fond">Fond de caisse habituel (FCFA)</label><input class="input" id="p-fond" inputmode="numeric" value="50000"></div>
+    </section>
+  </div>
+
+  <div data-panel="credit" class="split" hidden>
+    <section class="card"><h2>Vente à crédit</h2><p class="sub">Le plafond de chaque client se règle dans sa fiche.</p>
+      <label class="chk"><input type="checkbox" checked><span>Bloquer la vente au-delà du plafond (le gérant peut l'accepter avec un motif)</span></label>
+      <div class="field"><label for="p-delai">Relancer un client après (jours)</label><input class="input" id="p-delai" inputmode="numeric" value="10"></div>
+    </section>
+    <section class="card"><h2>Consigne des casiers</h2><p class="sub">Facturée quand un client ne rend pas ses casiers vides.</p>
+      <div class="field"><label for="p-cons">Consigne d'un casier (FCFA)</label><input class="input" id="p-cons" inputmode="numeric"></div>
+    </section>
+  </div>
+
+  <div data-panel="alertes" class="split" hidden>
+    <section class="card"><h2>Alertes WhatsApp</h2><p class="sub">Envoyées au propriétaire et au gérant.</p>
+      <label class="chk"><input type="checkbox" checked><span>Stock sous le seuil</span></label>
+      <label class="chk"><input type="checkbox" checked><span>Écart d'inventaire validé</span></label>
+      <label class="chk"><input type="checkbox" checked><span>Écart de caisse à la clôture</span></label>
+      <label class="chk"><input type="checkbox" checked><span>Vente annulée</span></label>
+      <label class="chk"><input type="checkbox"><span>Plafond de crédit dépassé</span></label>
+    </section>
+    <section class="card"><h2>Destinataires</h2><p class="sub">Numéros WhatsApp.</p>
+      <div class="field"><label for="p-wa1">Propriétaire</label><input class="input" id="p-wa1" inputmode="tel" value="+229 01 97 11 22 33"></div>
+      <div class="field"><label for="p-wa2">Gérant</label><input class="input" id="p-wa2" inputmode="tel" value="+229 01 96 44 55 66"></div>
+      <div class="field"><label for="p-h">Heure du résumé de la journée</label><input class="input" id="p-h" type="time" value="21:30"></div>
+    </section>
+  </div>
+
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

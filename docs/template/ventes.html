@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventes · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<!-- Liste des ventes (points 8 et 12) : cartes de statut qui filtrent, recherche, bouton « Nouvelle vente » en haut à droite. -->
+<body data-page="ventes-liste" data-menu="ventes" data-roles="seller manager">
+<div data-layout>
+
+  <div class="head">
+    <div>
+      <h1>Ventes</h1>
+      <p id="sub">Ventes du site</p>
+    </div>
+    <a class="btn pri big" href="nouvelle-vente.html"><span data-ico="plus"></span>Nouvelle vente</a>
+  </div>
+
+  <div id="cash-banner"></div>
+
+  <div class="stats" id="stats" aria-label="Filtrer par statut"></div>
+
+  <div class="toolbar">
+    <div class="search"><span data-ico="search"></span><label class="sr" for="q">Rechercher</label><input class="input" id="q" placeholder="N° de ticket ou client"></div>
+    <label class="sr" for="f-periode">Période</label>
+    <select class="input" id="f-periode" style="width:auto"><option>Aujourd'hui</option><option>Hier</option><option>7 derniers jours</option><option>Ce mois</option></select>
+    <label class="sr" for="f-par">Vendeur</label>
+    <select class="input" id="f-par" style="width:auto" hidden><option value="">Tous les vendeurs</option><option>Arnaud K.</option><option>Sandra H.</option><option>Koffi A.</option></select>
+  </div>
+
+  <div class="tbl" id="tbl"></div>
+
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/ventes.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventaire · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<!-- Liste des inventaires (point 21) : « À valider » et « À recompter » remplacent la page Validations ;
+     validation par une autre personne que le compteur, motif par écart ou renvoi en recomptage. -->
+<body data-page="inventaire-liste" data-menu="inventaire" data-roles="storekeeper manager">
+<div data-layout>
+
+  <div class="head">
+    <div>
+      <h1>Inventaire</h1>
+      <p id="sub">Comptages du site</p>
+    </div>
+    <a class="btn pri big" href="nouvel-inventaire.html"><span data-ico="plus"></span>Nouvel inventaire</a>
+  </div>
+
+  <div class="banner info" id="note"></div>
+
+  <div class="stats" id="stats" aria-label="Filtrer par statut"></div>
+
+  <div class="toolbar">
+    <div class="search"><span data-ico="search"></span><label class="sr" for="q">Rechercher</label><input class="input" id="q" placeholder="N° d'inventaire, catégorie, zone ou compteur"></div>
+  </div>
+
+  <div class="tbl" id="tbl"></div>
+
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/inventaire.js"></script>
+</body>
+</html>

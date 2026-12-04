@@ -1,0 +1,33 @@
+{# Rapport de caisse. Variables : r (CaisseService::rapport), session. #}
+{% extends 'pdf/base.html.twig' %}
+{% block content %}
+    <h1>Rapport de caisse</h1>
+    <div class="muted">{{ r.seller }} · ouverte le {{ r.openedAt|date('d/m/Y H:i') }}{% if r.closedAt %} · clôturée le {{ r.closedAt|date('d/m/Y H:i') }}{% endif %}</div>
+    <table class="t">
+        <tr><th>Mode</th><th class="num">Attendu</th></tr>
+        <tr><td>Espèces (fond {{ r.openingFloat|number_format(0, ',', ' ') }} inclus)</td><td class="num">{{ r.expected.cash|number_format(0, ',', ' ') }}</td></tr>
+        <tr><td>MTN MoMo</td><td class="num">{{ r.expected.mtn_momo|number_format(0, ',', ' ') }}</td></tr>
+        <tr><td>Moov Money</td><td class="num">{{ r.expected.moov_money|number_format(0, ',', ' ') }}</td></tr>
+        <tr><td>Virement</td><td class="num">{{ r.expected.bank_transfer|number_format(0, ',', ' ') }}</td></tr>
+        <tr><td>Ventes à crédit</td><td class="num">{{ r.expected.credit|number_format(0, ',', ' ') }}</td></tr>
+    </table>
+    <table class="t">
+        <tr><td>Espèces comptées</td><td class="num">{{ r.countedCash is null ? '—' : r.countedCash|number_format(0, ',', ' ') }}</td></tr>
+        <tr class="tot"><td>Écart</td><td class="num {{ r.discrepancy is not null and r.discrepancy < 0 ? 'rouge' : 'vert' }}">{{ r.discrepancy is null ? '—' : r.discrepancy|number_format(0, ',', ' ') }}</td></tr>
+        {% if r.justification %}<tr><td colspan="2">Justification : {{ r.justification }}</td></tr>{% endif %}
+    </table>
+    <h1 style="margin-top:12pt">Activité</h1>
+    <table class="t">
+        <tr><td>Nombre de ventes</td><td class="num">{{ r.salesCount }}</td></tr>
+        <tr><td>Chiffre d'affaires</td><td class="num">{{ r.revenue|number_format(0, ',', ' ') }}</td></tr>
+        <tr><td>Casiers consignés sortis / vides rendus</td><td class="num">{{ r.crateFlows.depositsOut }} / {{ r.crateFlows.returnedEmpty }}</td></tr>
+        <tr><td>Consigne encaissée</td><td class="num">{{ r.crateFlows.depositPaid|number_format(0, ',', ' ') }}</td></tr>
+        <tr><td>Casiers mis au compte des clients</td><td class="num">{{ r.crateFlows.cratesOnAccount }}</td></tr>
+    </table>
+    {% if r.creditSales %}
+        <h1 style="margin-top:12pt">Ventes à crédit</h1>
+        <table class="t"><tr><th>Ticket</th><th>Client</th><th class="num">Montant</th></tr>
+        {% for v in r.creditSales %}<tr><td>{{ v.sale }}</td><td>{{ v.customer }}</td><td class="num">{{ v.amount|number_format(0, ',', ' ') }}</td></tr>{% endfor %}
+        </table>
+    {% endif %}
+{% endblock %}

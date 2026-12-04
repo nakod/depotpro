@@ -1,0 +1,25 @@
+# --- Symfony : environnement local et fichiers générés ---
+/.env
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+
+# --- Clés JWT (générées par lexik:jwt:generate-keypair, propres à chaque serveur) ---
+/config/jwt/*.pem
+
+# --- Tests ---
+/phpunit.xml
+/.phpunit.cache/
+
+# --- Outils ---
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+
+# --- Dumps SQL et environnements Postman « live » (données réelles) ---
+*.sql
+!/docs/sql/*.sql
+/docs/postman/*live*.json

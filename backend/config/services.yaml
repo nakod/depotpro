@@ -1,0 +1,58 @@
+imports:
+    - { resource: params.yaml }
+
+parameters:
+    app.url: '%env(default:app.url_defaut:APP_URL)%'
+    app.url_defaut: 'http://localhost/depotpro/backend/public/'
+    env(WHATSAPP_API_URL): ''
+    env(WHATSAPP_API_TOKEN): ''
+    env(MOMO_API_URL): ''
+    env(MOMO_API_KEY): ''
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $impersonationTtl: '%app.impersonation_ttl%'
+            $ecartHorlogeTolere: '%app.ecart_horloge_tolere%'
+            $consigneCasierDefaut: '%app.consigne_casier_defaut%'
+            $mediaUrlTtl: '%app.media_url_ttl%'
+            $projectDir: '%kernel.project_dir%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Enum/'
+            - '../src/Dto/'
+            - '../src/ApiResource/'
+            - '../src/Kernel.php'
+
+    # Ajoute les groupes de lecture selon le rôle (prix d'achat, marges).
+    App\Serializer\RoleContextBuilder:
+        decorates: api_platform.serializer.context_builder
+        arguments: ['@App\Serializer\RoleContextBuilder.inner']
+
+    # Services externes : implémentation réelle si l'URL est renseignée, sinon Fake.
+    App\Service\Messaging\WhatsAppSenderInterface:
+        factory: ['@App\Service\Messaging\WhatsAppSenderFactory', 'create']
+        arguments: ['%env(WHATSAPP_API_URL)%', '%env(WHATSAPP_API_TOKEN)%']
+
+    App\Service\Payment\MobileMoneyGatewayInterface:
+        factory: ['@App\Service\Payment\MobileMoneyGatewayFactory', 'create']
+        arguments: ['%env(MOMO_API_URL)%', '%env(MOMO_API_KEY)%']
+
+when@test:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+        # Les tests lisent les messages envoyés et pilotent la passerelle simulée.
+        App\Service\Messaging\WhatsAppSenderInterface:
+            class: App\Service\Messaging\FakeWhatsAppSender
+            public: true
+        App\Service\Payment\MobileMoneyGatewayInterface:
+            class: App\Service\Payment\FakeMobileMoneyGateway
+            public: true

@@ -1,0 +1,13 @@
+gesdinet_jwt_refresh_token:
+    refresh_token_class: App\Entity\RefreshToken
+    # Session de 4 heures FIXES après la connexion (environ une vacation) :
+    # le jeton d'accès (1 h) se renouvelle tant que la session court, mais le
+    # renouvellement ne la prolonge pas. Au-delà, l'utilisateur retape son code.
+    ttl: '%env(int:SESSION_TTL)%'
+    ttl_update: false
+    single_use: true
+    single_use_ttl_update: false
+    token_parameter_name: refresh_token
+    hash_tokens:
+        enabled: true
+        accept_stored_in_the_clear: false

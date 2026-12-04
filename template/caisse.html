@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caisse — DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="caisse">
+<div class="topbar"></div>
+<div class="app">
+<nav class="side" aria-label="Menu principal"></nav>
+<main class="main">
+
+  <div class="head">
+    <div>
+      <span class="demo">Maquette · données fictives</span>
+      <h1 style="margin-top:8px">Clôture de caisse</h1>
+      <p>Équipe jour · 23/11/2026 · ouverte à 07:02 par Arnaud</p>
+    </div>
+  </div>
+
+  <div class="g4">
+    <div class="card kpi"><div class="lbl"><span class="ico t-green"><span data-ico="wallet"></span></span>Espèces attendues</div><div class="val">642 300 <small>FCFA</small></div><div class="note">Fond de caisse de 50 000 FCFA inclus</div></div>
+    <div class="card kpi"><div class="lbl"><span class="ico t-amber"><span data-ico="phone"></span></span>MTN MoMo</div><div class="val">384 600 <small>FCFA</small></div><div class="note">14 transactions rapprochées</div></div>
+    <div class="card kpi"><div class="lbl"><span class="ico t-blue"><span data-ico="phone"></span></span>Moov Money</div><div class="val">74 100 <small>FCFA</small></div><div class="note">4 transactions rapprochées</div></div>
+    <div class="card kpi"><div class="lbl"><span class="ico t-red"><span data-ico="users"></span></span>Ventes à crédit</div><div class="val">233 500 <small>FCFA</small></div><div class="note">3 clients · ajoutées à leur compte</div></div>
+  </div>
+
+  <div class="split">
+    <section class="card" aria-labelledby="t-ct">
+      <h2 id="t-ct">Comptage des espèces</h2>
+      <p class="sub">Le vendeur saisit le montant compté ; l'écart est calculé et tracé.</p>
+      <div class="g2">
+        <div class="field">
+          <label for="vend">Vendeur</label>
+          <select class="input" id="vend"><option>Arnaud K. (gérant)</option><option>Grâce A.</option></select>
+        </div>
+        <div class="field">
+          <label for="compte">Espèces comptées (FCFA)</label>
+          <input class="input" id="compte" type="number" min="0" value="639800" inputmode="numeric">
+        </div>
+      </div>
+      <div style="margin:16px 0;display:flex;align-items:center;gap:10px"><span style="font-weight:600">Résultat :</span><span id="ecart"></span></div>
+      <div class="field">
+        <label for="just">Justification de l'écart</label>
+        <input class="input" id="just" placeholder="Ex. : monnaie rendue en trop, à vérifier">
+      </div>
+      <h2 style="font-size:15px;margin:22px 0 4px">Contrôle des emballages de la journée</h2>
+      <div class="rows">
+        <div class="row"><span>Casiers pleins sortis</span><b>241</b></div>
+        <div class="row"><span>Casiers vides reçus des clients</span><b>186</b></div>
+        <div class="row"><span>Emballages ajoutés aux comptes clients</span><b>38</b></div>
+        <div class="row"><span>Consignes encaissées</span><b>17 casiers · 61 200 FCFA</b></div>
+      </div>
+      <button type="button" class="btn pri" id="cloturer" style="margin-top:18px"><span data-ico="lock"></span>Clôturer la caisse</button>
+    </section>
+
+    <section class="card" aria-labelledby="t-rj">
+      <h2 id="t-rj">Résumé de la journée</h2>
+      <p class="sub">Envoyé automatiquement au propriétaire à la clôture</p>
+      <div class="rows">
+        <div class="row"><span>Chiffre d'affaires</span><b>1 284 500 FCFA</b></div>
+        <div class="row"><span>Nombre de tickets</span><b>47</b></div>
+        <div class="row"><span>Panier moyen</span><b>27 330 FCFA</b></div>
+        <div class="row"><span>Marge brute estimée</span><b>142 800 FCFA</b></div>
+        <div class="row"><span>Paiements de créances reçus</span><b>210 000 FCFA</b></div>
+        <div class="row"><span>Dépenses (manutention, carburant)</span><b>−18 500 FCFA</b></div>
+      </div>
+      <button type="button" class="btn block" style="margin-top:16px" data-toast="Rapport PDF de la journée — version complète."><span data-ico="print"></span>Imprimer le rapport</button>
+    </section>
+  </div>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

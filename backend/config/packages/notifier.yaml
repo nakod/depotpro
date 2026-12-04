@@ -1,0 +1,6 @@
+# Les alertes partent par WhatsApp via App\Service\Messaging\WhatsAppSenderInterface
+# (Lot 10) ; le Notifier sert de canal générique pour les messages Messenger.
+framework:
+    notifier:
+        chatter_transports: {}
+        texter_transports: {}

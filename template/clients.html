@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clients et crédits — DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="clients">
+<div class="topbar"></div>
+<div class="app">
+<nav class="side" aria-label="Menu principal"></nav>
+<main class="main">
+
+  <div class="head">
+    <div>
+      <span class="demo">Maquette · données fictives</span>
+      <h1 style="margin-top:8px">Clients &amp; crédits</h1>
+      <p>Ce que chaque buvette, bar ou maquis doit : en argent et en emballages.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" data-toast="Relance groupée envoyée aux clients en retard (SMS / WhatsApp)."><span data-ico="send"></span>Relancer les retards</button>
+      <button type="button" class="btn pri" data-toast="Création de fiche client — version complète."><span data-ico="plus"></span>Nouveau client</button>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="card kpi"><div class="lbl"><span class="ico t-red"><span data-ico="wallet"></span></span>Total des créances</div><div class="val" id="c-dette" style="font-size:24px">—</div><div class="note">8 clients à crédit</div></div>
+    <div class="card kpi"><div class="lbl"><span class="ico t-amber"><span data-ico="crate"></span></span>Casiers chez les clients</div><div class="val" id="c-emb">—</div><div class="note">Emballages non encore rendus</div></div>
+    <div class="card kpi"><div class="lbl"><span class="ico t-blue"><span data-ico="alert"></span></span>Clients à risque</div><div class="val" id="c-risque">—</div><div class="note">Plafond dépassé ou retard &gt; 10 jours</div></div>
+  </div>
+
+  <div class="split">
+    <section class="card" aria-labelledby="t-cl">
+      <div class="card-h" style="flex-wrap:wrap">
+        <div><h2 id="t-cl">Comptes clients</h2><p class="sub">Cliquez sur un client pour voir sa fiche</p></div>
+        <div class="search">
+          <span data-ico="search"></span>
+          <label for="q" style="position:absolute;left:-9999px">Rechercher un client</label>
+          <input class="input" id="q" placeholder="Nom, quartier…">
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Client</th><th class="num">Doit</th><th class="num">Emballages</th><th>Plafond utilisé</th><th>État</th></tr></thead>
+          <tbody id="cli"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card detail" id="detail" aria-live="polite"></section>
+  </div>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

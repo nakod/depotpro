@@ -1,0 +1,19 @@
+{# Rapport d'inventaire. Variables : inventaire. #}
+{% extends 'pdf/base.html.twig' %}
+{% block content %}
+    <h1>Inventaire {{ stockCount.number }}</h1>
+    <div class="muted">Compté par {{ stockCount.countedByName }} le {{ stockCount.occurredAt|date('d/m/Y H:i') }}{% if stockCount.validatedByName %} · validé par {{ stockCount.validatedByName }} le {{ stockCount.validatedAt|date('d/m/Y H:i') }}{% endif %}{{ stockCount.blind ? ' · comptage à l\'aveugle' }}</div>
+    <table class="t">
+        <tr><th>Produit</th><th class="num">Pleins théo.</th><th class="num">Comptés</th><th class="num">Écart</th><th class="num">Vides théo.</th><th class="num">Comptés</th><th class="num">Écart</th><th class="num">Valeur</th><th>Motif</th></tr>
+        {% for l in stockCount.lines %}
+            <tr>
+                <td>{{ l.product.name }}</td>
+                <td class="num">{{ l.expectedFull ?? '—' }}</td><td class="num">{{ l.countedFull }}</td><td class="num {{ l.discrepancyFull and l.discrepancyFull < 0 ? 'rouge' }}">{{ l.discrepancyFull ?? '—' }}</td>
+                <td class="num">{{ l.expectedEmpty ?? '—' }}</td><td class="num">{{ l.countedEmpty ?? '—' }}</td><td class="num {{ l.discrepancyEmpty and l.discrepancyEmpty < 0 ? 'rouge' }}">{{ l.discrepancyEmpty ?? '—' }}</td>
+                <td class="num">{{ l.discrepancyValue is null ? '—' : l.discrepancyValue|number_format(0, ',', ' ') }}</td>
+                <td>{{ l.reason ? l.reason.label() : '' }}</td>
+            </tr>
+        {% endfor %}
+        <tr class="tot"><td colspan="7">Valeur totale des écarts</td><td class="num">{{ stockCount.discrepanciesValue|number_format(0, ',', ' ') }}</td><td></td></tr>
+    </table>
+{% endblock %}

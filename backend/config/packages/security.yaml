@@ -1,0 +1,64 @@
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    providers:
+        # Charge l'utilisateur par téléphone ou email, puis son rôle dans le
+        # dépôt actif porté par le jeton (App\Security\UserProvider).
+        app_user:
+            id: App\Security\UserProvider
+
+    # Miroir de ../README.md § Hiérarchie Symfony (et de frontend/src/auth/roles.ts).
+    # Les rôles plateforme n'héritent PAS des rôles dépôt, et le Super-admin
+    # n'hérite PAS du Support : seul ROLE_IMPERSONATOR « se connecte en tant que ».
+    role_hierarchy:
+        ROLE_SUPER_ADMIN:  [ROLE_USER]
+        ROLE_IMPERSONATOR: [ROLE_ALLOWED_TO_SWITCH, ROLE_USER]
+        ROLE_OWNER: [ROLE_DIRECTOR]
+        ROLE_DIRECTOR:     [ROLE_MANAGER]
+        ROLE_MANAGER:       [ROLE_SELLER, ROLE_STOREKEEPER]
+        ROLE_SELLER:      [ROLE_USER]
+        ROLE_STOREKEEPER:   [ROLE_USER]
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        main:
+            stateless: true
+            provider: app_user
+            entry_point: jwt
+            json_login:
+                check_path: /api/auth/login
+                username_path: username
+                password_path: password
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            jwt: ~
+            refresh_jwt:
+                check_path: /api/auth/refresh
+
+    access_control:
+        - { path: ^/api/auth/(login|refresh|forgot-code), roles: PUBLIC_ACCESS }
+        - { path: ^/api/docs, roles: PUBLIC_ACCESS }
+        # Liste des pays et indicatifs : écran de connexion.
+        - { path: ^/api/countries, methods: [GET], roles: PUBLIC_ACCESS }
+        - { path: ^/api/contexts, roles: PUBLIC_ACCESS }
+        - { path: ^/api/medias/content, roles: PUBLIC_ACCESS }
+        - { path: ^/api$, roles: PUBLIC_ACCESS }
+        # Fin d'impersonation : appelée avec le jeton emprunté.
+        - { path: ^/api/support/impersonations/, methods: [DELETE], roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/admin, roles: ROLE_SUPER_ADMIN }
+        # Diagnostic d'un site : Support et Super-admin (lecture).
+        - { path: ^/api/support/sites/[^/]+/diagnostic$, allow_if: "is_granted('ROLE_IMPERSONATOR') or is_granted('ROLE_SUPER_ADMIN')" }
+        - { path: ^/api/support, roles: ROLE_IMPERSONATOR }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+
+when@test:
+    security:
+        password_hashers:
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

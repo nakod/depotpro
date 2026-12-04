@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stocks et emballages — DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="stocks">
+<div class="topbar"></div>
+<div class="app">
+<nav class="side" aria-label="Menu principal"></nav>
+<main class="main">
+
+  <div class="head">
+    <div>
+      <span class="demo">Maquette · données fictives</span>
+      <h1 style="margin-top:8px">Stocks &amp; emballages</h1>
+      <p>Deux stocks suivis en parallèle : les casiers pleins et les casiers vides consignés.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" data-toast="Export Excel / PDF du stock — version complète."><span data-ico="download"></span>Exporter</button>
+      <a class="btn" href="inventaire.html"><span data-ico="scale"></span>Faire un inventaire</a>
+      <a class="btn pri" href="appro.html"><span data-ico="truck"></span>Réception fournisseur</a>
+    </div>
+  </div>
+
+  <div class="g4">
+    <div class="card kpi"><div class="lbl"><span class="ico t-blue"><span data-ico="crate"></span></span>Casiers pleins</div><div class="val" id="k-pleins">—</div><div class="note">Tous produits confondus</div></div>
+    <div class="card kpi"><div class="lbl"><span class="ico t-amber"><span data-ico="box"></span></span>Casiers vides au dépôt</div><div class="val" id="k-vides">—</div><div class="note">À rendre au fournisseur ou à revendre</div></div>
+    <div class="card kpi"><div class="lbl"><span class="ico t-green"><span data-ico="wallet"></span></span>Valeur du stock (prix d'achat)</div><div class="val" id="k-valeur" style="font-size:23px">—</div><div class="note">Hors consignes</div></div>
+    <div class="card kpi"><div class="lbl"><span class="ico t-red"><span data-ico="alert"></span></span>Produits sous le seuil</div><div class="val" id="k-bas">—</div><div class="note">Commande à prévoir</div></div>
+  </div>
+
+  <section class="card">
+    <div class="card-h" style="flex-wrap:wrap">
+      <div class="tabs" role="tablist" aria-label="Vue">
+        <button type="button" class="tab on" role="tab" aria-selected="true" data-tab="stock">État du stock</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="mvt">Mouvements</button>
+      </div>
+      <div class="search">
+        <span data-ico="search"></span>
+        <label for="q" style="position:absolute;left:-9999px">Filtrer les produits</label>
+        <input class="input" id="q" placeholder="Filtrer : bière, Castel, sucrerie…">
+      </div>
+    </div>
+
+    <div data-panel="stock" class="tbl-wrap">
+      <table>
+        <thead><tr><th>Produit</th><th>Catégorie</th><th class="num">Pleins</th><th class="num">Vides</th><th class="num">Seuil</th><th class="num">Prix de vente</th><th class="num">Valeur</th><th>Statut</th></tr></thead>
+        <tbody id="stock"></tbody>
+      </table>
+    </div>
+
+    <div data-panel="mvt" class="tbl-wrap" hidden>
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Libellé</th><th>Produit</th><th class="num">Pleins</th><th class="num">Vides</th><th>Par</th></tr></thead>
+        <tbody id="mvts"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

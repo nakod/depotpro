@@ -1,0 +1,8 @@
+doctrine_migrations:
+    # Les migrations sont la seule source du schéma (docs/MIGRATIONS.md).
+    migrations_paths:
+        'DoctrineMigrations': '%kernel.project_dir%/migrations'
+    storage:
+        table_storage:
+            table_name: dp_doctrine_migration_versions
+    enable_profiler: false

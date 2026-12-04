@@ -1,0 +1,10 @@
+# Paramètres métier (App\Utils\Params). Les valeurs propres à un dépôt
+# (consigne, délai de retour, horaires) vivent dans la table dp_depot.
+parameters:
+    app.consigne_casier_defaut: 3600        # FCFA par casier consigné
+    app.delai_retour_jours_defaut: 15
+    app.impersonation_ttl: 1800             # 30 minutes
+    app.ecart_horloge_tolere: 900           # secondes entre l'heure de l'appareil et la réception
+    app.throttle_max_echecs: 5
+    app.throttle_blocage: 900               # 15 minutes
+    app.media_url_ttl: 600                  # durée de validité d'une adresse signée de fichier

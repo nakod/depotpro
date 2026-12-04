@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nouvel inventaire · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<!-- Nouvel inventaire plein écran (point 21) : 1. Périmètre (complet ou partiel, zone) → 2. Comptage à l'aveugle
+     (pleins et vides, heure par ligne, contrôle des non comptés) → 3. Envoyé pour validation.
+     ?recompter=I-000012 : recomptage des seules lignes renvoyées par le validateur. -->
+<body data-page="inventaire-nouvel" data-roles="storekeeper manager">
+<div class="editor">
+  <header class="ed-top" id="ed-top"></header>
+  <div class="ed-body">
+    <div class="ed-main" id="ed-main"></div>
+    <aside class="ed-side" id="ed-side" aria-label="Feuille de comptage"></aside>
+  </div>
+  <div class="bottombar"><div class="bottombar-in" id="bb"></div></div>
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/inventaire.js"></script>
+</body>
+</html>

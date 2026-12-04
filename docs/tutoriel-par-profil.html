@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DépôtPro — Tutoriel par profil</title>
+<style>
+:root{--bg:#F3F5F4;--card:#FFF;--ink:#14211C;--muted:#56636B;--line:#E3E8E6;--side:#10231C;--sidetxt:#C9DAD2;
+--green:#0F7B5F;--green-d:#0B5E48;--green-s:#E3F3EC;--amber:#9A5800;--amber-s:#FBF0DF}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+.layout{display:flex;min-height:100vh}
+nav.toc{width:270px;flex:none;background:var(--side);color:var(--sidetxt);padding:22px 16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:#1FA97A;display:grid;place-items:center;color:#06261B;font-weight:800}
+.brand{font-weight:700;font-size:18px;color:#fff;line-height:1.1}.brand small{display:block;font-weight:400;font-size:12px;color:#9DB8AC}
+nav.toc ul{list-style:none;margin:0;padding:0}nav.toc li a{display:block;padding:6px 10px;border-radius:7px;color:var(--sidetxt);text-decoration:none;font-size:14px}
+nav.toc li a:hover{background:#18332A;color:#fff}nav.toc ul ul a{padding-left:24px;font-size:13px;color:#9DB8AC}
+nav.toc .autres{margin-top:18px;border-top:1px solid #23423A;padding-top:12px;font-size:13px}nav.toc .autres a{color:#7FD3B1}
+main{flex:1;min-width:0;padding:32px clamp(16px,4vw,56px)}
+article{max-width:900px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px clamp(18px,4vw,44px)}
+h1{font-size:30px;margin:0 0 10px;color:var(--green-d)}h2{font-size:23px;margin:38px 0 12px;padding-top:12px;border-top:2px solid var(--green-s)}
+h3{font-size:18px;margin:26px 0 8px}h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.01em;scroll-margin-top:16px}
+a{color:var(--green)}code{background:#EEF1F0;border-radius:5px;padding:1px 6px;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:14px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--green-s);color:var(--green-d)}tr:nth-child(even) td{background:#FAFBFB}
+blockquote{margin:14px 0;padding:10px 16px;background:var(--amber-s);border-left:4px solid var(--amber);border-radius:0 8px 8px 0}blockquote p{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}li{margin:4px 0}
+.retour{position:fixed;right:18px;bottom:18px;background:var(--green);color:#fff;border-radius:999px;padding:9px 14px;text-decoration:none;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+footer{max-width:900px;margin:16px auto 0;color:var(--muted);font-size:12px;text-align:center}
+@media (max-width:860px){.layout{display:block}nav.toc{position:static;width:auto;height:auto}}
+@media print{nav.toc,.retour{display:none}body{background:#fff}main{padding:0}article{border:0;padding:0}h2{break-after:avoid}table,blockquote{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Sommaire">
+<div class="logo"><div class="logo-mark">D</div><div class="brand">DépôtPro<small>Documentation utilisateur</small></div></div>
+<ul><li><a href="#pour-tout-le-monde">Pour tout le monde</a><ul><li><a href="#1-se-connecter">1. Se connecter</a></li><li><a href="#2-premiere-connexion-choisir-votre-code">2. Première connexion : choisir votre code</a></li><li><a href="#3-code-oublie">3. Code oublié</a></li><li><a href="#4-changer-votre-code">4. Changer votre code</a></li><li><a href="#5-duree-de-session">5. Durée de session</a></li><li><a href="#6-rouvrir-lapplication-et-travailler-sans-reseau">6. Rouvrir l'application et travailler sans réseau</a></li><li><a href="#7-installer-depotpro-sur-le-telephone-ou-la-tablette">7. Installer DépôtPro sur le téléphone ou la tablette</a></li></ul></li><li><a href="#vendeur">Vendeur</a><ul><li><a href="#ouvrir-sa-caisse-debut-de-vacation">Ouvrir sa caisse (début de vacation)</a></li><li><a href="#faire-une-vente">Faire une vente</a></li><li><a href="#consulter-le-solde-dun-client">Consulter le solde d'un client</a></li><li><a href="#cloturer-sa-caisse-fin-de-vacation">Clôturer sa caisse (fin de vacation)</a></li></ul></li><li><a href="#magasinier">Magasinier</a><ul><li><a href="#consulter-le-stock">Consulter le stock</a></li><li><a href="#receptionner-une-livraison-fournisseur">Réceptionner une livraison fournisseur</a></li><li><a href="#faire-un-inventaire-comptage-a-laveugle">Faire un inventaire (comptage à l'aveugle)</a></li><li><a href="#declarer-une-casse">Déclarer une casse</a></li></ul></li><li><a href="#gerant">Gérant</a><ul><li><a href="#chaque-matin-le-tableau-de-bord">Chaque matin : le tableau de bord</a></li><li><a href="#valider-les-receptions-et-les-inventaires">Valider les réceptions et les inventaires</a></li><li><a href="#suivre-et-valider-les-caisses">Suivre et valider les caisses</a></li><li><a href="#gerer-les-clients-et-le-credit">Gérer les clients et le crédit</a></li><li><a href="#stocks-et-seuils-dalerte">Stocks et seuils d'alerte</a></li><li><a href="#alertes">Alertes</a></li><li><a href="#rapports">Rapports</a></li><li><a href="#utilisateurs-creer-les-comptes-et-reinitialiser-un-code">Utilisateurs : créer les comptes et réinitialiser un code</a></li><li><a href="#appareils-caisses-et-tablettes">Appareils (caisses et tablettes)</a></li><li><a href="#parametres">Paramètres</a></li></ul></li><li><a href="#proprietaire">Propriétaire</a><ul></ul></li><li><a href="#support">Support</a><ul></ul></li><li><a href="#super-admin">Super-admin</a><ul><li><a href="#creer-une-compagnie-et-son-premier-site">Créer une compagnie (et son premier site)</a></li><li><a href="#abonnements">Abonnements</a></li><li><a href="#comptes-plateforme-et-demandes-de-code">Comptes plateforme et demandes de code</a></li><li><a href="#autres-ecrans">Autres écrans</a></li></ul></li></ul>
+<div class="autres"><div><a href="guide-demarrage-fonctionnalites.html">Guide de démarrage</a></div></div>
+</nav>
+<main>
+<article>
+<h1 id="depotpro-tutoriel-par-profil">DépôtPro — Tutoriel par profil</h1>
+<p>Ce tutoriel explique, pas à pas, comment chaque utilisateur se sert de DépôtPro au quotidien. Commencez par la partie <strong>« Pour tout le monde »</strong>, puis lisez la partie de votre profil.</p>
+<table>
+<thead>
+<tr>
+<th>Profil</th>
+<th>Pour qui</th>
+<th>Votre espace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#vendeur">Vendeur</a></td>
+<td>Le caissier ou la caissière</td>
+<td>Nouvelle vente, Ma caisse, Soldes clients</td>
+</tr>
+<tr>
+<td><a href="#magasinier">Magasinier</a></td>
+<td>L'agent qui reçoit, range et compte les casiers</td>
+<td>Stock, Réception, Inventaire, Casse</td>
+</tr>
+<tr>
+<td><a href="#gerant">Gérant</a></td>
+<td>Le responsable du dépôt sur place</td>
+<td>Tous les écrans du dépôt</td>
+</tr>
+<tr>
+<td><a href="#proprietaire">Propriétaire</a></td>
+<td>Le patron, souvent à distance</td>
+<td>Tableau de bord, rapports, contrôle</td>
+</tr>
+<tr>
+<td><a href="#support">Support</a></td>
+<td>L'équipe d'assistance DépôtPro</td>
+<td>Compagnie → site → utilisateur, « Se connecter en tant que »</td>
+</tr>
+<tr>
+<td><a href="#super-admin">Super-admin</a></td>
+<td>L'équipe qui administre la plateforme</td>
+<td>Dépôts, abonnements, comptes plateforme</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="pour-tout-le-monde">Pour tout le monde</h2>
+<h3 id="1-se-connecter">1. Se connecter</h3>
+<ol>
+<li>Ouvrez DépôtPro (l'adresse vous est donnée par votre responsable, ou l'icône installée sur votre téléphone).</li>
+<li><strong>Téléphone ou Email</strong> : choisissez l'onglet. En Téléphone, choisissez votre pays dans la liste (🇧🇯 +229 par défaut) puis tapez votre numéro sans l'indicatif, par exemple <code>97 00 00 03</code>.</li>
+<li><strong>Code (4 chiffres)</strong> : saisissez votre code personnel.</li>
+<li>Touchez <strong>Se connecter</strong>. Vous arrivez directement dans l'espace de votre profil.</li>
+</ol>
+<blockquote>
+<p><strong>Équipe DépôtPro (Support, Super-admin)</strong> : connectez-vous sur la page dédiée <strong><code>/admin/connexion</code></strong> (email ou téléphone, puis mot de passe de 8 caractères minimum). L'écran des dépôts n'accepte que les codes à 4 chiffres.</p>
+</blockquote>
+<h3 id="2-premiere-connexion-choisir-votre-code">2. Première connexion : choisir votre code</h3>
+<p>Votre compte est toujours créé par votre responsable, avec le <strong>code provisoire 2508</strong> (vous le recevez aussi par WhatsApp).</p>
+<ol>
+<li>Connectez-vous avec ce code provisoire.</li>
+<li>L'écran <strong>« Choisissez votre code »</strong> s'ouvre automatiquement.</li>
+<li>Saisissez votre nouveau code à 4 chiffres, puis confirmez-le.</li>
+<li>Touchez <strong>Enregistrer et continuer</strong>.</li>
+</ol>
+<p>Règles du code :</p>
+<ul>
+<li>exactement <strong>4 chiffres</strong> ;</li>
+<li>pas 4 chiffres identiques (<code>0000</code>, <code>7777</code>) ni une suite (<code>1234</code>, <code>9876</code>) ;</li>
+<li>différent du code provisoire ;</li>
+<li><strong>personnel</strong> : ne le donnez à personne. Toutes vos ventes, réceptions et comptages sont enregistrés à votre nom.</li>
+</ul>
+<p>Tant que vous n'avez pas choisi votre code, l'application ne vous laisse rien faire d'autre.</p>
+<h3 id="3-code-oublie">3. Code oublié</h3>
+<ol>
+<li>Sur l'écran de connexion, touchez <strong>Code oublié ?</strong></li>
+<li>Choisissez votre pays, saisissez votre numéro de téléphone (ou votre email), puis <strong>Prévenir mon responsable</strong>.</li>
+<li>Votre responsable reçoit une alerte. Il réinitialise votre code : vous vous connectez avec le <strong>code provisoire 2508</strong> (rappelé par WhatsApp).</li>
+<li>Connectez-vous avec ce code provisoire : l'application vous demande d'en choisir un nouveau (voir § 2).</li>
+</ol>
+<p>Qui réinitialise votre code ?</p>
+<table>
+<thead>
+<tr>
+<th>Vous êtes</th>
+<th>Votre code est réinitialisé par</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vendeur, magasinier</td>
+<td>Le gérant ou le propriétaire</td>
+</tr>
+<tr>
+<td>Gérant</td>
+<td>Le propriétaire</td>
+</tr>
+<tr>
+<td>Propriétaire</td>
+<td>L'équipe DépôtPro (Super-admin)</td>
+</tr>
+</tbody>
+</table>
+<p>Dès la réinitialisation, l'ancien code ne fonctionne plus nulle part, même hors ligne.</p>
+<h3 id="4-changer-votre-code">4. Changer votre code</h3>
+<p><strong>Mon compte</strong> (en bas du menu) → carte <strong>Mon code</strong> : saisissez le code actuel, le nouveau, la confirmation, puis <strong>Modifier</strong>.</p>
+<h3 id="5-duree-de-session">5. Durée de session</h3>
+<p>Une session dure <strong>4 heures</strong> à partir de la connexion (environ une vacation). Ensuite, l'application vous ramène à l'écran de connexion : retapez votre code. Les ventes faites hors ligne ne sont jamais perdues, elles partent après la reconnexion.</p>
+<h3 id="6-rouvrir-lapplication-et-travailler-sans-reseau">6. Rouvrir l'application et travailler sans réseau</h3>
+<ul>
+<li>Quand vous rouvrez l'application, un <strong>pavé numérique</strong> s'affiche : tapez votre code à 4 chiffres pour la déverrouiller. Cela fonctionne <strong>sans réseau</strong>.</li>
+<li><strong>Hors ligne</strong>, la vente, la réception, l'inventaire et la casse restent possibles : l'opération est gardée sur l'appareil (message « Hors ligne : … enregistrée sur l'appareil ») et envoyée automatiquement au retour du réseau.</li>
+<li>Après 3 codes faux, ou pour changer d'utilisateur, touchez <strong>Se reconnecter</strong> (le réseau est alors nécessaire).</li>
+</ul>
+<h3 id="7-installer-depotpro-sur-le-telephone-ou-la-tablette">7. Installer DépôtPro sur le téléphone ou la tablette</h3>
+<p><strong>Mon compte</strong> → carte <strong>Installer DépôtPro sur cet appareil</strong> → <strong>Installer</strong>. Une icône DépôtPro apparaît sur l'écran d'accueil ; l'application s'ouvre alors comme une application normale, même sans réseau.</p>
+<hr>
+<p></p>
+<h2 id="vendeur">Vendeur</h2>
+<p>Votre menu : <strong>Nouvelle vente</strong>, <strong>Ma caisse</strong>, <strong>Soldes clients</strong>, <strong>Mon compte</strong>.</p>
+<h3 id="ouvrir-sa-caisse-debut-de-vacation">Ouvrir sa caisse (début de vacation)</h3>
+<ol>
+<li><strong>Ma caisse</strong> → <strong>Ouvrir la caisse</strong>.</li>
+<li><strong>Fond de caisse (FCFA)</strong> : la monnaie présente dans le tiroir au départ.</li>
+<li>Touchez <strong>Ouvrir la caisse</strong>.</li>
+</ol>
+<blockquote>
+<p>Si vous oubliez, la caisse s'ouvre toute seule (fond 0) à la première vente.</p>
+</blockquote>
+<h3 id="faire-une-vente">Faire une vente</h3>
+<ol>
+<li><strong>Nouvelle vente</strong>.</li>
+<li><strong>Produits</strong> : touchez chaque produit pour l'ajouter au ticket (ou <strong>Rechercher un produit</strong>). Ajustez les quantités dans le <strong>Ticket</strong>.</li>
+<li><strong>Client</strong> : laissez <strong>Client comptoir (passage)</strong> pour un client de passage, ou choisissez le client (maquis, bar…).</li>
+<li><strong>Casiers vides rapportés par le client</strong> : le nombre de casiers vides qu'il vous rend.</li>
+<li>S'il manque des casiers vides, choisissez :
+   - <strong>Payer la consigne</strong> : le client paie les casiers manquants (3 600 FCFA par casier par défaut), ajoutés au total ;
+   - <strong>Inscrire au compte</strong> : les casiers manquants sont notés comme dus par le client (impossible pour un client comptoir).</li>
+<li><strong>Paiement</strong> : Espèces, MTN MoMo, Moov Money, Virement ou Crédit (crédit : seulement pour un client enregistré, dans la limite de son plafond).
+   - Pour MoMo / Moov, saisissez le <strong>N° de transaction</strong> : il sert au rapprochement automatique.</li>
+<li>Touchez <strong>Valider la vente</strong>. Le ticket est numéroté (ex. <code>C1-000231</code>) et le stock est mis à jour.</li>
+<li>Pour imprimer : <strong>Imprimer le dernier ticket</strong> ou <strong>PDF</strong>.</li>
+</ol>
+<blockquote>
+<p><strong>Plafond dépassé</strong> : la vente à crédit est refusée. Seul le gérant peut la forcer, avec un motif.
+<strong>Erreur sur un ticket</strong> : vous ne pouvez pas l'annuler vous-même ; prévenez le gérant.</p>
+</blockquote>
+<h3 id="consulter-le-solde-dun-client">Consulter le solde d'un client</h3>
+<p><strong>Soldes clients</strong> : ce que chaque client doit en argent (<strong>Doit</strong>), en <strong>Emballages</strong>, son <strong>Crédit disponible</strong> et son <strong>État</strong> (à jour, en retard, plafond dépassé). Lecture seule.</p>
+<h3 id="cloturer-sa-caisse-fin-de-vacation">Clôturer sa caisse (fin de vacation)</h3>
+<ol>
+<li><strong>Ma caisse</strong> : vous voyez les <strong>Ventes de la session</strong> et les montants attendus (espèces, MTN MoMo, Moov Money, ventes à crédit).</li>
+<li>Comptez le tiroir et saisissez <strong>Espèces comptées (FCFA)</strong>.</li>
+<li>L'application calcule l'écart. <strong>Au-delà de 5 000 FCFA d'écart, une justification est obligatoire.</strong></li>
+<li>Validez la clôture. Le gérant est prévenu de tout écart et le propriétaire reçoit le rapport.</li>
+<li><strong>Rapport PDF</strong> : la fiche de clôture à imprimer ou partager.</li>
+</ol>
+<hr>
+<p></p>
+<h2 id="magasinier">Magasinier</h2>
+<p>Votre menu : <strong>Stock</strong>, <strong>Réception</strong>, <strong>Inventaire</strong>, <strong>Casse</strong>, <strong>Mon compte</strong>.</p>
+<p>Vous ne voyez jamais les prix ni les quantités facturées : vous comptez <strong>ce que vous voyez</strong>, c'est ce qui rend le contrôle fiable.</p>
+<h3 id="consulter-le-stock">Consulter le stock</h3>
+<p><strong>Stock</strong> : casiers <strong>Pleins</strong> et <strong>Vides</strong> par produit, le <strong>Seuil</strong> d'alerte et le <strong>Statut</strong> (normal, bas).</p>
+<h3 id="receptionner-une-livraison-fournisseur">Réceptionner une livraison fournisseur</h3>
+<ol>
+<li><strong>Réception</strong>.</li>
+<li><strong>Livraison</strong> : choisissez le <strong>Fournisseur</strong>, saisissez le <strong>N° bon de livraison</strong>, l'<strong>Immatriculation du camion</strong>, et si présents le <strong>N° commande</strong> et le <strong>N° facture</strong>. Ajoutez une <strong>Photo du document</strong> (bon ou facture).</li>
+<li><strong>Casiers reçus</strong> : pour chaque produit, les <strong>Casiers comptés</strong> en déchargeant.</li>
+<li><strong>Casiers vides rendus au chauffeur</strong> : les vides que le camion repart avec.</li>
+<li><strong>Commentaire</strong> si besoin (casier abîmé, retard…), puis enregistrez.</li>
+<li>Message : « Réception … enregistrée … En attente de validation par le gérant ». <strong>Le stock ne bouge qu'après la validation du gérant.</strong></li>
+</ol>
+<h3 id="faire-un-inventaire-comptage-a-laveugle">Faire un inventaire (comptage à l'aveugle)</h3>
+<ol>
+<li><strong>Inventaire</strong> : le stock théorique n'est pas affiché, c'est voulu.</li>
+<li>Pour chaque produit, saisissez les <strong>Pleins comptés</strong> et les <strong>Vides comptés</strong>.</li>
+<li>Touchez <strong>Envoyer pour validation</strong>. Le gérant compare avec le théorique et explique chaque écart.</li>
+</ol>
+<blockquote>
+<p>L'inventaire peut se faire hors ligne ; l'envoi part au retour du réseau. La validation, elle, est faite <strong>par une autre personne</strong> que celle qui a compté.</p>
+</blockquote>
+<h3 id="declarer-une-casse">Déclarer une casse</h3>
+<ol>
+<li><strong>Casse</strong> : choisissez le <strong>Produit</strong>.</li>
+<li><strong>Casiers pleins cassés</strong> et/ou <strong>Casiers vides cassés</strong>, le <strong>Motif</strong> (déchargement, rangement, livraison…).</li>
+<li><strong>Déclarer la casse</strong> : le stock est mis à jour immédiatement.</li>
+</ol>
+<hr>
+<p></p>
+<h2 id="gerant">Gérant</h2>
+<p>Vous pilotez le dépôt au quotidien. Vous avez aussi accès à <strong>Nouvelle vente</strong>, <strong>Approvisionnement</strong> (réception) et <strong>Inventaire</strong>, qui fonctionnent comme pour le vendeur et le magasinier.</p>
+<h3 id="chaque-matin-le-tableau-de-bord">Chaque matin : le tableau de bord</h3>
+<p><strong>Tableau de bord</strong> : <strong>Ventes du jour</strong>, <strong>Casiers pleins</strong>, <strong>Emballages vides</strong>, <strong>Créances clients</strong>, la courbe <strong>Chiffre d'affaires · 7 jours</strong>, les <strong>Dernières ventes</strong>, les <strong>Niveaux de stock</strong> et la liste <strong>À traiter aujourd'hui</strong>.</p>
+<h3 id="valider-les-receptions-et-les-inventaires">Valider les réceptions et les inventaires</h3>
+<ol>
+<li><strong>Validations</strong> : réceptions et inventaires en attente.</li>
+<li><strong>Réception</strong> : comparez <strong>Compté</strong> et <strong>Facturé</strong> ; l'<strong>Écart</strong> est calculé. Touchez <strong>Valider</strong> : le stock est mis à jour. <strong>Bon PDF</strong> pour l'archive.</li>
+<li><strong>Inventaire</strong> : pour chaque produit en écart, choisissez le <strong>Motif</strong> — casse, perte / vol, erreur de saisie, offert, non justifié (obligatoire). La <strong>Valeur des écarts</strong> est calculée. Touchez <strong>Valider</strong> : le stock est ajusté. <strong>Rapport PDF</strong> pour l'archive.</li>
+</ol>
+<blockquote>
+<p>Vous ne pouvez pas valider un inventaire que vous avez compté vous-même.</p>
+</blockquote>
+<h3 id="suivre-et-valider-les-caisses">Suivre et valider les caisses</h3>
+<p><strong>Caisse</strong> :</p>
+<ul>
+<li><strong>Sessions de caisse</strong> : chaque caisse ouverte ou clôturée de l'équipe, son écart ; touchez <strong>Valider la caisse</strong> après contrôle. <strong>Rapport PDF</strong> par session.</li>
+<li><strong>Tickets récents</strong> : pour annuler un ticket erroné, touchez <strong>Annuler</strong> et indiquez le motif. Le stock et le compte du client sont rétablis ; rien n'est effacé, l'annulation est tracée.</li>
+</ul>
+<h3 id="gerer-les-clients-et-le-credit">Gérer les clients et le crédit</h3>
+<p><strong>Clients &amp; crédits</strong> : <strong>Total des créances</strong>, <strong>Emballages dus</strong>, <strong>Clients à risque</strong>.</p>
+<ul>
+<li><strong>Nouveau client</strong> : nom, type (maquis, bar, hôtel…), quartier, téléphone, <strong>Plafond de crédit (FCFA)</strong>.</li>
+<li><strong>Encaisser un paiement</strong> : un client vient régler sa dette ; montant, mode de paiement (référence pour MoMo / Moov).</li>
+<li><strong>Retour d'emballages</strong> : un client rapporte des casiers vides qu'il devait.</li>
+<li><strong>Relancer (WhatsApp)</strong> : envoie un rappel au client en retard.</li>
+<li><strong>Derniers mouvements</strong> : l'historique du client.</li>
+</ul>
+<h3 id="stocks-et-seuils-dalerte">Stocks et seuils d'alerte</h3>
+<p><strong>Stocks &amp; emballages</strong> : pleins, vides au dépôt, prix de vente, valeur du stock. Touchez <strong>Seuil</strong> sur un produit pour fixer le nombre de casiers sous lequel vous êtes alerté.</p>
+<h3 id="alertes">Alertes</h3>
+<p><strong>Alertes</strong> : stock bas, écarts (caisse, inventaire, réception), plafond dépassé, activité hors horaires, opérations hors ligne rejetées, <strong>demandes de nouveau code</strong>… Touchez <strong>Marquer lue</strong> une fois traitée.</p>
+<h3 id="rapports">Rapports</h3>
+<p><strong>Rapports</strong> : chiffre d'affaires, marge brute, casiers vendus, pertes ; ventes par produit, modes de paiement, vendeurs, bilan des emballages, journal des pertes. <strong>Exporter CSV</strong> pour Excel.</p>
+<h3 id="utilisateurs-creer-les-comptes-et-reinitialiser-un-code">Utilisateurs : créer les comptes et réinitialiser un code</h3>
+<p><strong>Utilisateurs</strong> :</p>
+<ol>
+<li><strong>Nouveau compte</strong> : prénom, nom, téléphone, <strong>Rôle</strong> (vendeur ou magasinier ; gérant si vous êtes propriétaire), <strong>Équipe</strong> (jour / soir). Un <strong>Code provisoire (4 chiffres)</strong> est proposé : gardez-le ou changez-le, puis <strong>Créer</strong>. Le code est envoyé par WhatsApp à la personne ; donnez-le-lui aussi de vive voix si besoin.</li>
+<li><strong>Code perdu</strong> : la ligne de la personne porte le badge <strong>Code demandé</strong>. Touchez <strong>Réinitialiser le code</strong> → <strong>Réinitialiser</strong> : le code provisoire est <strong>2508</strong>. Le code s'affiche : communiquez-le à la personne.</li>
+<li><strong>Suspendre</strong> / <strong>Rétablir</strong> : couper ou rendre l'accès d'un membre (départ, sanction…).</li>
+</ol>
+<blockquote>
+<p>Vous ne pouvez pas réinitialiser le code du propriétaire, ni le vôtre (le vôtre se change dans <strong>Mon compte</strong>).</p>
+</blockquote>
+<h3 id="appareils-caisses-et-tablettes">Appareils (caisses et tablettes)</h3>
+<p>Sur <strong>chaque</strong> téléphone ou tablette du dépôt :</p>
+<ol>
+<li>Connectez-vous sur l'appareil, puis <strong>Appareils</strong> → <strong>Enregistrer cet appareil</strong>.</li>
+<li><strong>Libellé</strong> (ex. « Caisse 1 ») et <strong>Préfixe des tickets</strong> (1 à 4 caractères, ex. <code>C1</code>).</li>
+<li><strong>Enregistrer</strong>, puis reconnectez-vous sur cet appareil : les tickets porteront le préfixe.</li>
+</ol>
+<p>Dans la liste : <strong>Dernière synchro</strong>, <strong>Dernier ticket</strong>, <strong>Synchro</strong> (opérations reçues), et la désactivation d'un appareil perdu ou volé (il ne peut plus se connecter ni envoyer d'opérations).</p>
+<h3 id="parametres">Paramètres</h3>
+<p><strong>Paramètres</strong> : informations du dépôt, consigne d'un casier, délai de retour des emballages, horaires des équipes, catalogue et prix, et <strong>Alertes envoyées au propriétaire</strong> (types d'alertes WhatsApp et destinataires).</p>
+<hr>
+<p></p>
+<h2 id="proprietaire">Propriétaire</h2>
+<p>Vous avez tous les droits du gérant sur vos dépôts, plus le contrôle. Votre menu : <strong>Tableau de bord</strong>, <strong>Rapports</strong>, <strong>Validations</strong>, <strong>Alertes</strong>, <strong>Espace gérant</strong>, <strong>Paramètres</strong>, <strong>Utilisateurs</strong>, <strong>Interventions support</strong>, <strong>Journal d'audit</strong>, <strong>Mon compte</strong>.</p>
+<ul>
+<li><strong>Plusieurs dépôts</strong> : dans le tableau de bord et les rapports, le sélecteur <strong>Dépôt</strong> propose chacun de vos dépôts et <strong>Tous mes dépôts</strong> (vue consolidée). Pour travailler dans un autre dépôt, changez de dépôt depuis le menu.</li>
+<li><strong>Espace gérant</strong> : tous les écrans opérationnels (vente, stocks, caisse, clients…), comme le gérant.</li>
+<li><strong>Validations</strong> : vous pouvez valider les écarts importants (inventaire, caisse, réception).</li>
+<li><strong>Utilisateurs</strong> : vous créez aussi les <strong>gérants</strong>, et vous réinitialisez le code de n'importe quel membre de votre dépôt, gérant compris (voir la partie Gérant).</li>
+<li><strong>Paramètres</strong> : prix, consigne, seuils, horaires, et les <strong>alertes WhatsApp</strong> que vous recevez (cochez les types, dont « Code oublié », et indiquez les numéros destinataires).</li>
+<li><strong>Interventions support</strong> : chaque fois que l'équipe DépôtPro est entrée dans votre dépôt pour aider : <strong>Intervenant</strong>, <strong>En tant que</strong> (quel utilisateur), <strong>Motif</strong>, <strong>Début</strong>, <strong>Durée</strong>, <strong>Mode</strong> (lecture seule ou écriture).</li>
+<li><strong>Journal d'audit</strong> : qui a fait quoi, avec l'ancienne et la nouvelle valeur (prix modifié, ticket annulé, code réinitialisé…). Filtrez par <strong>Action</strong>.</li>
+<li><strong>Rapport journalier</strong> : envoyé par WhatsApp chaque soir à l'heure réglée et à chaque clôture de caisse.</li>
+</ul>
+<blockquote>
+<p><strong>Votre propre code perdu</strong> : touchez « Code oublié ? » ; c'est l'équipe DépôtPro qui vous donne un code provisoire.</p>
+</blockquote>
+<hr>
+<p></p>
+<h2 id="support">Support</h2>
+<p>Vous faites partie de l'équipe d'assistance DépôtPro. Vous aidez les utilisateurs sans connaître leur code, en ouvrant leur espace <strong>« en tant que »</strong> eux, uniquement sur les dépôts qui vous sont confiés.</p>
+<ol>
+<li><strong>Compagnie</strong> : choisissez la compagnie (recherche par nom). Seules celles dont un site vous est confié apparaissent.</li>
+<li><strong>Site</strong> : choisissez le site ; le bouton <strong>Diagnostic</strong> montre ses appareils, sa dernière synchronisation et ses utilisateurs.</li>
+<li><strong>Utilisateur</strong> : choisissez la personne (recherche par nom ou téléphone), puis <strong>Se connecter en tant que</strong> : saisissez le <strong>Motif (obligatoire : n° de ticket ou explication)</strong> et confirmez. Le fil en haut de page (1 › 2 › 3) permet de revenir à une étape.</li>
+<li>Un <strong>bandeau rouge</strong> permanent rappelle « Vous êtes connecté en tant que … ». La session dure <strong>30 minutes</strong>, en <strong>lecture seule</strong> : vous voyez ce que voit l'utilisateur, sans pouvoir encaisser, valider ni modifier.</li>
+<li>Touchez <strong>Quitter</strong> dans le bandeau pour revenir à votre compte.</li>
+<li><strong>Mes interventions</strong> : l'historique de vos sessions.</li>
+</ol>
+<p>Toujours interdit pendant une intervention : changer un code ou un mot de passe, modifier les comptes et les rôles, ouvrir une autre intervention. Tout est tracé et visible par le propriétaire.</p>
+<blockquote>
+<p><strong>Code perdu d'un utilisateur</strong> : ce n'est pas au Support de le réinitialiser. Orientez la personne vers <strong>« Code oublié ? »</strong> ; son gérant ou son propriétaire s'en charge (le Super-admin pour un propriétaire).</p>
+</blockquote>
+<hr>
+<p></p>
+<h2 id="super-admin">Super-admin</h2>
+<p>Vous administrez la plateforme, toutes compagnies confondues. Vous n'effectuez aucune opération de dépôt et vous <strong>ne vous connectez jamais en tant qu'un client</strong> : c'est le rôle du Support. Vous consultez les chiffres d'une compagnie ou d'un site (récapitulatif) et le diagnostic d'un site.</p>
+<p>À la connexion, vous arrivez sur <strong>Compagnies</strong>. Tout ce qui concerne une compagnie part de sa ligne : un clic ouvre la compagnie et ses sites ; le menu <strong>Actions</strong> à droite propose <strong>Sites</strong>, <strong>Récapitulatif</strong>, <strong>Abonnement</strong>, <strong>Ajouter un site</strong>, <strong>Suspendre / Réactiver</strong>. Pour un site : ouvrez sa compagnie, puis le menu <strong>Actions</strong> du site (<strong>Récapitulatif</strong>, <strong>Diagnostic</strong>, <strong>Suspendre</strong>).</p>
+<h3 id="creer-une-compagnie-et-son-premier-site">Créer une compagnie (et son premier site)</h3>
+<ol>
+<li><strong>Compagnies</strong> → <strong>Nouvelle compagnie</strong>.</li>
+<li><strong>Compagnie</strong> : raison sociale, pays, ville, quartier, adresse, IFU et RCCM (facultatifs).</li>
+<li><strong>Responsable (propriétaire)</strong> : prénom, nom, <strong>Téléphone (identifiant de connexion)</strong>, email (facultatif).</li>
+<li><strong>Créer la compagnie</strong> : la compagnie, son <strong>premier site</strong> (« Raison sociale - Quartier », renommable ensuite), le compte du propriétaire (code provisoire <strong>2508</strong>, envoyé par WhatsApp) et un abonnement d'essai sont créés ensemble.</li>
+</ol>
+<blockquote>
+<p>Un téléphone déjà inscrit est simplement rattaché comme propriétaire de la nouvelle compagnie.</p>
+</blockquote>
+<p><strong>Ajouter un site</strong> : menu <strong>Actions</strong> de la compagnie, dans la limite de son abonnement. <strong>Suspendre</strong> / <strong>Réactiver</strong> une compagnie ou un site : ses membres n'y ont plus accès tant qu'il est suspendu (une confirmation est demandée).</p>
+<h3 id="abonnements">Abonnements</h3>
+<p>Menu <strong>Actions</strong> de la compagnie → <strong>Abonnement</strong> : <strong>Pack</strong> (Essentiel, Contrôle, Premium), <strong>Modules</strong> (ceux du pack ou sur mesure), <strong>Sites autorisés</strong> (0 = sans limite), dates de <strong>début</strong> et de <strong>fin</strong>, <strong>Statut</strong> (essai, actif, suspendu). Rien n'est modifié avant <strong>Enregistrer</strong> ; la suspension demande une confirmation.</p>
+<table>
+<thead>
+<tr>
+<th>Pack</th>
+<th>Modules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Essentiel</td>
+<td>Vente, stock, clients, caisse</td>
+</tr>
+<tr>
+<td>Contrôle</td>
+<td>+ réception, inventaire, rapports, alertes</td>
+</tr>
+<tr>
+<td>Premium</td>
+<td>+ WhatsApp, mobile money</td>
+</tr>
+</tbody>
+</table>
+<h3 id="comptes-plateforme-et-demandes-de-code">Comptes plateforme et demandes de code</h3>
+<p><strong>Comptes plateforme</strong> :</p>
+<ul>
+<li><strong>Demandes de nouveau code</strong> (en haut, s'il y en a) : tous les comptes qui ont signalé un code perdu, en particulier les <strong>propriétaires</strong>. Touchez <strong>Réinitialiser le code</strong>, puis communiquez le code provisoire.</li>
+<li><strong>Nouveau compte</strong> : un Support ou un Super-admin, avec un <strong>mot de passe</strong> provisoire (8 caractères minimum), à changer à la première connexion.</li>
+<li><strong>Mot de passe</strong> : réinitialiser le mot de passe d'un membre de l'équipe. <strong>Désactiver</strong> / <strong>Réactiver</strong>.</li>
+<li><strong>Dépôts confiés</strong> : pour chaque Support, <strong>+ Confier un dépôt</strong> ou retirer un dépôt (×).</li>
+</ul>
+<h3 id="autres-ecrans">Autres écrans</h3>
+<ul>
+<li><strong>Appareils</strong> et <strong>Synchronisation</strong> : tous les appareils et les opérations reçues (rejets et conflits en tête).</li>
+<li><strong>Catalogue commun</strong> : marques et formats proposés à toutes les compagnies (chaque site fixe ses prix). <strong>Nouveau produit</strong>, puis sur chaque ligne <strong>Modifier</strong> et <strong>Désactiver / Réactiver</strong> ; un même nom avec le même format est refusé.</li>
+<li><strong>Pays et indicatifs</strong> : pays proposés dans les champs téléphone (indicatif, nombre de chiffres du numéro, exemple affiché). Ajoutez un pays avant d'y ouvrir un dépôt ; désactiver un pays le retire des listes sans bloquer les comptes existants. À la création d'un dépôt, choisissez son pays (sinon celui du téléphone du propriétaire).</li>
+<li><strong>Impersonations</strong> : toutes les sessions « en tant que » ouvertes par le Support (consultation).</li>
+<li><strong>Journal d'audit</strong> : global.</li>
+</ul>
+</article>
+<footer>DépôtPro · document généré depuis tutoriel-par-profil.md · imprimable (Ctrl+P)</footer>
+</main>
+</div>
+<a class="retour" href="#">↑ Haut de page</a>
+</body>
+</html>

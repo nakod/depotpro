@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Tests\Functional;
+
+use App\Tests\Fixtures\TestData;
+
+/**
+ * Lot 5 : ventes, paiements, caisse.
+ */
+class VenteTest extends AppApiTestCase
+{
+    public function testVenteDeLaMaquette(): void
+    {
+        $vendeur = $this->login(TestData::VENDEUR, ['device' => TestData::CAISSE]);
+        $r = $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette()]);
+        self::assertResponseStatusCodeSame(201);
+        $v = $r->toArray();
+        // 10 × 7 800 + 5 × 6 000 = 108 000 ; 15 consignés − 12 rendus = 3 × 3 600 = 10 800.
+        self::assertSame(108000, $v['subtotal']);
+        self::assertSame(15, $v['depositedCrates']);
+        self::assertSame(3, $v['missingCrates']);
+        self::assertSame(10800, $v['depositAmount']);
+        self::assertSame(118800, $v['total']);
+        self::assertSame('C1-000001', $v['number']);
+        self::assertSame('Comptoir', $v['customerName']);
+        self::assertArrayNotHasKey('unitPurchasePrice', $v['lines'][0]);
+
+        // Stocks : pleins −, vides + (12 vides répartis : 10 Beaufort, 2 Coca).
+        self::assertSame([402, 106], $this->stock('Beaufort'));
+        self::assertSame([49, 120], $this->stock('Coca-Cola'));
+
+        // Caisse ouverte à la volée, attendu espèces = total.
+        $caisse = $vendeur->request('GET', '/api/cash_sessions/current')->toArray();
+        self::assertSame(118800, $caisse['expectedCash']);
+
+        // Le serveur recalcule : un total envoyé par la PWA est ignoré.
+        $r = $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette(['total' => 1])]);
+        self::assertSame(118800, $r->toArray()['total']);
+        self::assertSame('C1-000002', $r->toArray()['number']);
+    }
+
+    public function testCreditEtAuCompteInterditsAuComptoir(): void
+    {
+        $vendeur = $this->login(TestData::VENDEUR);
+        $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette(['paymentMethod' => 'credit'])]);
+        self::assertResponseStatusCodeSame(422);
+        $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette(['crateMode' => 'on_account'])]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(0, $this->compter('dp_sale'));
+        self::assertSame([412, 96], $this->stock('Beaufort'));
+    }
+
+    public function testVenteACreditAuCompteDuClient(): void
+    {
+        $vendeur = $this->login(TestData::VENDEUR);
+        $r = $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette([
+            'customer' => $this->iri('customers', $this->data->bonCoin), 'paymentMethod' => 'credit', 'crateMode' => 'on_account', 'returnedEmpty' => 10,
+        ])]);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(108000, $r->toArray()['total']);
+        // Doit 108 000 FCFA et 5 casiers.
+        self::assertSame([108000, 5], $this->soldes($this->data->bonCoin));
+    }
+
+    public function testPlafondDeCredit(): void
+    {
+        $gros = ['customer' => $this->iri('customers', $this->data->palmier), 'paymentMethod' => 'credit',
+            'lines' => [['product' => $this->product('Guinness'), 'quantity' => 40]], 'returnedEmpty' => 40]; // 576 000 > 500 000
+        $this->login(TestData::VENDEUR)->request('POST', '/api/sales', ['json' => $gros]);
+        self::assertResponseStatusCodeSame(422);
+
+        $gerant = $this->login(TestData::GERANT);
+        $gerant->request('POST', '/api/sales', ['json' => $gros + ['exceedLimit' => true]]);
+        self::assertResponseStatusCodeSame(422); // motif obligatoire
+        $gerant->request('POST', '/api/sales', ['json' => $gros + ['exceedLimit' => true, 'overrideReason' => 'Mariage, accord du patron']]);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(1, $this->compter('dp_alert', "type = 'credit_limit_exceeded'"));
+    }
+
+    public function testAnnulationRetablitStockEtSolde(): void
+    {
+        $sale = $this->login(TestData::VENDEUR)->request('POST', '/api/sales', ['json' => $this->venteMaquette([
+            'customer' => $this->iri('customers', $this->data->bonCoin), 'paymentMethod' => 'credit', 'crateMode' => 'on_account',
+        ])])->toArray();
+        self::assertSame([108000, 3], $this->soldes($this->data->bonCoin));
+
+        $this->login(TestData::VENDEUR)->request('POST', $sale['@id'].'/cancel', ['json' => ['reason' => 'erreur']]);
+        self::assertResponseStatusCodeSame(403);
+
+        $r = $this->login(TestData::GERANT)->request('POST', $sale['@id'].'/cancel', ['json' => ['reason' => 'Erreur de produit']]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('cancelled', $r->toArray()['status']);
+        self::assertSame([412, 96], $this->stock('Beaufort'));
+        self::assertSame([54, 118], $this->stock('Coca-Cola'));
+        self::assertSame([0, 0], $this->soldes($this->data->bonCoin));
+        self::assertSame(1, $this->compter('dp_sale'));
+        self::assertSame(1, $this->compter('dp_audit_log', "action = 'sale.cancel'"));
+    }
+
+    public function testPaiementFractionneEtEncaissementDeCreance(): void
+    {
+        $vendeur = $this->login(TestData::VENDEUR);
+        $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette([
+            'customer' => $this->iri('customers', $this->data->bonCoin),
+            'payments' => [['mode' => 'cash', 'amount' => 18800], ['mode' => 'mtn_momo', 'amount' => 50000, 'externalReference' => 'MP123'], ['mode' => 'credit', 'amount' => 50000]],
+        ])]);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame([50000, 0], $this->soldes($this->data->bonCoin));
+
+        $vendeur->request('POST', '/api/payments', ['json' => ['customer' => $this->iri('customers', $this->data->bonCoin), 'mode' => 'cash', 'amount' => 20000]]);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame([30000, 0], $this->soldes($this->data->bonCoin));
+
+        $rapport = $vendeur->request('GET', '/api/cash-report')->toArray();
+        self::assertSame(18800 + 20000, $rapport['expected']['cash']);
+        self::assertSame(50000, $rapport['expected']['mtn_momo']);
+        self::assertSame(50000, $rapport['expected']['credit']);
+        self::assertCount(1, $rapport['creditSales']);
+        self::assertCount(1, $rapport['collectedReceivables']);
+    }
+
+    public function testClotureDeCaisseEtVerrouillage(): void
+    {
+        $vendeur = $this->login(TestData::VENDEUR);
+        $session = $vendeur->request('POST', '/api/cash_sessions', ['json' => ['openingFloat' => 50000]])->toArray();
+        self::assertResponseStatusCodeSame(201);
+        $vendeur->request('POST', '/api/cash_sessions', ['json' => ['openingFloat' => 0]]);
+        self::assertResponseStatusCodeSame(422);
+        $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette()]);
+
+        // Un autre vendeur ne clôture pas cette caisse et ne la voit pas.
+        $autre = $this->login(TestData::VENDEUR2);
+        $autre->request('POST', $session['@id'].'/close', ['json' => ['countedCash' => 0]]);
+        self::assertResponseStatusCodeSame(403);
+        self::assertCount(0, $autre->request('GET', '/api/cash_sessions')->toArray()['member']);
+
+        // Écart > 5 000 sans justification : refusé.
+        $r = $vendeur->request('POST', $session['@id'].'/close', ['json' => ['countedCash' => 160000]]);
+        self::assertSame(422, $r->getStatusCode());
+        $r = $vendeur->request('POST', $session['@id'].'/close', ['json' => ['countedCash' => 160000, 'justification' => 'Billet manquant']]);
+        self::assertSame(200, $r->getStatusCode(), $r->getContent(false));
+        self::assertSame(168800, $r->toArray()['expectedCash']);
+        self::assertSame(-8800, $r->toArray()['discrepancy']);
+        self::assertSame('closed', $r->toArray()['status']);
+        self::assertSame(1, $this->compter('dp_alert', "type = 'cash_discrepancy'"));
+
+        // Aucune vente dans une caisse clôturée.
+        $r = $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette(['cashSession' => $session['@id']])]);
+        self::assertSame(422, $r->getStatusCode());
+
+        // Le gérant voit toutes les caisses et valide.
+        $gerant = $this->login(TestData::GERANT);
+        self::assertCount(1, $gerant->request('GET', '/api/cash_sessions')->toArray()['member']);
+        $gerant->request('POST', $session['@id'].'/validate');
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testTicketPdf(): void
+    {
+        $vendeur = $this->login(TestData::VENDEUR, ['device' => TestData::CAISSE]);
+        $v = $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette()])->toArray();
+        $r = $vendeur->request('GET', $v['@id'].'/ticket.pdf');
+        self::assertResponseIsSuccessful();
+        self::assertStringStartsWith('%PDF', $r->getContent());
+        $this->login(TestData::VENDEUR_B)->request('GET', $v['@id'].'/ticket.pdf');
+        self::assertResponseStatusCodeSame(404);
+    }
+}

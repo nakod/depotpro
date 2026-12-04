@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ titre|default('DépôtPro') }}</title>
+    <style>
+        @page { margin: 12mm 12mm; }
+        body { font-family: Helvetica, sans-serif; font-size: 9.5pt; color: #10231C; }
+        h1 { font-size: 14pt; margin: 0 0 4pt; }
+        .entete { border-bottom: 1.2pt solid #0F7B5F; padding-bottom: 6pt; margin-bottom: 10pt; }
+        .entete .nom { font-size: 13pt; font-weight: bold; color: #0F7B5F; }
+        .entete .meta { font-size: 8pt; color: #555; }
+        table.t { width: 100%; border-collapse: collapse; margin-top: 6pt; }
+        table.t th { background: #E3F3EC; text-align: left; padding: 4pt; font-size: 8.5pt; }
+        table.t td { padding: 3.5pt 4pt; border-bottom: 0.4pt solid #ddd; }
+        .num { text-align: right; }
+        .tot td { font-weight: bold; border-top: 1pt solid #10231C; }
+        .muted { color: #666; }
+        .rouge { color: #B42318; }
+        .vert { color: #0F7B5F; }
+        .pied { margin-top: 16pt; font-size: 7.5pt; color: #777; }
+    </style>
+    {% block styles %}{% endblock %}
+</head>
+<body>
+    {% block entete %}
+        <div class="entete">
+            {# IFU et RCCM : ceux de la compagnie (dp_company), communs à ses sites. #}
+            {% set company = site.company %}
+            <div class="nom">{{ company and company.name != site.name ? company.name ~ ' · ' : '' }}{{ site.name }}</div>
+            <div class="meta">
+                {{ site.city }}{% if site.address %}, {{ site.address }}{% endif %}{% if site.phone %} · Tél. {{ site.phone }}{% endif %}
+                {% if company and company.legalId %} · IFU {{ company.legalId }}{% endif %}{% if company and company.tradeRegister %} · RCCM {{ company.tradeRegister }}{% endif %}
+            </div>
+        </div>
+    {% endblock %}
+    {% block content %}{% endblock %}
+    {% block pied %}<div class="pied">Document généré par DépôtPro le {{ 'now'|date('d/m/Y à H:i') }}.</div>{% endblock %}
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paramètres — DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="parametres">
+<div class="topbar"></div>
+<div class="app">
+<nav class="side" aria-label="Menu principal"></nav>
+<main class="main">
+
+  <div class="head">
+    <div>
+      <span class="demo">Maquette · données fictives</span>
+      <h1 style="margin-top:8px">Paramètres</h1>
+      <p>Informations du dépôt, catalogue et prix, comptes utilisateurs, alertes et paiements.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn pri" id="save"><span data-ico="check"></span>Enregistrer les modifications</button>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Rubriques">
+    <button type="button" class="tab on" role="tab" aria-selected="true" data-tab="depot">Dépôt</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="produits">Produits &amp; prix</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="users">Utilisateurs</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="alertes">Alertes WhatsApp</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="paiements">Paiements &amp; matériel</button>
+  </div>
+
+  <!-- Dépôt -->
+  <div data-panel="depot" class="split">
+    <section class="card" aria-labelledby="t-dep">
+      <h2 id="t-dep">Informations du dépôt</h2>
+      <p class="sub">Imprimées sur les tickets, les bons de livraison et les rapports.</p>
+      <div class="g2">
+        <div class="field"><label for="p-nom">Nom du dépôt</label><input class="input" id="p-nom" value="Dépôt Fifadji"></div>
+        <div class="field"><label for="p-ville">Ville / quartier</label><input class="input" id="p-ville" value="Fifadji, Cotonou"></div>
+        <div class="field"><label for="p-tel">Téléphone</label><input class="input" id="p-tel" value="+229 01 97 00 00 00"></div>
+        <div class="field"><label for="p-ifu">N° IFU</label><input class="input" id="p-ifu" value="3 2026 0000 0000 0"></div>
+        <div class="field"><label for="p-rccm">RCCM</label><input class="input" id="p-rccm" value="RB/COT/26 A 00000"></div>
+        <div class="field"><label for="p-dev">Devise</label><select class="input" id="p-dev"><option>FCFA (XOF)</option></select></div>
+      </div>
+      <h2 style="font-size:15px;margin:22px 0 10px">Équipes et horaires</h2>
+      <div class="g2">
+        <div class="field"><label for="p-ej">Équipe jour</label><input class="input" id="p-ej" value="07:00 – 19:00"></div>
+        <div class="field"><label for="p-es">Équipe soir</label><input class="input" id="p-es" value="19:00 – 23:00"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t-cons">
+      <h2 id="t-cons">Consigne des emballages</h2>
+      <p class="sub">Montant facturé quand un client ne rend pas ses casiers vides.</p>
+      <div class="field"><label for="p-consigne">Consigne d'un casier (bouteilles + caisse), FCFA</label><input class="input" id="p-consigne" type="number" min="0" inputmode="numeric"></div>
+      <div class="field" style="margin-top:12px"><label for="p-delai">Délai de retour toléré avant relance (jours)</label><input class="input" id="p-delai" type="number" min="0" value="10" inputmode="numeric"></div>
+      <div class="opts" style="margin-top:16px">
+        <label class="opt"><input type="checkbox" checked><span><b>Bloquer la vente à crédit au-delà du plafond</b><small>Le gérant peut forcer la vente avec son code.</small></span></label>
+        <label class="opt"><input type="checkbox" checked><span><b>Comptage à l'aveugle par défaut</b><small>Stock théorique masqué pendant l'inventaire et la réception.</small></span></label>
+      </div>
+    </section>
+  </div>
+
+  <!-- Produits -->
+  <section data-panel="produits" class="card" aria-labelledby="t-prod" hidden>
+    <div class="card-h" style="flex-wrap:wrap">
+      <div><h2 id="t-prod">Catalogue et prix</h2><p class="sub">Prix de gros au casier. Les modifications s'appliquent aux prochaines ventes.</p></div>
+      <button type="button" class="btn sm" data-toast="Ajout d'un produit — version complète."><span data-ico="plus"></span>Ajouter un produit</button>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Produit</th><th>Catégorie</th><th class="num">Prix d'achat</th><th class="num">Prix de vente</th><th class="num">Marge</th><th class="num">Seuil d'alerte</th><th>Consigné</th></tr></thead>
+        <tbody id="p-prod"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Utilisateurs -->
+  <div data-panel="users" class="split" hidden>
+    <section class="card" aria-labelledby="t-us">
+      <div class="card-h">
+        <div><h2 id="t-us">Comptes utilisateurs</h2><p class="sub">Chaque action est tracée au nom de la personne connectée.</p></div>
+        <button type="button" class="btn sm" data-toast="Création de compte — version complète."><span data-ico="plus"></span>Nouveau compte</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Nom</th><th>Rôle</th><th>Équipe</th><th>Dernière connexion</th><th>État</th></tr></thead>
+          <tbody id="p-users"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t-dr">
+      <h2 id="t-dr">Droits par rôle</h2>
+      <p class="sub">Ce que chaque rôle peut faire dans DépôtPro.</p>
+      <div class="tbl-wrap">
+        <table style="min-width:360px">
+          <thead><tr><th>Action</th><th>Gérant</th><th>Vendeur</th><th>Magasinier</th></tr></thead>
+          <tbody id="p-droits"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Alertes -->
+  <div data-panel="alertes" class="split" hidden>
+    <section class="card" aria-labelledby="t-al">
+      <h2 id="t-al">Alertes envoyées au propriétaire</h2>
+      <p class="sub">Messages WhatsApp automatiques quand un événement se produit au dépôt.</p>
+      <div class="opts" id="p-alertes"></div>
+    </section>
+
+    <section class="card" aria-labelledby="t-dest">
+      <h2 id="t-dest">Destinataires</h2>
+      <p class="sub">Numéros WhatsApp qui reçoivent les alertes et les rapports.</p>
+      <div class="field"><label for="p-wa1">Propriétaire</label><input class="input" id="p-wa1" value="+229 01 97 11 22 33"></div>
+      <div class="field" style="margin-top:12px"><label for="p-wa2">Gérant</label><input class="input" id="p-wa2" value="+229 01 96 44 55 66"></div>
+      <div class="field" style="margin-top:12px"><label for="p-heure">Heure d'envoi du rapport journalier</label><input class="input" id="p-heure" value="23:15"></div>
+      <div class="alert" style="margin-top:16px">
+        <span class="ico t-green"><span data-ico="phone"></span></span>
+        <div><b>Aperçu du message</b><span>« Dépôt Fifadji · Écart d'inventaire de 3 casiers sur Castel 65 cl (équipe soir). Valeur : 19 350 FCFA. »</span></div>
+      </div>
+      <button type="button" class="btn block" style="margin-top:14px" data-toast="Message de test envoyé au propriétaire."><span data-ico="send"></span>Envoyer un message de test</button>
+    </section>
+  </div>
+
+  <!-- Paiements & matériel -->
+  <div data-panel="paiements" class="split" hidden>
+    <section class="card" aria-labelledby="t-mm">
+      <h2 id="t-mm">Paiements mobiles</h2>
+      <p class="sub">Les paiements reçus sont rapprochés automatiquement à la clôture de caisse.</p>
+      <div class="g2">
+        <div class="field"><label for="p-mtn">Numéro marchand MTN MoMo</label><input class="input" id="p-mtn" value="+229 01 97 00 00 10"></div>
+        <div class="field"><label for="p-moov">Numéro marchand Moov Money</label><input class="input" id="p-moov" value="+229 01 95 00 00 11"></div>
+      </div>
+      <div class="opts" style="margin-top:16px">
+        <label class="opt"><input type="checkbox" checked><span><b>Espèces</b><small>Fond de caisse : 50 000 FCFA</small></span></label>
+        <label class="opt"><input type="checkbox" checked><span><b>MTN MoMo</b><small>Rapprochement automatique</small></span></label>
+        <label class="opt"><input type="checkbox" checked><span><b>Moov Money</b><small>Rapprochement automatique</small></span></label>
+        <label class="opt"><input type="checkbox" checked><span><b>Vente à crédit</b><small>Réservée aux clients enregistrés</small></span></label>
+        <label class="opt"><input type="checkbox"><span><b>Virement bancaire</b><small>Pour les hôtels et l'événementiel</small></span></label>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="t-mat">
+      <h2 id="t-mat">Matériel connecté</h2>
+      <p class="sub">Appareils reliés à DépôtPro.</p>
+      <div class="rows">
+        <div class="row"><span>Imprimante ticket 80 mm (Caisse 1)</span><b><span class="badge t-green">Connectée</span></b></div>
+        <div class="row"><span>Tablette magasin (inventaire)</span><b><span class="badge t-green">Connectée</span></b></div>
+        <div class="row"><span>Lecteur code-barres</span><b><span class="badge t-amber">Non détecté</span></b></div>
+        <div class="row"><span>Caméra de comptage au quai</span><b><span class="badge t-blue">Pack Contrôle</span></b></div>
+      </div>
+      <button type="button" class="btn block" style="margin-top:14px" data-toast="Impression d'un ticket de test."><span data-ico="print"></span>Imprimer un ticket de test</button>
+    </section>
+  </div>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

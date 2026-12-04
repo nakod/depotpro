@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produits · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<body data-page="produits" data-menu="produits" data-roles="storekeeper manager">
+<div data-layout>
+
+  <div class="head">
+    <div><h1>Produits</h1><p id="sub"></p></div>
+    <div class="acts-h">
+      <a class="btn big" href="nouvel-inventaire.html"><span data-ico="scale"></span>Faire un inventaire</a>
+      <button type="button" class="btn pri big" id="new"><span data-ico="plus"></span>Nouveau produit</button>
+    </div>
+  </div>
+
+  <div class="banner info" id="blind" hidden><span data-ico="info"></span><span>Les quantités en stock ne sont pas affichées pour le magasinier : il compte à l'aveugle lors des achats et des inventaires.</span></div>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Vue"></div>
+  <div class="stats" id="stats" aria-label="Filtrer par état du stock"></div>
+
+  <div class="toolbar">
+    <div class="search"><span data-ico="search"></span><label class="sr" for="q">Rechercher</label><input class="input" id="q" placeholder="Nom, format ou catégorie"></div>
+    <label class="sr" for="f-cat">Catégorie</label>
+    <select class="input" id="f-cat" style="width:auto"></select>
+  </div>
+
+  <div class="tbl" id="tbl"></div>
+
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

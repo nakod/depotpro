@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Achats · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<!-- Liste des achats (points 7 et 12) : « À valider » remplace la page Validations ; bouton « Nouvel achat » en haut à droite. -->
+<body data-page="achats-liste" data-menu="achats" data-roles="storekeeper manager">
+<div data-layout>
+
+  <div class="head">
+    <div>
+      <h1>Achats</h1>
+      <p id="sub">Achats du site</p>
+    </div>
+    <a class="btn pri big" href="nouvel-achat.html"><span data-ico="plus"></span>Nouvel achat</a>
+  </div>
+
+  <div class="banner info" id="blind" hidden><span data-ico="info"></span><span>Comptage à l'aveugle : vous comptez ce qui est déchargé, le gérant compare à la facture et valide.</span></div>
+
+  <div class="stats" id="stats" aria-label="Filtrer par statut"></div>
+
+  <div class="toolbar">
+    <div class="search"><span data-ico="search"></span><label class="sr" for="q">Rechercher</label><input class="input" id="q" placeholder="N° d'achat, fournisseur ou n° de bon"></div>
+  </div>
+
+  <div class="tbl" id="tbl"></div>
+
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/achats.js"></script>
+</body>
+</html>

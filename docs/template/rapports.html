@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapports · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<body data-page="rapports" data-menu="rapports" data-roles="manager">
+<div data-layout>
+
+  <div class="head">
+    <div><h1>Rapports</h1><p id="sub"></p></div>
+    <div class="acts-h">
+      <button type="button" class="btn big" data-soon="Exporter en Excel"><span data-ico="save"></span>Exporter</button>
+      <button type="button" class="btn pri big" data-soon="Envoyer au propriétaire"><span data-ico="send"></span>Envoyer au propriétaire</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="per" role="tablist" aria-label="Période"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="split">
+    <section class="card" aria-labelledby="chart-t"><h2 id="chart-t">Ventes</h2><p class="sub">Chiffre d'affaires, toutes caisses</p><div id="chart"></div></section>
+    <section class="card" aria-labelledby="t-pay"><h2 id="t-pay">Modes de paiement</h2><p class="sub">Part du chiffre d'affaires</p><div id="pay"></div></section>
+  </div>
+
+  <section class="card" aria-labelledby="t-prod"><h2 id="t-prod">Ventes par produit</h2><p class="sub">Classées par chiffre d'affaires · marge au prix d'achat</p><div class="tbl" id="prod"></div></section>
+  <section class="card" aria-labelledby="t-per"><div class="card-h"><div><h2 id="t-per">Pertes et écarts d'inventaire</h2><p class="sub">Écarts validés, avec leur motif</p></div><a class="btn sm" href="inventaire.html">Voir les inventaires</a></div><div class="tbl" id="pertes"></div></section>
+
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

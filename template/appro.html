@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approvisionnement — DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="appro">
+<div class="topbar"></div>
+<div class="app">
+<nav class="side" aria-label="Menu principal"></nav>
+<main class="main">
+
+  <div class="head">
+    <div>
+      <span class="demo">Maquette · données fictives</span>
+      <h1 style="margin-top:8px">Réception fournisseur</h1>
+      <p>Enregistrer une livraison : casiers reçus, vides rendus, consigne et montant à payer.</p>
+    </div>
+  </div>
+
+  <div class="split">
+    <section class="card" aria-labelledby="t-bl">
+      <div class="g3" style="margin-bottom:18px">
+        <div class="field"><label for="four">Fournisseur</label><select class="input" id="four"><option>SOBEBRA — Cotonou</option><option>Distributeur boissons gazeuses</option><option>Fournisseur eau minérale</option></select></div>
+        <div class="field"><label for="bl">N° bon de livraison</label><input class="input" id="bl" value="48257"></div>
+        <div class="field"><label for="dt">Date de réception</label><input class="input" id="dt" type="date" value="2026-11-25"></div>
+      </div>
+      <h2 id="t-bl">Casiers reçus</h2>
+      <p class="sub">Les quantités saisies s'ajoutent au stock plein à la validation.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Produit</th><th class="num">Stock actuel</th><th class="num">Reçus</th><th class="num">Prix d'achat</th><th class="num">Montant</th></tr></thead>
+          <tbody id="rec"></tbody>
+        </table>
+      </div>
+      <button type="button" class="btn sm" style="margin-top:12px" data-toast="Ajout d'une ligne produit — version complète."><span data-ico="plus"></span>Ajouter un produit</button>
+    </section>
+
+    <section class="card" aria-labelledby="t-rs">
+      <h2 id="t-rs">Récapitulatif</h2>
+      <p class="sub">Calcul automatique de la consigne</p>
+      <div class="field">
+        <label for="vides-rendus">Casiers vides rendus au fournisseur</label>
+        <input class="input" id="vides-rendus" type="number" min="0" value="214" inputmode="numeric">
+        <span id="vides-dispo" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+      <div class="rows" style="margin-top:14px">
+        <div class="row"><span>Casiers reçus</span><b id="a-cas">—</b></div>
+        <div class="row"><span>Valeur des boissons</span><b id="a-mt">—</b></div>
+        <div class="row"><span>Vides rendus</span><b id="a-vides">—</b></div>
+        <div class="row"><span>Consigne à payer</span><b id="a-cons">—</b></div>
+        <div class="row total"><span>Total à régler</span><b id="a-tot">—</b></div>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label for="regl">Règlement</label>
+        <select class="input" id="regl"><option>Virement bancaire</option><option>Espèces</option><option>Mobile Money</option><option>À crédit (échéance fournisseur)</option></select>
+      </div>
+      <button type="button" class="btn pri block" id="enreg" style="margin-top:16px"><span data-ico="check"></span>Valider la réception</button>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="t-hi">
+    <h2 id="t-hi">Dernières réceptions</h2>
+    <p class="sub">Historique des livraisons</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Fournisseur</th><th>N° BL</th><th class="num">Casiers</th><th class="num">Vides rendus</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+        <tbody>
+          <tr><td>23/11/2026</td><td>SOBEBRA — Cotonou</td><td>48213</td><td class="num">320</td><td class="num">320</td><td class="num"><b>2 174 000 FCFA</b></td><td><span class="badge t-green">Payée</span></td></tr>
+          <tr><td>19/11/2026</td><td>Distributeur boissons gazeuses</td><td>D-7712</td><td class="num">150</td><td class="num">120</td><td class="num"><b>903 000 FCFA</b></td><td><span class="badge t-amber">Échéance 03/12</span></td></tr>
+          <tr><td>16/11/2026</td><td>SOBEBRA — Cotonou</td><td>47988</td><td class="num">280</td><td class="num">260</td><td class="num"><b>2 012 000 FCFA</b></td><td><span class="badge t-green">Payée</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sommaire des pages · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<!-- Sommaire des pages de référence : une carte par page, un lien par profil (?profil=…) ; les pages à venir sont grisées. -->
+<body>
+<main class="content" style="margin:0 auto">
+  <div class="head">
+    <div>
+      <h1>Pages DépôtPro</h1>
+      <p>Pages HTML de référence pour la PWA (voir <code>docs/ameliorations.md</code>). Le profil se choisit par le lien.</p>
+    </div>
+  </div>
+
+  <h2 style="margin:8px 0 0;font-size:17px">Achat et vente</h2>
+  <div class="toc">
+    <div class="page"><a class="t" href="ventes.html"><b>Ventes</b><span>Liste, cartes de statut, détail et annulation</span></a><span class="as">Ouvrir en tant que : <a href="ventes.html?profil=caissier">Caissier</a> <a href="ventes.html?profil=gerant">Gérant</a></span></div>
+    <div class="page"><a class="t" href="nouvelle-vente.html"><b>Nouvelle vente</b><span>Produits → paiement → terminé</span></a><span class="as">Ouvrir en tant que : <a href="nouvelle-vente.html?profil=caissier">Caissier</a> <a href="nouvelle-vente.html?profil=gerant">Gérant</a></span></div>
+    <div class="page"><a class="t" href="achats.html"><b>Achats</b><span>Liste, « À valider », écarts</span></a><span class="as">Ouvrir en tant que : <a href="achats.html?profil=magasinier">Magasinier</a> <a href="achats.html?profil=gerant">Gérant</a></span></div>
+    <div class="page"><a class="t" href="nouvel-achat.html"><b>Nouvel achat</b><span>Gérant : produits → règlement · magasinier : comptage</span></a><span class="as">Ouvrir en tant que : <a href="nouvel-achat.html?profil=magasinier">Magasinier</a> <a href="nouvel-achat.html?profil=gerant">Gérant</a></span></div>
+  </div>
+
+  <h2 style="margin:8px 0 0;font-size:17px">Inventaire</h2>
+  <div class="toc">
+    <div class="page"><a class="t" href="inventaire.html"><b>Inventaire</b><span>Liste, « À valider », validation avec motif ou recomptage</span></a><span class="as">Ouvrir en tant que : <a href="inventaire.html?profil=magasinier">Magasinier</a> <a href="inventaire.html?profil=gerant">Gérant</a></span></div>
+    <div class="page"><a class="t" href="nouvel-inventaire.html"><b>Nouvel inventaire</b><span>Complet ou partiel → comptage à l'aveugle → envoyé</span></a><span class="as">Ouvrir en tant que : <a href="nouvel-inventaire.html?profil=magasinier">Magasinier</a> <a href="nouvel-inventaire.html?profil=gerant">Gérant</a></span></div>
+  </div>
+
+  <h2 style="margin:8px 0 0;font-size:17px">Gestion du site</h2>
+  <div class="toc">
+    <div class="page"><a class="t" href="accueil.html"><b>Accueil</b><span>Chiffres du jour, à traiter, ventes de la semaine</span></a><span class="as">Ouvrir en tant que : <a href="accueil.html?profil=gerant">Gérant</a></span></div>
+    <div class="page"><a class="t" href="produits.html"><b>Produits</b><span>Stock, prix, seuils, mouvements, nouveau produit</span></a><span class="as">Ouvrir en tant que : <a href="produits.html?profil=magasinier">Magasinier</a> <a href="produits.html?profil=gerant">Gérant</a></span></div>
+    <div class="page"><a class="t" href="clients.html"><b>Clients</b><span>Dettes, plafond, encaissement, nouveau client</span></a><span class="as">Ouvrir en tant que : <a href="clients.html?profil=caissier">Caissier</a> <a href="clients.html?profil=gerant">Gérant</a></span></div>
+    <div class="page"><a class="t" href="caisse.html"><b>Caisse</b><span>Ma caisse (clôture) · Caisses du site</span></a><span class="as">Ouvrir en tant que : <a href="caisse.html?profil=caissier">Caissier</a> <a href="caisse.html?profil=gerant">Gérant</a></span></div>
+    <div class="page"><a class="t" href="rapports.html"><b>Rapports</b><span>Ventes, marge, paiements, pertes</span></a><span class="as">Ouvrir en tant que : <a href="rapports.html?profil=gerant">Gérant</a></span></div>
+    <div class="page"><a class="t" href="parametres.html"><b>Paramètres</b><span>Site, paiements, crédit et consigne, alertes</span></a><span class="as">Ouvrir en tant que : <a href="parametres.html?profil=gerant">Gérant</a></span></div>
+  </div>
+
+  <h2 style="margin:8px 0 0;font-size:17px">Pages sans menu</h2>
+  <div class="toc">
+    <div class="page"><a class="t" href="connexion.html"><b>Connexion</b><span>Identifiant et code à 4 chiffres</span></a></div>
+    <div class="page"><a class="t" href="maintenance.html"><b>Maintenance</b><span>Service indisponible pendant une mise à jour</span></a></div>
+    <div class="page"><a class="t" href="erreur.html?code=404"><b>Erreur</b><span>?code=403, 404 ou 500</span></a></div>
+  </div>
+
+  <h2 style="margin:8px 0 0;font-size:17px">À venir</h2>
+  <div class="toc">
+    <div><b>Choisir un site</b><span>personne sur plusieurs sites</span></div>
+    <div><b>Casse</b><span>déclaration avec photo</span></div>
+    <div><b>Fournisseurs</b><span>fiches, dette fournisseur</span></div>
+    <div><b>Menu profil</b><span>Mon compte, Utilisateurs, Appareils</span></div>
+    <div><b>Tous les sites</b><span>accueil et rapports du propriétaire</span></div>
+    <div><b>Équipe DépôtPro</b><span>Super-admin, Support</span></div>
+  </div>
+</main>
+</body>
+</html>

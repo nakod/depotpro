@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<body class="center-page" data-page="connexion">
+<main class="center-box">
+  <div class="logo center-logo"><span class="logo-mark"><span data-ico="crate"></span></span><span class="brand">DépôtPro</span></div>
+  <form class="card center-card" id="login" novalidate>
+    <h1>Connexion</h1>
+    <p class="muted">Entrez dans votre dépôt.</p>
+    <div class="field"><label for="u">Téléphone ou identifiant</label><input class="input" id="u" autocomplete="username" inputmode="tel" placeholder="+229 01 …"></div>
+    <div class="field"><label for="pw">Code (4 chiffres)</label><span class="pw-wrap"><input class="input" id="pw" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-label="Afficher le code"><span data-ico="lock"></span></button></span></div>
+    <div class="banner err" id="err" hidden><span data-ico="alert"></span><span>Identifiant ou code incorrect.</span></div>
+    <button type="submit" class="btn pri big block" id="go">Se connecter</button>
+    <p class="muted small">Code oublié ? Demandez à votre gérant de le réinitialiser.</p>
+  </form>
+</main>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

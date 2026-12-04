@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nouvelle vente — DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="vente">
+<div class="topbar"></div>
+<div class="app">
+<nav class="side" aria-label="Menu principal"></nav>
+<main class="main">
+
+  <div class="head">
+    <div>
+      <span class="demo">Maquette · données fictives</span>
+      <h1 style="margin-top:8px">Nouvelle vente</h1>
+      <p>Ticket ouvert par Arnaud · Caisse 1</p>
+    </div>
+    <div class="search">
+      <span data-ico="search"></span>
+      <label for="scan" style="position:absolute;left:-9999px">Rechercher un produit</label>
+      <input class="input" id="scan" placeholder="Rechercher un produit ou scanner un code">
+    </div>
+  </div>
+
+  <div class="split-r">
+    <section class="card" aria-labelledby="t-pr">
+      <div class="card-h"><div><h2 id="t-pr">Produits</h2><p class="sub">Prix de gros au casier. Touchez pour ajouter au ticket.</p></div></div>
+      <div class="pgrid" id="prods"></div>
+    </section>
+
+    <section class="card ticket" aria-labelledby="t-tk">
+      <div class="card-h">
+        <div><h2 id="t-tk">Ticket</h2><p class="sub">V-1094 · 23/11/2026</p></div>
+        <button type="button" class="btn sm" id="vider">Vider</button>
+      </div>
+
+      <div class="field" style="margin-bottom:12px">
+        <label for="client">Client</label>
+        <select class="input" id="client"></select>
+      </div>
+
+      <div id="lines"></div>
+
+      <div class="field" style="margin:16px 0 0">
+        <label for="rendus">Casiers vides rapportés par le client</label>
+        <input class="input" id="rendus" type="number" min="0" value="0" inputmode="numeric">
+      </div>
+
+      <div id="emb-box" style="margin-top:12px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px">Emballages manquants</div>
+        <div class="seg">
+          <button type="button" data-emb="payer" class="on" aria-pressed="true">Payer la consigne</button>
+          <button type="button" data-emb="compte" aria-pressed="false">Inscrire au compte</button>
+        </div>
+      </div>
+
+      <div class="rows" style="margin-top:14px">
+        <div class="row"><span>Sous-total boissons</span><b id="t-st">0 FCFA</b></div>
+        <div class="row"><span id="t-cons-lbl">Casiers consignés</span><b id="t-cons">0</b></div>
+        <div class="row"><span>Consigne due</span><b id="t-manque">Aucun</b></div>
+        <div class="row total"><span>Total à encaisser</span><b id="t-tot">0 FCFA</b></div>
+      </div>
+
+      <div style="font-size:13px;font-weight:600;margin:14px 0 6px">Mode de paiement</div>
+      <div class="seg">
+        <button type="button" data-pay="Espèces">Espèces</button>
+        <button type="button" data-pay="MTN MoMo">MTN MoMo</button>
+        <button type="button" data-pay="Moov Money">Moov Money</button>
+        <button type="button" data-pay="Crédit">À crédit</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:16px">
+        <button type="button" class="btn" data-toast="Impression du ticket sur l'imprimante thermique 80 mm." aria-label="Imprimer le ticket"><span data-ico="print"></span></button>
+        <button type="button" class="btn pri" id="valider"><span data-ico="check"></span>Valider la vente</button>
+      </div>
+    </section>
+  </div>
+
+</main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+DépôtPro — maquette de démonstration (gestion de dépôt de boissons)
+=====================================================================
+
+Contenu : site 100 % statique (HTML, CSS, JavaScript). Pas de PHP, pas de base de données.
+
+Mise en ligne sur un hébergement mutualisé :
+1. Décompresser l'archive.
+2. Envoyer TOUT le contenu du dossier « depotpro » par FTP (FileZilla) ou via le
+   gestionnaire de fichiers de l'hébergeur, dans public_html/ (ou un sous-dossier,
+   ex. public_html/demo-depot/).
+3. Ouvrir https://votre-domaine/demo-depot/connexion.html
+   (index.html = tableau de bord).
+
+Pages :
+- connexion.html  : écran de connexion (aucune vérification, démo)
+- index.html      : tableau de bord
+- vente.html      : caisse / nouvelle vente (interactive : panier, vides rendus, consigne, paiement)
+- stocks.html     : stock plein + stock de vides, mouvements
+- appro.html      : réception fournisseur (calcul consigne)
+- inventaire.html : comptage pleins + vides, écarts, motifs, comptage à l'aveugle
+- clients.html    : crédits clients en argent et en emballages
+- caisse.html     : clôture de caisse (espèces / MTN MoMo / Moov Money)
+- rapports.html   : CA, marges, ventes par produit, emballages, pertes (par période)
+- parametres.html : dépôt, consigne, catalogue et prix, utilisateurs et droits, alertes WhatsApp, paiements
+
+Personnalisation rapide :
+- Nom du dépôt, produits, prix, clients : assets/app.js (section « Données de démonstration »)
+- Couleurs : assets/style.css (variables en haut du fichier)
+
+Toutes les données sont fictives.

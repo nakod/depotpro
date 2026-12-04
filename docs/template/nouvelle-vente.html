@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nouvelle vente · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<!-- Nouvelle vente plein écran (points 8 et 11) : 1. Produits → 2. Paiement → 3. Terminé.
+     À gauche la saisie, à droite le ticket qui se remplit en direct ; barre du total fixée en bas. -->
+<body data-page="vente-nouvelle" data-roles="seller manager">
+<div class="editor">
+  <header class="ed-top" id="ed-top"></header>
+  <div class="ed-body">
+    <div class="ed-main" id="ed-main"></div>
+    <aside class="ed-side" id="ed-side" aria-label="Ticket"></aside>
+  </div>
+  <div class="bottombar"><div class="bottombar-in" id="bb"></div></div>
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/ventes.js"></script>
+</body>
+</html>

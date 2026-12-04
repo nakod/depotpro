@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Service;
+
+use App\Dto\PurchaseReceiptInput;
+use App\Entity\PurchaseReceiptLine;
+use App\Entity\PurchaseReceipt;
+use App\Enum\AlertSeverity;
+use App\Enum\ReceiptStatus;
+use App\Enum\AlertType;
+use App\Enum\StockMovementType;
+use App\Utils\Base;
+use App\Utils\Constants;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * Réception fournisseur (maquette appro.html) avec comptage à l'aveugle :
+ *  - compter (magasinier, hors ligne possible) : aucune écriture de stock ;
+ *  - valider (gérant, en ligne) : quantités facturées, écarts calculés par le
+ *    serveur, mouvements (pleins +, vides rendus −), consigne des vides
+ *    manquants, alerte si écart.
+ */
+class PurchaseReceiptService
+{
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly SiteContext $context,
+        private readonly OperationService $operations,
+        private readonly StockService $stock,
+        private readonly PriceService $prix,
+        private readonly NumberingService $numbering,
+        private readonly AlertService $alertes,
+    ) {
+    }
+
+    public function compter(PurchaseReceiptInput $in): PurchaseReceipt
+    {
+        $site = $this->context->requireDepot();
+        if (null !== $in->id && null !== $this->em->find(PurchaseReceipt::class, Uuid::fromString($in->id))) {
+            throw new ConflictHttpException('Cette réception a déjà été enregistrée.');
+        }
+        $receipt = (new PurchaseReceipt(null !== $in->id ? Uuid::fromString($in->id) : null))
+            ->setSupplier($in->supplier)
+            ->setDeliveryNoteNumber($in->deliveryNoteNumber)
+            ->setOrderNumber($in->orderNumber)
+            ->setInvoiceNumber($in->invoiceNumber)
+            ->setDocument($in->document)
+            ->setTruckPlate($in->truckPlate)
+            ->setReturnedEmpty($in->returnedEmpty)
+            ->setComment($in->comment);
+        $receipt->setOccurredAt($in->occurredAt);
+        $vus = [];
+        foreach ($in->lines as $l) {
+            $product = $this->operations->produitDuDepot($l->product);
+            $id = $product->getId()->toRfc4122();
+            if (isset($vus[$id])) {
+                throw new UnprocessableEntityHttpException(\sprintf('%s est compté deux fois.', $product->getName()));
+            }
+            $vus[$id] = true;
+            $receipt->addLine(new PurchaseReceiptLine($product, (int) $l->quantity));
+        }
+        $receipt->setNumber($this->numbering->next($site, 'receipt', 'R'));
+        $this->em->persist($receipt);
+        $this->em->flush();
+
+        return $receipt;
+    }
+
+    /**
+     * @param array<string, int> $quantitesFacturees indexées par UUID produit (absent = comptée)
+     */
+    public function validate(PurchaseReceipt $receipt, array $invoicedQuantities, ?string $comment = null): PurchaseReceipt
+    {
+        if (ReceiptStatus::VALIDATED === $receipt->getStatus()) {
+            throw new UnprocessableEntityHttpException('Cette réception est déjà validée.');
+        }
+        $site = $receipt->getSite();
+        $user = $this->context->utilisateurGere();
+        $marchandise = 0;
+        $depositedCrates = 0;
+        $ecarts = [];
+        $consignees = [];
+        foreach ($receipt->getLines() as $line) {
+            $product = $line->getProduct();
+            $facturee = $invoicedQuantities[$product->getId()->toRfc4122()] ?? $line->getCountedQuantity();
+            if (!\is_int($facturee) || $facturee < 0) {
+                throw new UnprocessableEntityHttpException(\sprintf('Quantité facturée invalide pour %s.', $product->getName()));
+            }
+            [, $purchasePrice] = $this->prix->prixCourant($site, $product);
+            $line->setInvoicing($facturee, $purchasePrice);
+            $marchandise += $facturee * $purchasePrice;
+            if (0 !== $line->getDiscrepancy()) {
+                $ecarts[] = \sprintf('%s %+d', AlertService::product($product), $line->getDiscrepancy());
+            }
+            if ($product->isDeposit()) {
+                $depositedCrates += $line->getCountedQuantity();
+                $consignees[] = $line;
+            }
+        }
+        $manquants = max(0, $depositedCrates - $receipt->getReturnedEmpty());
+        $deposit = $manquants * $site->getCrateDeposit();
+        if (null !== $comment) {
+            $receipt->setComment(trim(($receipt->getComment() ?? '')."\n".$comment));
+        }
+        $receipt->validate($user, $marchandise, $deposit);
+
+        // Mouvements : pleins comptés +, vides rendus au chauffeur − (répartis sur les produits consignés).
+        $id = $receipt->getId()->toRfc4122();
+        $label = 'Réception '.($receipt->getSupplier()?->getName() ?? 'supplier').($receipt->getDeliveryNoteNumber() ? ' — BL n° '.$receipt->getDeliveryNoteNumber() : '');
+        $reste = $receipt->getReturnedEmpty();
+        $parLigne = [];
+        foreach ($consignees as $line) {
+            $part = min($reste, $line->getCountedQuantity());
+            $parLigne[spl_object_id($line)] = $part;
+            $reste -= $part;
+        }
+        if ($reste > 0 && [] !== $consignees) {
+            $parLigne[spl_object_id($consignees[0])] += $reste;
+        }
+        foreach ($receipt->getLines() as $line) {
+            $this->stock->mouvement($site, $line->getProduct(), StockMovementType::RECEIPT, $line->getCountedQuantity(), -($parLigne[spl_object_id($line)] ?? 0),
+                Constants::SOURCE_RECEPTION, $id, $label, $receipt->getOccurredAt());
+        }
+
+        if ([] !== $ecarts) {
+            $this->alertes->creer($site, AlertType::RECEIPT_DISCREPANCY, AlertSeverity::WARNING,
+                \sprintf('Écart de réception %s : %s (compté − facturé).', $receipt->getDeliveryNoteNumber() ? 'BL n° '.$receipt->getDeliveryNoteNumber() : $receipt->getNumber(), implode(', ', $ecarts)),
+                Constants::SOURCE_RECEPTION, $id);
+        }
+        if ($manquants > 0) {
+            $receipt->setComment(trim(($receipt->getComment() ?? '')."\nConsigne due au fournisseur : ".$manquants.' casiers ('.Base::fcfa($deposit).').'));
+        }
+        $this->em->flush();
+
+        return $receipt;
+    }
+}

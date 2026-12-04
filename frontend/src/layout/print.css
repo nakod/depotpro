@@ -1,0 +1,11 @@
+/* Ticket 80 mm (impression hors ligne : window.print()). */
+@media print {
+  @page { size: 80mm auto; margin: 3mm; }
+  body * { visibility: hidden !important; }
+  .ticket-print, .ticket-print * { visibility: visible !important; }
+  .ticket-print { position: absolute; left: 0; top: 0; width: 74mm; font-size: 11px; display: block !important; }
+}
+.ticket-print { display: none; font-family: monospace; }
+.ticket-print h3 { text-align: center; margin: 0 0 4px; }
+.ticket-print .l { display: flex; justify-content: space-between; gap: 6px; }
+.ticket-print hr { border: 0; border-top: 1px dashed #000; }

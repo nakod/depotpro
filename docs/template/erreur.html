@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erreur · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<body class="center-page" data-page="erreur">
+<main class="center-box">
+  <div class="logo center-logo"><span class="logo-mark"><span data-ico="crate"></span></span><span class="brand">DépôtPro</span></div>
+  <div class="card center-card center-msg">
+    <p class="code" id="code">404</p>
+    <h1 id="e-t">Page introuvable</h1>
+    <p id="e-p">Cette page n'existe pas ou a été déplacée.</p>
+    <div class="acts-h center"><button type="button" class="btn big" onclick="history.back()">Retour</button><a class="btn pri big" href="accueil.html">Aller à l'accueil</a></div>
+  </div>
+  <script>
+    // erreur.html?code=403|404|500
+    (function () {
+      var M = { '403': ['Accès refusé', 'Vous n\'avez pas les droits pour ouvrir cette page. Demandez à votre gérant.'],
+        '404': ['Page introuvable', 'Cette page n\'existe pas ou a été déplacée.'],
+        '500': ['Une erreur est survenue', 'Le serveur n\'a pas pu traiter la demande. Réessayez dans un instant ; si le problème continue, prévenez votre gérant.'] };
+      var c = (location.search.match(/code=(\d+)/) || [])[1] || '404'; if (!M[c]) c = '500';
+      document.getElementById('code').textContent = c;
+      document.getElementById('e-t').textContent = M[c][0];
+      document.getElementById('e-p').textContent = M[c][1];
+      document.title = M[c][0] + ' · DépôtPro';
+    })();
+  </script>
+</main>
+<script src="assets/js/depotpro.js"></script>
+</body>
+</html>

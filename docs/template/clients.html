@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clients · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<body data-page="clients" data-menu="clients" data-roles="seller manager">
+<div data-layout>
+
+  <div class="head">
+    <div><h1>Clients</h1><p id="sub"></p></div>
+    <button type="button" class="btn pri big" id="new"><span data-ico="plus"></span>Nouveau client</button>
+  </div>
+
+  <div class="stats" id="stats" aria-label="Filtrer les clients"></div>
+
+  <div class="toolbar">
+    <div class="search"><span data-ico="search"></span><label class="sr" for="q">Rechercher</label><input class="input" id="q" placeholder="Nom, quartier ou téléphone"></div>
+  </div>
+
+  <div class="tbl" id="tbl"></div>
+
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<body data-page="accueil" data-menu="accueil" data-roles="manager">
+<div data-layout>
+
+  <div class="head">
+    <div><h1 id="hello">Bonjour</h1><p id="sub"></p></div>
+    <div class="acts-h">
+      <a class="btn big" href="nouvel-achat.html"><span data-ico="truck"></span>Nouvel achat</a>
+      <a class="btn pri big" href="nouvelle-vente.html"><span data-ico="plus"></span>Nouvelle vente</a>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="split">
+    <section class="card" aria-labelledby="t-todo">
+      <h2 id="t-todo">À traiter</h2><p class="sub">Ce qui attend une décision de votre part</p>
+      <div class="alerts" id="todo"></div>
+    </section>
+    <section class="card" aria-labelledby="t-ca">
+      <h2 id="t-ca">Ventes des 7 derniers jours</h2><p class="sub">Chiffre d'affaires par jour, en millions de FCFA</p>
+      <div id="chart"></div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="t-last">
+    <div class="card-h"><div><h2 id="t-last">Dernières ventes</h2><p class="sub">Toutes les caisses du site</p></div><a class="btn sm" href="ventes.html">Toutes les ventes</a></div>
+    <div class="tbl" id="last"></div>
+  </section>
+
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

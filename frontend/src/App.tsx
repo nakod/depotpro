@@ -1,0 +1,215 @@
+import type { ReactNode } from 'react';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router';
+import { useAuth } from '@/auth/AuthProvider';
+import { aRoleCompagnie, connexionPour, espaceDe, hasRole, type Profil } from '@/auth/roles';
+import { AdminSignin } from '@/pages/auth/AdminSignin';
+import { UpdatePrompt } from '@/components/AppStatus';
+import { AppLayout } from '@/layout/AppLayout';
+import { Abonnements } from '@/pages/admin/Abonnements';
+import { AppareilsAdmin, Synchro } from '@/pages/admin/AppareilsAdmin';
+import { Catalogue } from '@/pages/admin/Catalogue';
+import { Comptes } from '@/pages/admin/Comptes';
+import { PaysAdmin } from '@/pages/admin/PaysAdmin';
+import { Depots } from '@/pages/admin/Depots';
+import { CompagnieAdmin, RecapCompagnie } from '@/pages/admin/CompagnieAdmin';
+import { ChoisirSite } from '@/pages/auth/ChoisirSite';
+import { Compagnie } from '@/pages/proprietaire/Compagnie';
+import { ChangerCode } from '@/pages/auth/ChangerCode';
+import { CodeOublie } from '@/pages/auth/CodeOublie';
+import { Connexion } from '@/pages/auth/Connexion';
+import { Deverrouiller } from '@/pages/auth/Deverrouiller';
+import { MonCompte } from '@/pages/auth/MonCompte';
+import { Alertes } from '@/pages/gerant/Alertes';
+import { Appareils } from '@/pages/gerant/Appareils';
+import { Caisse } from '@/pages/gerant/Caisse';
+import { Clients } from '@/pages/gerant/Clients';
+import { Parametres } from '@/pages/gerant/Parametres';
+import { Rapports } from '@/pages/gerant/Rapports';
+import { Stocks } from '@/pages/gerant/Stocks';
+import { TableauDeBord } from '@/pages/gerant/TableauDeBord';
+import { Utilisateurs } from '@/pages/gerant/Utilisateurs';
+import { Validations } from '@/pages/gerant/Validations';
+import { Casse } from '@/pages/magasin/Casse';
+import { StockCount } from '@/pages/magasin/Inventaire';
+import { PurchaseReceipt } from '@/pages/magasin/Reception';
+import { Stock } from '@/pages/magasin/Stock';
+import { Audit } from '@/pages/proprietaire/Audit';
+import { Interventions } from '@/pages/proprietaire/Interventions';
+import { Diagnostic } from '@/pages/support/Diagnostic';
+import { RechercheSupport } from '@/pages/support/Recherche';
+import { MaCaisse } from '@/pages/vente/MaCaisse';
+import { SoldesClients } from '@/pages/vente/SoldesClients';
+import { Sale } from '@/pages/vente/Vente';
+
+/**
+ * Connecté, déverrouillé, code personnel choisi (sinon écran « Choisissez votre
+ * code »), puis contexte choisi (écran « Choisir un site » après la connexion).
+ */
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { connecte, chargement, verrouille, me, choixAFaire } = useAuth();
+  const location = useLocation();
+  if (chargement) return <div className="center">Chargement…</div>;
+  if (!connecte) return <Navigate to={connexionPour(location.pathname)} replace state={{ from: location.pathname }} />;
+  if (verrouille) return <Deverrouiller />;
+  if (me?.mustChangePassword && location.pathname !== '/changer-code') return <Navigate to="/changer-code" replace />;
+  if (!me?.mustChangePassword && choixAFaire && location.pathname !== '/choisir-site') return <Navigate to="/choisir-site" replace />;
+  return <>{children}</>;
+}
+
+/**
+ * Page qui exige un site actif (opérations, paramètres du site) : en vue
+ * « Tous les sites », le propriétaire / directeur choisit d'abord un site.
+ */
+function SiteRequis({ children }: { children: ReactNode }) {
+  const { me } = useAuth();
+  if (me?.activeSite) return <>{children}</>;
+  return <ChoisirSite integre message="Cette page concerne un seul site : choisissez celui dans lequel vous voulez entrer." />;
+}
+
+/** Une branche de routes par rôle, protégée par le rôle du jeton (modèle auto-moto RequireRole). */
+function Espace({ role, profil }: { role: string; profil: Profil }) {
+  const { roles, me } = useAuth();
+  if (!hasRole(roles, role)) return <Navigate to={espaceDe(roles)} replace />;
+  // Plateforme : aucun site ; OWNER / DIRECTOR : « Tous les sites » possible.
+  const siteRequis = !['admin', 'support', 'owner', 'director'].includes(profil);
+  if (siteRequis && !me?.activeSite) {
+    if (aRoleCompagnie(roles)) return <AppLayout profil={profil} siteRequis />;
+    if ((me?.sites.length ?? 0) > 0) return <Navigate to="/choisir-site" replace />;
+    return <div className="center"><div className="card"><h2>Aucun site actif</h2><p className="muted">Votre compte n'est rattaché à aucun site actif.</p></div></div>;
+  }
+  return <AppLayout profil={profil} />;
+}
+
+function Accueil() {
+  const { roles, connecte } = useAuth();
+  return <Navigate to={connecte ? espaceDe(roles) : '/connexion'} replace />;
+}
+
+function Publique({ plateforme = false }: { plateforme?: boolean }) {
+  const { connecte, roles, verrouille } = useAuth();
+  if (connecte && !verrouille) return <Navigate to={espaceDe(roles)} replace />;
+  return plateforme ? <AdminSignin /> : <Connexion />;
+}
+
+const gerantRoutes = [
+  { index: true, element: <TableauDeBord /> },
+  { path: 'vente', element: <Sale /> },
+  { path: 'stocks', element: <Stocks /> },
+  { path: 'reception', element: <PurchaseReceipt /> },
+  { path: 'inventaire', element: <StockCount /> },
+  { path: 'validations', element: <Validations /> },
+  { path: 'clients', element: <Clients /> },
+  { path: 'caisse', element: <Caisse /> },
+  { path: 'ma-caisse', element: <MaCaisse /> },
+  { path: 'alertes', element: <Alertes /> },
+  { path: 'rapports', element: <Rapports /> },
+  { path: 'utilisateurs', element: <Utilisateurs /> },
+  { path: 'appareils', element: <Appareils /> },
+  { path: 'parametres', element: <Parametres /> },
+  { path: 'compte', element: <MonCompte /> },
+];
+
+/** Espace du propriétaire (/proprietaire) et du directeur (/direction) : mêmes écrans, sauf la compagnie et le support. */
+function pilotageRoutes(proprietaire: boolean) {
+  return [
+    { index: true, element: <TableauDeBord consolide /> },
+    { path: 'rapports', element: <Rapports /> },
+    { path: 'validations', element: <Validations /> },
+    { path: 'alertes', element: <Alertes /> },
+    { path: 'gestion', element: <Navigate to="/gerant" replace /> },
+    { path: 'parametres', element: <SiteRequis><Parametres /></SiteRequis> },
+    { path: 'utilisateurs', element: <Utilisateurs /> },
+    ...(proprietaire
+      ? [
+          { path: 'compagnie', element: <Compagnie /> },
+          { path: 'interventions', element: <Interventions /> },
+        ]
+      : []),
+    { path: 'audit', element: <Audit /> },
+    { path: 'compte', element: <MonCompte /> },
+  ];
+}
+
+const router = createBrowserRouter(
+  [
+    { path: '/connexion', element: <Publique /> },
+    { path: '/admin/connexion', element: <Publique plateforme /> },
+    { path: '/code-oublie', element: <CodeOublie /> },
+    { path: '/changer-code', element: <RequireAuth><ChangerCode /></RequireAuth> },
+    { path: '/choisir-site', element: <RequireAuth><ChoisirSite /></RequireAuth> },
+    {
+      element: <RequireAuth><Outlet /></RequireAuth>,
+      children: [
+        { path: '/', element: <Accueil /> },
+        {
+          path: '/vente',
+          element: <Espace role="ROLE_SELLER" profil="seller" />,
+          children: [
+            { index: true, element: <Sale /> },
+            { path: 'caisse', element: <MaCaisse /> },
+            { path: 'clients', element: <SoldesClients /> },
+            { path: 'compte', element: <MonCompte /> },
+          ],
+        },
+        {
+          path: '/magasin',
+          element: <Espace role="ROLE_STOREKEEPER" profil="storekeeper" />,
+          children: [
+            { index: true, element: <Stock /> },
+            { path: 'reception', element: <PurchaseReceipt /> },
+            { path: 'inventaire', element: <StockCount /> },
+            { path: 'casse', element: <Casse /> },
+            { path: 'compte', element: <MonCompte /> },
+          ],
+        },
+        { path: '/gerant', element: <Espace role="ROLE_MANAGER" profil="manager" />, children: gerantRoutes },
+        {
+          path: '/proprietaire',
+          element: <Espace role="ROLE_OWNER" profil="owner" />,
+          children: pilotageRoutes(true),
+        },
+        { path: '/direction', element: <Espace role="ROLE_DIRECTOR" profil="director" />, children: pilotageRoutes(false) },
+        {
+          path: '/support',
+          element: <Espace role="ROLE_IMPERSONATOR" profil="support" />,
+          children: [
+            { index: true, element: <RechercheSupport /> },
+            { path: 'diagnostic/:id', element: <Diagnostic /> },
+            { path: 'historique', element: <Interventions path="/api/support/impersonations" titre="Mes interventions" /> },
+            { path: 'compte', element: <MonCompte /> },
+          ],
+        },
+        {
+          path: '/admin',
+          element: <Espace role="ROLE_SUPER_ADMIN" profil="admin" />,
+          children: [
+            { index: true, element: <Depots /> },
+            { path: 'compagnies/:id', element: <CompagnieAdmin /> },
+            { path: 'compagnies/:id/recap', element: <RecapCompagnie /> },
+            { path: 'abonnements', element: <Abonnements /> },
+            { path: 'appareils', element: <AppareilsAdmin /> },
+            { path: 'synchro', element: <Synchro /> },
+            { path: 'comptes', element: <Comptes /> },
+            { path: 'catalogue', element: <Catalogue /> },
+            { path: 'pays', element: <PaysAdmin /> },
+            { path: 'diagnostic/:id', element: <Diagnostic /> },
+            { path: 'impersonations', element: <Interventions path="/api/admin/impersonations" titre="Impersonations" /> },
+            { path: 'audit', element: <Audit global /> },
+            { path: 'compte', element: <MonCompte /> },
+          ],
+        },
+        { path: '*', element: <Accueil /> },
+      ],
+    },
+  ],
+  { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' },
+);
+
+export function App() {
+  return (
+    <>
+      <RouterProvider router={router} />
+      <UpdatePrompt />
+    </>
+  );
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nouvel achat · DépôtPro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/depotpro.css">
+</head>
+<!-- Nouvel achat plein écran (points 7, 10 et 14).
+     Gérant : 1. Produits → 2. Règlement → 3. Terminé (validé tout de suite).
+     Magasinier : 1. Comptage à l'aveugle, sans prix → 2. Envoyé au gérant pour validation. -->
+<body data-page="achat-nouvel" data-roles="storekeeper manager">
+<div class="editor">
+  <header class="ed-top" id="ed-top"></header>
+  <div class="ed-body">
+    <div class="ed-main" id="ed-main"></div>
+    <aside class="ed-side" id="ed-side" aria-label="Bon d’achat"></aside>
+  </div>
+  <div class="bottombar"><div class="bottombar-in" id="bb"></div></div>
+</div>
+<script src="assets/js/depotpro.js"></script>
+<script src="assets/js/saisie.js"></script>
+<script src="assets/js/achats.js"></script>
+</body>
+</html>
