@@ -556,6 +556,9 @@ div.site-pick{cursor:default}
 .me-menu button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;border:0;background:none;color:var(--ink);text-decoration:none;font-weight:500;font:inherit;cursor:pointer;text-align:left;width:100%}
 .me-menu button:hover{background:var(--bg)}
 .me-menu button svg{width:17px;height:17px;color:var(--muted)}
+.me.on{background:var(--side2)}
+.me-menu a.on{background:var(--green-s);color:var(--green-d)}
+.me-menu a.on svg{color:var(--green)}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

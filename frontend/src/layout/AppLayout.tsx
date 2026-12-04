@@ -105,6 +105,7 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
     return location.pathname.startsWith(`${to}/`);
   };
 
+  const profilActif = menu.profil.some((n) => actif(n.to));
   const quitter = () => {
     const porte = me?.platform ? '/admin/connexion' : '/connexion';
     logout();
@@ -194,15 +195,19 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
                   <b>{me?.fullName}</b>
                   <span>
                     {LIBELLES[profil]}
+                    {me?.activeCompany ? ` · ${me.activeCompany.name}` : ''}
                     {me?.activeSite ? ` · ${me.activeSite.name}` : ''}
                   </span>
                 </div>
-                {menu.profil.map((n) => (
-                  <Link key={n.to} to={n.to} role="menuitem" onClick={() => setMenuProfil(false)}>
-                    <Icon name={n.icon} />
-                    {n.label}
-                  </Link>
-                ))}
+                {menu.profil.map((n) => {
+                  const on = actif(n.to);
+                  return (
+                    <Link key={n.to} to={n.to} role="menuitem" className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined} onClick={() => setMenuProfil(false)}>
+                      <Icon name={n.icon} />
+                      {n.label}
+                    </Link>
+                  );
+                })}
                 <hr />
                 {!impersonation ? (
                   <button type="button" role="menuitem" onClick={quitter}>
@@ -212,7 +217,7 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
                 ) : null}
               </div>
             ) : null}
-            <button type="button" className="me" aria-expanded={menuProfil} aria-controls="me-menu" onClick={() => setMenuProfil((v) => !v)}>
+            <button type="button" className={`me${profilActif || menuProfil ? ' on' : ''}`} aria-expanded={menuProfil} aria-controls="me-menu" onClick={() => setMenuProfil((v) => !v)}>
               <span className="avatar">{initiales(me?.fullName)}</span>
               <span>
                 <b>{me?.fullName}</b>
