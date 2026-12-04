@@ -2,85 +2,137 @@ import type { IconName } from '@/theme/icons';
 import type { Profil } from '@/auth/roles';
 
 /**
- * Menu de chaque espace (modèle auto-moto navigation.ts). `lot` : entrée d'un
- * lot non livré → « bientôt disponible » (ComingSoonPage).
+ * Menu de chaque espace (point 12 de docs/ameliorations.md) : un mot par entrée,
+ * icône, aucune section. Les comptes et réglages passent par le menu profil
+ * (point 5). `badge` : compteur d'éléments à valider, masqué à 0.
  */
 export interface NavItem {
   to: string;
   label: string;
   icon: IconName;
-  section?: string;
-  lot?: number;
+  badge?: 'achats' | 'inventaires';
 }
 
-export const NAVIGATION: Record<Profil, NavItem[]> = {
-  seller: [
-    { to: '/vente', label: 'Nouvelle vente', icon: 'cart', section: 'Opérations' },
-    { to: '/vente/caisse', label: 'Ma caisse', icon: 'wallet' },
-    { to: '/vente/clients', label: 'Soldes clients', icon: 'users' },
-    { to: '/vente/compte', label: 'Mon compte', icon: 'lock', section: 'Compte' },
-  ],
-  storekeeper: [
-    { to: '/magasin', label: 'Stock', icon: 'crate', section: 'Magasin' },
-    { to: '/magasin/reception', label: 'Réception', icon: 'truck' },
-    { to: '/magasin/inventaire', label: 'Inventaire', icon: 'scale' },
-    { to: '/magasin/casse', label: 'Casse', icon: 'alert' },
-    { to: '/magasin/compte', label: 'Mon compte', icon: 'lock', section: 'Compte' },
-  ],
-  manager: [
-    { to: '/gerant', label: 'Tableau de bord', icon: 'grid', section: 'Opérations' },
-    { to: '/gerant/vente', label: 'Nouvelle vente', icon: 'cart' },
-    { to: '/gerant/stocks', label: 'Stocks & emballages', icon: 'crate' },
-    { to: '/gerant/reception', label: 'Approvisionnement', icon: 'truck' },
-    { to: '/gerant/inventaire', label: 'Inventaire', icon: 'scale' },
-    { to: '/gerant/validations', label: 'Validations', icon: 'check' },
-    { to: '/gerant/clients', label: 'Clients & crédits', icon: 'users', section: 'Gestion' },
-    { to: '/gerant/caisse', label: 'Caisse', icon: 'wallet' },
-    { to: '/gerant/alertes', label: 'Alertes', icon: 'alert' },
-    { to: '/gerant/rapports', label: 'Rapports', icon: 'chart' },
-    { to: '/gerant/utilisateurs', label: 'Utilisateurs', icon: 'users', section: 'Réglages' },
-    { to: '/gerant/appareils', label: 'Appareils', icon: 'phone' },
-    { to: '/gerant/parametres', label: 'Paramètres', icon: 'gear' },
-    { to: '/gerant/compte', label: 'Mon compte', icon: 'lock' },
-  ],
+export interface MenuProfil {
+  principal: NavItem[];
+  profil: NavItem[];
+}
+
+const COMPTE: Record<Profil, NavItem> = {
+  admin: { to: '/admin/compte', label: 'Mon compte', icon: 'lock' },
+  support: { to: '/support/compte', label: 'Mon compte', icon: 'lock' },
+  owner: { to: '/proprietaire/compte', label: 'Mon compte', icon: 'lock' },
+  director: { to: '/direction/compte', label: 'Mon compte', icon: 'lock' },
+  manager: { to: '/gerant/compte', label: 'Mon compte', icon: 'lock' },
+  seller: { to: '/vente/compte', label: 'Mon compte', icon: 'lock' },
+  storekeeper: { to: '/magasin/compte', label: 'Mon compte', icon: 'lock' },
+};
+
+const REGLAGES_SITE: Record<'owner' | 'director' | 'manager', NavItem[]> = {
   owner: [
-    { to: '/proprietaire', label: 'Tableau de bord', icon: 'grid', section: 'Pilotage' },
-    { to: '/proprietaire/rapports', label: 'Rapports', icon: 'chart' },
-    { to: '/proprietaire/validations', label: 'Validations', icon: 'check' },
-    { to: '/proprietaire/alertes', label: 'Alertes', icon: 'alert' },
-    { to: '/proprietaire/gestion', label: 'Opérations du site', icon: 'box' },
-    { to: '/proprietaire/compagnie', label: 'Ma compagnie', icon: 'gear', section: 'Contrôle' },
-    { to: '/proprietaire/parametres', label: 'Paramètres du site', icon: 'gear' },
     { to: '/proprietaire/utilisateurs', label: 'Utilisateurs', icon: 'users' },
-    { to: '/proprietaire/interventions', label: 'Interventions support', icon: 'send' },
-    { to: '/proprietaire/audit', label: "Journal d'audit", icon: 'clock' },
-    { to: '/proprietaire/compte', label: 'Mon compte', icon: 'lock' },
+    { to: '/proprietaire/appareils', label: 'Appareils', icon: 'phone' },
+    { to: '/proprietaire/parametres', label: 'Paramètres', icon: 'gear' },
   ],
   director: [
-    { to: '/direction', label: 'Tableau de bord', icon: 'grid', section: 'Pilotage' },
-    { to: '/direction/rapports', label: 'Rapports', icon: 'chart' },
-    { to: '/direction/validations', label: 'Validations', icon: 'check' },
-    { to: '/direction/alertes', label: 'Alertes', icon: 'alert' },
-    { to: '/direction/gestion', label: 'Opérations du site', icon: 'box' },
-    { to: '/direction/parametres', label: 'Paramètres du site', icon: 'gear', section: 'Contrôle' },
     { to: '/direction/utilisateurs', label: 'Utilisateurs', icon: 'users' },
-    { to: '/direction/audit', label: "Journal d'audit", icon: 'clock' },
-    { to: '/direction/compte', label: 'Mon compte', icon: 'lock' },
+    { to: '/direction/appareils', label: 'Appareils', icon: 'phone' },
+    { to: '/direction/parametres', label: 'Paramètres', icon: 'gear' },
   ],
-  support: [
-    { to: '/support', label: 'Recherche', icon: 'search', section: 'Assistance' },
-    { to: '/support/historique', label: 'Mes interventions', icon: 'clock' },
-    { to: '/support/compte', label: 'Mon compte', icon: 'lock', section: 'Compte' },
-  ],
-  admin: [
-    { to: '/admin', label: 'Compagnies', icon: 'box', section: 'Plateforme' },
-    { to: '/admin/appareils', label: 'Appareils', icon: 'phone' },
-    { to: '/admin/synchro', label: 'Synchronisation', icon: 'send' },
-    { to: '/admin/comptes', label: 'Comptes plateforme', icon: 'users', section: 'Équipe' },
-    { to: '/admin/catalogue', label: 'Catalogue commun', icon: 'crate' },
-    { to: '/admin/pays', label: 'Pays et indicatifs', icon: 'phone' },
-    { to: '/admin/impersonations', label: 'Impersonations', icon: 'lock' },
-    { to: '/admin/audit', label: "Journal d'audit", icon: 'clock' },
-    { to: '/admin/compte', label: 'Mon compte', icon: 'lock' },
+  manager: [
+    { to: '/gerant/utilisateurs', label: 'Utilisateurs', icon: 'users' },
+    { to: '/gerant/appareils', label: 'Appareils', icon: 'phone' },
+    { to: '/gerant/parametres', label: 'Paramètres', icon: 'gear' },
   ],
 };
+
+export const MENU_GERANT: NavItem[] = [
+  { to: '/gerant', label: 'Accueil', icon: 'home' },
+  { to: '/gerant/ventes', label: 'Ventes', icon: 'cart' },
+  { to: '/gerant/achats', label: 'Achats', icon: 'truck', badge: 'achats' },
+  { to: '/gerant/produits', label: 'Produits', icon: 'crate' },
+  { to: '/gerant/inventaire', label: 'Inventaire', icon: 'scale', badge: 'inventaires' },
+  { to: '/gerant/clients', label: 'Clients', icon: 'users' },
+  { to: '/gerant/caisses', label: 'Caisses', icon: 'wallet' },
+  { to: '/gerant/rapports', label: 'Rapports', icon: 'chart' },
+];
+
+/** Menus fixes des profils ; le propriétaire / directeur dépend de la vue « Tous les sites ». */
+export const NAVIGATION: Record<Exclude<Profil, 'owner' | 'director'>, MenuProfil> = {
+  seller: {
+    principal: [
+      { to: '/vente', label: 'Ventes', icon: 'cart' },
+      { to: '/vente/caisse', label: 'Ma caisse', icon: 'wallet' },
+      { to: '/vente/clients', label: 'Clients', icon: 'users' },
+    ],
+    profil: [COMPTE.seller],
+  },
+  storekeeper: {
+    principal: [
+      { to: '/magasin/produits', label: 'Produits', icon: 'crate' },
+      { to: '/magasin/achats', label: 'Achats', icon: 'truck' },
+      { to: '/magasin/inventaire', label: 'Inventaire', icon: 'scale' },
+      { to: '/magasin/casse', label: 'Casse', icon: 'alert' },
+    ],
+    profil: [COMPTE.storekeeper],
+  },
+  manager: {
+    principal: MENU_GERANT,
+    profil: [COMPTE.manager, ...REGLAGES_SITE.manager],
+  },
+  support: {
+    principal: [
+      { to: '/support', label: 'Recherche', icon: 'search' },
+      { to: '/support/historique', label: 'Interventions', icon: 'clock' },
+    ],
+    profil: [COMPTE.support],
+  },
+  admin: {
+    principal: [
+      { to: '/admin', label: 'Compagnies', icon: 'box' },
+      { to: '/admin/catalogue', label: 'Produits', icon: 'crate' },
+      { to: '/admin/appareils', label: 'Appareils', icon: 'phone' },
+      { to: '/admin/synchro', label: 'Synchro', icon: 'send' },
+    ],
+    profil: [
+      COMPTE.admin,
+      { to: '/admin/comptes', label: 'Comptes', icon: 'users' },
+      { to: '/admin/pays', label: 'Pays', icon: 'phone' },
+      { to: '/admin/impersonations', label: 'Interventions', icon: 'send' },
+      { to: '/admin/audit', label: 'Historique', icon: 'clock' },
+    ],
+  },
+};
+
+/**
+ * Menu d'un profil. Propriétaire / directeur : deux entrées en vue « Tous les
+ * sites », le menu du gérant une fois entré dans un site.
+ */
+export function navigationPour(profil: Profil, enSite: boolean): MenuProfil {
+  if (profil === 'owner' || profil === 'director') {
+    const base = profil === 'owner' ? '/proprietaire' : '/direction';
+    const profilMenu: NavItem[] = [COMPTE[profil], ...REGLAGES_SITE[profil]];
+    if (profil === 'owner') {
+      profilMenu.push(
+        { to: `${base}/compagnie`, label: 'Ma compagnie', icon: 'gear' },
+        { to: `${base}/interventions`, label: 'Aide du support', icon: 'send' },
+      );
+    }
+    profilMenu.push({ to: `${base}/audit`, label: 'Historique', icon: 'clock' });
+    return {
+      principal: enSite
+        ? MENU_GERANT
+        : [
+            { to: base, label: 'Accueil', icon: 'home' },
+            { to: `${base}/rapports`, label: 'Rapports', icon: 'chart' },
+          ],
+      profil: profilMenu,
+    };
+  }
+  return NAVIGATION[profil];
+}
+
+/** Première page du menu (lien « Aller à … » de l'accès refusé). */
+export function premierePage(profil: Profil, enSite = false): NavItem {
+  return navigationPour(profil, enSite).principal[0] ?? { to: '/', label: 'Accueil', icon: 'home' };
+}

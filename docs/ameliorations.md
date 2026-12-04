@@ -27,7 +27,7 @@ Points relevés en revue, à corriger plus tard (pas urgents). Chaque point indi
 | 19 | Inventaire : validation par le propriétaire seul dans un petit dépôt | À décider |
 | 20 | Consigne par produit (question terrain) | À vérifier sur le terrain |
 | 21 | Inventaire : stock attendu à l'heure du comptage, complet ou partiel, recomptage, zones | Proposé le 4 décembre 2026, maquettes faites |
-| 22 | **Implémentation des nouvelles interfaces** (`docs/template/`) : cahier de réalisation par lots, à suivre pour les points 4 à 21 | À faire, lot par lot |
+| 22 | **Implémentation des nouvelles interfaces** (`docs/template/`) : cahier de réalisation par lots, à suivre pour les points 4 à 21 | Lot 0 fait ; lots 1 à 12 à faire |
 
 ---
 
@@ -862,6 +862,8 @@ Pas encore dessinées (garder l'écran actuel, avec le nouveau menu) : Fournisse
 **Écrans de saisie plein écran** (vente, achat, inventaire) : pas de menu latéral ; en-tête = croix (retour à la liste), **nom du site**, étapes à droite. Le **titre** (« Nouvelle vente », « Nouvel achat », « Nouvel inventaire ») et l'état du brouillon (« Brouillon gardé sur l'appareil » / « Enregistré sur l'appareil à HH:MM:SS ») sont **dans la page**, juste au-dessus de la première section. Colonne de droite = document en direct (ticket, bon d'achat, feuille de comptage) ; sur téléphone, il s'ouvre par un bouton de la barre du bas. Barre du bas fixe : total, bouton du document, « Vider », bouton principal.
 
 **Critères d'acceptation du lot 0.** Menu identique au point 12 pour caissier, magasinier, gérant ; menu profil et menu réduit conformes ; anciennes routes redirigées ; tous les composants testés ; `npm run lint` et `npm test` verts ; rendu à 390 px sans défilement horizontal.
+
+**Fait (4 décembre 2026).** Socle livré : styles des maquettes reportés dans `style.css`, menu par profil, bloc du site, barre du haut (réseau, cloche), menu profil, menu réduit, accès refusé, écran de saisie plein écran (`EditorLayout`), composants partagés avec leurs tests et redirections des anciennes routes. En attendant les lots 2, 3 et 6, les routes cibles réutilisent les écrans actuels (Ventes, Achats, Produits) ; l'entrée **Fournisseurs** reste masquée (pas encore de page, choix par défaut du § 22.8).
 
 ### 22.4 Création d'un produit et d'une catégorie (lot 1, avec le point 10)
 

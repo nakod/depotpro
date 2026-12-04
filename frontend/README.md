@@ -54,15 +54,15 @@ Comptes dépôt : code **`2580`** ; Super-admin et Support : mot de passe **`Dep
 
 | Route | Rôle | Écrans |
 |---|---|---|
-| `/vente` | Vendeur | Nouvelle vente (hors ligne), Ma caisse (ouverture, clôture, écart), Soldes clients |
-| `/magasin` | Magasinier | Stock (sans valeurs), Réception à l'aveugle (photo du BL), Inventaire à l'aveugle, Casse |
-| `/gerant` | Gérant | Tableau de bord, vente, stocks & mouvements, réception, inventaire, validations, clients & crédits, caisse, alertes, rapports, utilisateurs, appareils, paramètres |
+| `/vente` | Vendeur | **Ventes**, Ma caisse, Clients ; les réglages sont dans le menu profil. Lot 0 : l'écran de saisie actuel tient lieu de liste jusqu'au lot 2 |
+| `/magasin` | Magasinier | **Produits**, **Achats**, Inventaire, Casse ; menu profil pour Mon compte. Lot 0 : l'écran de réception actuel tient lieu de liste et de saisie jusqu'au lot 3 |
+| `/gerant` | Gérant | **Accueil**, Ventes, Achats, Produits, Inventaire, Clients, Caisses, Rapports ; réglages (Mon compte, Utilisateurs, Appareils, Paramètres) dans le menu profil. Lot 0 : les écrans actuels tiennent lieu de listes jusqu'aux lots 2, 3 et 6 |
 | `/admin/connexion` | Super-admin, Support | Connexion de l'équipe DépôtPro (email ou téléphone + mot de passe), distincte de `/connexion` (code à 4 chiffres des dépôts) |
-| `/choisir-site` | Tous (après la connexion) | Choix de la compagnie (si plusieurs) puis du site, ou « Tous les sites » (propriétaire, directeur) ; le sélecteur du menu change ensuite de site sans se reconnecter |
-| `/proprietaire` | Propriétaire | « Tous les sites » : tableau de bord consolidé avec détail par site et bouton « Entrer », rapports (CSV), validations, alertes, ma compagnie (IFU, RCCM), paramètres du site, utilisateurs (nomme les directeurs), interventions du support, journal d'audit |
-| `/direction` | Directeur | Mêmes écrans que le propriétaire, sans « Ma compagnie » ni les interventions du support |
-| `/support` | Support | En trois étapes : compagnie, puis site, puis utilisateur (« Se connecter en tant que », lecture seule) ; diagnostic d'un site ; historique. Seul le Support se connecte en tant qu'un client |
-| `/admin` | Super-admin | Arrivée sur la liste des **compagnies** ; menu « Actions » de chaque ligne : sites, récapitulatif, abonnement, ajout d'un site, suspension. `/admin/compagnies/:id` : la compagnie et ses sites (récapitulatif, diagnostic, suspension) ; `/admin/compagnies/:id/recap?site=` : récapitulatif en consultation. Création d'une compagnie en un formulaire (site et propriétaire créés en même temps, code 2508). Aussi : appareils, synchronisation, comptes plateforme, catalogue commun (ajout, modification, désactivation), pays, interventions du Support (consultation), audit |
+| `/choisir-site` | Tous (après la connexion) | Choix de la compagnie (si plusieurs) puis du site, ou « Tous les sites » (propriétaire, directeur) ; le bloc du site en haut du menu permet de changer ensuite de site sans se reconnecter |
+| `/proprietaire` | Propriétaire | « Tous les sites » : Accueil consolidé et Rapports ; une fois dans un site, le menu du gérant. Menu profil : Mon compte, Utilisateurs, Appareils, Paramètres, Ma compagnie, Aide du support, Historique |
+| `/direction` | Directeur | Mêmes écrans que le propriétaire, sans « Ma compagnie » ni l'aide du support |
+| `/support` | Support | **Recherche**, Interventions ; menu profil pour Mon compte. En trois étapes : compagnie, puis site, puis utilisateur (« Se connecter en tant que », lecture seule) ; diagnostic d'un site. Seul le Support se connecte en tant qu'un client |
+| `/admin` | Super-admin | Menu : Compagnies, Produits (catalogue commun), Appareils, Synchro ; menu profil : Mon compte, Comptes, Pays, Interventions, Historique. Arrivée sur la liste des **compagnies** ; menu « Actions » de chaque ligne : sites, récapitulatif, abonnement, ajout d'un site, suspension. `/admin/compagnies/:id` : la compagnie et ses sites (récapitulatif, diagnostic, suspension) ; `/admin/compagnies/:id/recap?site=` : récapitulatif en consultation. Création d'une compagnie en un formulaire (site et propriétaire créés en même temps, code 2508) |
 
 ## Boutons d'action
 
@@ -90,8 +90,10 @@ src/
 ├── api/          http.ts (jeton, renouvellement unique, erreurs), session.ts, errors.ts, types.ts, schema.d.ts (généré)
 ├── auth/         AuthProvider, roles.ts (miroir de security.yaml), device.ts (appareil, tickets, empreintes de code), code.ts (règles du code)
 ├── offline/      queryClient (cache persistant), queue (file d'envoi), referentiel, stockLocal, db, useOnline, useFile
-├── components/   ui (Kpi, Badge, Gauge, Modal…), DataTable, Toast, AppStatus (mise à jour, hors ligne, bandeau)
-├── layout/       AppLayout (menu réductible, tiroir mobile), print.css (ticket 80 mm)
+├── components/   ui (Kpi, Badge, Gauge, Modal…), DataTable, Toast, AppStatus (mise à jour, hors ligne, bandeau),
+│                 socle des maquettes : StatCards, ListPage, Drawer, Combo, CategoryChips, ProductTiles, QtyStepper,
+│                 Steps, AmountInput, PaymentRows, PasswordInput, NewProductDrawer, BarChart, HBars
+├── layout/       AppLayout (menu réductible, menu profil, tiroir mobile, cloche), EditorLayout (saisie plein écran), print.css (ticket 80 mm)
 ├── lib/          calculs (vente, caisse, inventaire), format, uuid
 ├── pages/        auth, vente, magasin, gerant, proprietaire, support, admin
 ├── navigation.ts menu par espace

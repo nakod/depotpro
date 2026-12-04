@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router';
 import { useAuth } from '@/auth/AuthProvider';
-import { aRoleCompagnie, connexionPour, espaceDe, hasRole, type Profil } from '@/auth/roles';
+import { aRoleCompagnie, connexionPour, espaceDe, hasRole, profileOf, type Profil } from '@/auth/roles';
 import { AdminSignin } from '@/pages/auth/AdminSignin';
 import { UpdatePrompt } from '@/components/AppStatus';
 import { AppLayout } from '@/layout/AppLayout';
+import { NoAccess } from '@/pages/NoAccess';
 import { Abonnements } from '@/pages/admin/Abonnements';
 import { AppareilsAdmin, Synchro } from '@/pages/admin/AppareilsAdmin';
 import { Catalogue } from '@/pages/admin/Catalogue';
@@ -19,7 +20,6 @@ import { CodeOublie } from '@/pages/auth/CodeOublie';
 import { Connexion } from '@/pages/auth/Connexion';
 import { Deverrouiller } from '@/pages/auth/Deverrouiller';
 import { MonCompte } from '@/pages/auth/MonCompte';
-import { Alertes } from '@/pages/gerant/Alertes';
 import { Appareils } from '@/pages/gerant/Appareils';
 import { Caisse } from '@/pages/gerant/Caisse';
 import { Clients } from '@/pages/gerant/Clients';
@@ -66,10 +66,21 @@ function SiteRequis({ children }: { children: ReactNode }) {
   return <ChoisirSite integre message="Cette page concerne un seul site : choisissez celui dans lequel vous voulez entrer." />;
 }
 
-/** Une branche de routes par rôle, protégée par le rôle du jeton (modèle auto-moto RequireRole). */
+/**
+ * Une branche de routes par rôle. Un profil qui n'a pas le rôle voit le bloc
+ * « accès refusé » (le serveur reste seul juge et répond 403).
+ */
 function Espace({ role, profil }: { role: string; profil: Profil }) {
   const { roles, me } = useAuth();
-  if (!hasRole(roles, role)) return <Navigate to={espaceDe(roles)} replace />;
+  if (!hasRole(roles, role)) {
+    const reel = profileOf(roles);
+    if (!reel) return <Navigate to="/connexion" replace />;
+    return (
+      <AppLayout profil={reel}>
+        <NoAccess profil={reel} />
+      </AppLayout>
+    );
+  }
   // Plateforme : aucun site ; OWNER / DIRECTOR : « Tous les sites » possible.
   const siteRequis = !['admin', 'support', 'owner', 'director'].includes(profil);
   if (siteRequis && !me?.activeSite) {
@@ -80,9 +91,13 @@ function Espace({ role, profil }: { role: string; profil: Profil }) {
   return <AppLayout profil={profil} />;
 }
 
+/** Propriétaire / directeur entrés dans un site : menu et accueil du gérant. */
 function Accueil() {
-  const { roles, connecte } = useAuth();
-  return <Navigate to={connecte ? espaceDe(roles) : '/connexion'} replace />;
+  const { roles, connecte, me } = useAuth();
+  if (!connecte) return <Navigate to="/connexion" replace />;
+  const profil = profileOf(roles);
+  if ((profil === 'owner' || profil === 'director') && me?.activeSite) return <Navigate to="/gerant" replace />;
+  return <Navigate to={espaceDe(roles)} replace />;
 }
 
 function Publique({ plateforme = false }: { plateforme?: boolean }) {
@@ -93,20 +108,28 @@ function Publique({ plateforme = false }: { plateforme?: boolean }) {
 
 const gerantRoutes = [
   { index: true, element: <TableauDeBord /> },
-  { path: 'vente', element: <Sale /> },
-  { path: 'stocks', element: <Stocks /> },
-  { path: 'reception', element: <PurchaseReceipt /> },
+  // Routes cibles du point 12 ; les écrans des lots suivants remplacent les écrans actuels.
+  { path: 'ventes', element: <Sale /> },
+  { path: 'ventes/nouvelle', element: <Sale /> },
+  { path: 'achats', element: <Validations /> },
+  { path: 'achats/nouveau', element: <PurchaseReceipt /> },
+  { path: 'produits', element: <Stocks /> },
   { path: 'inventaire', element: <StockCount /> },
-  { path: 'validations', element: <Validations /> },
   { path: 'clients', element: <Clients /> },
-  { path: 'caisse', element: <Caisse /> },
-  { path: 'ma-caisse', element: <MaCaisse /> },
-  { path: 'alertes', element: <Alertes /> },
+  { path: 'caisses', element: <Caisse /> },
   { path: 'rapports', element: <Rapports /> },
   { path: 'utilisateurs', element: <Utilisateurs /> },
   { path: 'appareils', element: <Appareils /> },
   { path: 'parametres', element: <Parametres /> },
   { path: 'compte', element: <MonCompte /> },
+  // Anciennes routes (favoris) : redirection, pas de 404.
+  { path: 'vente', element: <Navigate to="/gerant/ventes/nouvelle" replace /> },
+  { path: 'reception', element: <Navigate to="/gerant/achats/nouveau" replace /> },
+  { path: 'stocks', element: <Navigate to="/gerant/produits" replace /> },
+  { path: 'validations', element: <Navigate to="/gerant/achats?statut=a_valider" replace /> },
+  { path: 'caisse', element: <Navigate to="/gerant/caisses" replace /> },
+  { path: 'ma-caisse', element: <Navigate to="/gerant/caisses" replace /> },
+  { path: 'alertes', element: <Navigate to="/gerant" replace /> },
 ];
 
 /** Espace du propriétaire (/proprietaire) et du directeur (/direction) : mêmes écrans, sauf la compagnie et le support. */
@@ -114,11 +137,10 @@ function pilotageRoutes(proprietaire: boolean) {
   return [
     { index: true, element: <TableauDeBord consolide /> },
     { path: 'rapports', element: <Rapports /> },
-    { path: 'validations', element: <Validations /> },
-    { path: 'alertes', element: <Alertes /> },
     { path: 'gestion', element: <Navigate to="/gerant" replace /> },
     { path: 'parametres', element: <SiteRequis><Parametres /></SiteRequis> },
     { path: 'utilisateurs', element: <Utilisateurs /> },
+    { path: 'appareils', element: <Appareils /> },
     ...(proprietaire
       ? [
           { path: 'compagnie', element: <Compagnie /> },
@@ -127,6 +149,8 @@ function pilotageRoutes(proprietaire: boolean) {
       : []),
     { path: 'audit', element: <Audit /> },
     { path: 'compte', element: <MonCompte /> },
+    { path: 'validations', element: <Navigate to="/gerant/achats?statut=a_valider" replace /> },
+    { path: 'alertes', element: <Navigate to={proprietaire ? '/proprietaire' : '/direction'} replace /> },
   ];
 }
 
@@ -146,6 +170,7 @@ const router = createBrowserRouter(
           element: <Espace role="ROLE_SELLER" profil="seller" />,
           children: [
             { index: true, element: <Sale /> },
+            { path: 'nouvelle', element: <Sale /> },
             { path: 'caisse', element: <MaCaisse /> },
             { path: 'clients', element: <SoldesClients /> },
             { path: 'compte', element: <MonCompte /> },
@@ -155,11 +180,14 @@ const router = createBrowserRouter(
           path: '/magasin',
           element: <Espace role="ROLE_STOREKEEPER" profil="storekeeper" />,
           children: [
-            { index: true, element: <Stock /> },
-            { path: 'reception', element: <PurchaseReceipt /> },
+            { index: true, element: <Navigate to="/magasin/produits" replace /> },
+            { path: 'produits', element: <Stock /> },
+            { path: 'achats', element: <PurchaseReceipt /> },
+            { path: 'achats/nouveau', element: <PurchaseReceipt /> },
             { path: 'inventaire', element: <StockCount /> },
             { path: 'casse', element: <Casse /> },
             { path: 'compte', element: <MonCompte /> },
+            { path: 'reception', element: <Navigate to="/magasin/achats/nouveau" replace /> },
           ],
         },
         { path: '/gerant', element: <Espace role="ROLE_MANAGER" profil="manager" />, children: gerantRoutes },
@@ -191,6 +219,7 @@ const router = createBrowserRouter(
             { path: 'synchro', element: <Synchro /> },
             { path: 'comptes', element: <Comptes /> },
             { path: 'catalogue', element: <Catalogue /> },
+            { path: 'produits', element: <Navigate to="/admin/catalogue" replace /> },
             { path: 'pays', element: <PaysAdmin /> },
             { path: 'diagnostic/:id', element: <Diagnostic /> },
             { path: 'impersonations', element: <Interventions path="/api/admin/impersonations" titre="Impersonations" /> },

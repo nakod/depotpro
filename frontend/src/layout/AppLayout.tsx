@@ -1,78 +1,170 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/api/http';
+import type { Hydra } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { aRoleCompagnie, LIBELLES, type Profil } from '@/auth/roles';
-import { ImpersonationBanner, OnlineBadge } from '@/components/AppStatus';
+import { LIBELLES, type Profil } from '@/auth/roles';
+import { ImpersonationBanner } from '@/components/AppStatus';
 import { useToast } from '@/components/Toast';
 import { initiales, time } from '@/lib/format';
-import { NAVIGATION } from '@/navigation';
+import { navigationPour } from '@/navigation';
 import { useFile } from '@/offline/useFile';
-import { ChoisirSite } from '@/pages/auth/ChoisirSite';
 import { useOfflineSync } from '@/offline/referentiel';
+import { useOnline } from '@/offline/useOnline';
+import { ChoisirSite } from '@/pages/auth/ChoisirSite';
 import { Icon } from '@/theme/icons';
 import { AsyncButton } from '@/components/AsyncButton';
+import { AlertBell } from './AlertBell';
 
 const MINI = 'dp-nav-mini';
 
+// Appliqué dès le chargement du module pour éviter un saut du menu à l'affichage.
+try {
+  if (localStorage.getItem(MINI) === '1') document.documentElement.classList.add('nav-mini');
+} catch {
+  // stockage indisponible
+}
+
 /**
- * Menu latéral réductible + topbar et tiroir sur mobile : comportement
- * identique à la maquette (../template/assets/app.js renderNav). Le pied du
- * menu porte le sélecteur de contexte (compagnie, site, « Tous les sites »).
- * `siteRequis` : espace d'opérations ouvert en vue « Tous les sites » → choix
- * du site à la place de la page.
+ * Mise en page commune (point 12) : menu latéral réduit à un mot par entrée,
+ * bloc du site, menu profil (point 5), barre du haut avec état réseau et
+ * cloche des alertes. Sur téléphone : menu en tiroir par ☰.
  */
-export function AppLayout({ profil, siteRequis = false }: { profil: Profil; siteRequis?: boolean }) {
-  const { me, logout, changerContexte, impersonation, hasRole, roles, sitesActifs } = useAuth();
+export function AppLayout({ profil, siteRequis = false, children }: { profil: Profil; siteRequis?: boolean; children?: ReactNode }) {
+  const { me, logout, impersonation, hasRole, sitesActifs } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const online = useOnline();
   const [mini, setMini] = useState(() => localStorage.getItem(MINI) === '1');
   const [ouvert, setOuvert] = useState(false);
+  const [menuProfil, setMenuProfil] = useState(false);
+  const sideRef = useRef<HTMLElement>(null);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const profilRef = useRef<HTMLDivElement>(null);
+
   const enDepot = !!me?.activeSite;
+  const menu = navigationPour(profil, enDepot);
   const ressources = hasRole('ROLE_SELLER') || hasRole('ROLE_STOREKEEPER') ? (['produits', 'clients', 'fournisseurs'] as const) : ([] as const);
   const { synchroLe } = useOfflineSync(enDepot && !impersonation, [...ressources]);
   const { ops, envoyer } = useFile(enDepot && !impersonation);
   const attente = ops.filter((o) => o.status === 'attente').length;
   const rejetees = ops.filter((o) => o.status !== 'attente').length;
 
+  const badgesActifs = !!me?.activeSite && hasRole('ROLE_MANAGER') && !impersonation;
+  const { data: achats } = useQuery({
+    queryKey: ['badges', 'achats', me?.activeSite?.id],
+    queryFn: () => api<Hydra<unknown>>('/api/purchase_receipts', { query: { status: 'counted', itemsPerPage: 1 } }),
+    enabled: badgesActifs,
+  });
+  const { data: inventaires } = useQuery({
+    queryKey: ['badges', 'inventaires', me?.activeSite?.id],
+    queryFn: () => api<Hydra<unknown>>('/api/stock_counts', { query: { status: 'counted', itemsPerPage: 1 } }),
+    enabled: badgesActifs,
+  });
+  const compteurs = { achats: achats?.totalItems ?? 0, inventaires: inventaires?.totalItems ?? 0 };
+
   useEffect(() => {
     document.documentElement.classList.toggle('nav-mini', mini);
     localStorage.setItem(MINI, mini ? '1' : '0');
   }, [mini]);
-  useEffect(() => setOuvert(false), [location.pathname]);
 
-  const items = NAVIGATION[profil];
+  useEffect(() => {
+    setOuvert(false);
+    setMenuProfil(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!ouvert) return undefined;
+    const dehors = (e: MouseEvent) => {
+      const cible = e.target as Node;
+      if (!sideRef.current?.contains(cible) && !burgerRef.current?.contains(cible)) setOuvert(false);
+    };
+    document.addEventListener('mousedown', dehors);
+    return () => document.removeEventListener('mousedown', dehors);
+  }, [ouvert]);
+
+  useEffect(() => {
+    if (!menuProfil) return undefined;
+    const fermer = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !profilRef.current?.contains(e.target as Node)) setMenuProfil(false);
+    };
+    document.addEventListener('mousedown', fermer);
+    document.addEventListener('keydown', fermer);
+    return () => {
+      document.removeEventListener('mousedown', fermer);
+      document.removeEventListener('keydown', fermer);
+    };
+  }, [menuProfil]);
+
+  const actif = (to: string): boolean => {
+    if (location.pathname === to) return true;
+    if (to === '/vente') return location.pathname === '/vente/nouvelle';
+    if (['/gerant', '/proprietaire', '/direction', '/admin', '/support'].includes(to)) return false;
+    return location.pathname.startsWith(`${to}/`);
+  };
+
+  const quitter = () => {
+    const porte = me?.platform ? '/admin/connexion' : '/connexion';
+    logout();
+    navigate(porte);
+  };
+
+  const peutChoisirSite = !!me && !impersonation && !me.platform && (sitesActifs.length > 1 || me.companies.length > 1);
+  const nomSite = me?.activeSite?.name ?? me?.activeCompany?.name ?? 'Tous les sites';
+  const societe = me?.activeSite
+    ? me.activeCompany?.name ?? me.activeSite.city ?? 'Dépôt'
+    : me?.platform
+      ? 'Plateforme'
+      : me?.activeCompany?.name ?? 'Compagnie';
+
+  const blocSite = (
+    <>
+      <Icon name="store" />
+      <span>
+        {nomSite}
+        <small>{societe}</small>
+      </span>
+      {peutChoisirSite ? <Icon name="swap" /> : null}
+    </>
+  );
 
   return (
     <>
       <ImpersonationBanner />
       <div className="app">
-        <aside className={`side${ouvert ? ' open' : ''}`} aria-label="Menu principal">
+        <aside ref={sideRef} id="side" className={`side${ouvert ? ' open' : ''}`} aria-label="Menu principal">
           <div className="logo">
             <div className="logo-mark">
               <Icon name="crate" />
             </div>
             <div className="logo-t">
               <div className="brand">DépôtPro</div>
-              <small>
-                {me?.activeSite
-                  ? `${me.activeSite.name}${me.activeSite.city ? ` · ${me.activeSite.city}` : ''}`
-                  : me?.activeCompany
-                    ? `${me.activeCompany.name} · tous les sites`
-                    : LIBELLES[profil]}
-              </small>
             </div>
           </div>
-          {items.map((n, i) => (
-            <div key={n.to} style={{ display: 'contents' }}>
-              {n.section && (i > 0 || true) ? <div className="nav-sec">{n.section}</div> : null}
-              <NavLink to={n.to} end={n.to.split('/').length <= 2} className={({ isActive }) => `nl${isActive ? ' on' : ''}`} title={n.label}>
+          {peutChoisirSite ? (
+            <button type="button" className="site-pick" title="Changer de site" onClick={() => navigate('/choisir-site')}>
+              {blocSite}
+            </button>
+          ) : (
+            <div className="site-pick">{blocSite}</div>
+          )}
+          {menu.principal.map((n) => {
+            const on = actif(n.to);
+            const nombre = n.badge ? compteurs[n.badge] : 0;
+            return (
+              <Link key={n.to} to={n.to} className={`nl${on ? ' on' : ''}`} title={n.label} aria-current={on ? 'page' : undefined}>
                 <Icon name={n.icon} />
-                <span className="nl-t">{n.label}</span>
-                {n.to.endsWith('/validations') || n.to.endsWith('/alertes') ? null : null}
-              </NavLink>
-            </div>
-          ))}
+                <span>{n.label}</span>
+                {nombre > 0 ? (
+                  <span className="pill" aria-label={`${nombre} à valider`}>
+                    {nombre}
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
           {enDepot && !impersonation ? (
             <div className="sync" aria-live="polite">
               {attente > 0 ? (
@@ -95,68 +187,62 @@ export function AppLayout({ profil, siteRequis = false }: { profil: Profil; site
               ) : null}
             </div>
           ) : null}
-          <div className="side-foot">
-            <div className="avatar">{initiales(me?.fullName)}</div>
-            <div className="side-foot-t" style={{ minWidth: 0 }}>
-              <b>{me?.fullName}</b>
+          <div className="side-foot" ref={profilRef}>
+            {menuProfil ? (
+              <div className="me-menu" role="menu" id="me-menu">
+                <div className="who">
+                  <b>{me?.fullName}</b>
+                  <span>
+                    {LIBELLES[profil]}
+                    {me?.activeSite ? ` · ${me.activeSite.name}` : ''}
+                  </span>
+                </div>
+                {menu.profil.map((n) => (
+                  <Link key={n.to} to={n.to} role="menuitem" onClick={() => setMenuProfil(false)}>
+                    <Icon name={n.icon} />
+                    {n.label}
+                  </Link>
+                ))}
+                <hr />
+                {!impersonation ? (
+                  <button type="button" role="menuitem" onClick={quitter}>
+                    <Icon name="logout" />
+                    Se déconnecter
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            <button type="button" className="me" aria-expanded={menuProfil} aria-controls="me-menu" onClick={() => setMenuProfil((v) => !v)}>
+              <span className="avatar">{initiales(me?.fullName)}</span>
               <span>
-                {LIBELLES[profil]}
-                {me?.shift ? ` · Équipe ${me.shift}` : ''}
+                <b>{me?.fullName}</b>
+                <span>
+                  {LIBELLES[profil]}
+                  {me?.shift ? ` · Équipe ${me.shift}` : ''}
+                </span>
               </span>
-              {me && !impersonation && (sitesActifs.length > 1 || (aRoleCompagnie(roles) && sitesActifs.length > 0)) ? (
-                <select
-                  className="input"
-                  style={{ minHeight: 30, marginTop: 6, fontSize: 12, background: '#18332A', color: '#fff', border: '1px solid #2B5C4B' }}
-                  aria-label="Changer de site"
-                  value={me.activeSite?.id ?? ''}
-                  onChange={(e) => {
-                    const site = e.target.value || undefined;
-                    void changerContexte({ company: me.activeCompany?.id, site })
-                      .then(() => {
-                        toast(site ? 'Site changé.' : 'Vue « Tous les sites ».');
-                        navigate('/');
-                      })
-                      .catch((err: unknown) => toast(err instanceof Error ? err.message : 'Changement impossible.'));
-                  }}
-                >
-                  {aRoleCompagnie(roles) ? <option value="">Tous les sites</option> : null}
-                  {sitesActifs.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-              ) : null}
-              {me && !impersonation && me.companies.length > 1 ? (
-                <button type="button" onClick={() => navigate('/choisir-site')} style={{ display: 'block', background: 'none', border: 0, color: '#9DB8AC', padding: 0, marginTop: 4, cursor: 'pointer', fontSize: 12, textDecoration: 'underline' }}>
-                  {me.activeCompany?.name ?? 'Compagnie'} · changer
-                </button>
-              ) : null}
-              {!impersonation ? (
-                <button type="button" onClick={() => { const porte = me?.platform ? '/admin/connexion' : '/connexion'; logout(); navigate(porte); }} style={{ display: 'block', background: 'none', border: 0, color: '#9DB8AC', padding: 0, marginTop: 4, cursor: 'pointer', fontSize: 12, textDecoration: 'underline' }}>
-                  Se déconnecter
-                </button>
-              ) : null}
-            </div>
+              <Icon name="chev" />
+            </button>
           </div>
         </aside>
         <button type="button" className="nl-toggle" aria-expanded={!mini} aria-label={mini ? 'Agrandir le menu' : 'Réduire le menu'} title={mini ? 'Agrandir le menu' : 'Réduire le menu'} onClick={() => setMini((m) => !m)}>
           <Icon name="collapse" />
         </button>
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <div className="topbar">
-            <button type="button" aria-label="Ouvrir le menu" onClick={(e) => { e.stopPropagation(); setOuvert((o) => !o); }}>
+        <div className="main">
+          <div className="appbar">
+            <button ref={burgerRef} type="button" className="x burger" aria-label="Ouvrir le menu" aria-controls="side" onClick={() => setOuvert((o) => !o)}>
               <Icon name="menu" />
             </button>
-            <span className="brand">DépôtPro</span>
-            <span className="avatar">{initiales(me?.fullName)}</span>
+            <span className="site-name">{nomSite}</span>
+            <span className="spacer" />
+            <span className={`net${online ? '' : ' off'}`}>
+              <i />
+              {online ? 'En ligne' : 'Hors ligne'}
+            </span>
+            {hasRole('ROLE_MANAGER') && enDepot ? <AlertBell actif={!impersonation} /> : null}
           </div>
-          {ouvert ? <div style={{ position: 'fixed', inset: 0, zIndex: 35 }} onClick={() => setOuvert(false)} /> : null}
-          <main className="main">
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: -12 }}>
-              <OnlineBadge />
-            </div>
-            {siteRequis ? <ChoisirSite integre message="Les opérations se font dans un site : choisissez celui dans lequel vous voulez entrer." /> : <Outlet />}
+          <main className="content" id="content">
+            {children ?? (siteRequis ? <ChoisirSite integre message="Les opérations se font dans un site : choisissez celui dans lequel vous voulez entrer." /> : <Outlet />)}
           </main>
         </div>
       </div>
