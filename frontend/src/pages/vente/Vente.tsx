@@ -51,6 +51,11 @@ interface TicketImprime {
 
 const VIDE: Brouillon = { panier: {}, clientId: '', returned: 0, modeEmb: 'pay_deposit', pay: 'cash' };
 
+/** Lignes envoyées à l'API : la fiche du catalogue du site porte le produit. */
+export function lignesVentePayload(lines: { product: SiteProduct; quantity: number }[]) {
+  return lines.map((l) => ({ siteProduct: l.product['@id'], quantity: l.quantity, unitPrice: l.product.salePrice }));
+}
+
 export function Sale() {
   const { me, hasRole, lectureSeule } = useAuth();
   const toast = useToast();
@@ -122,7 +127,7 @@ export function Sale() {
       id,
       number,
       customer: customer ? customer['@id'] : null,
-      lines: lines.map((l) => ({ siteProduct: l.product['@id'], quantity: l.quantity, unitPrice: l.product.salePrice })),
+      lines: lignesVentePayload(lines),
       returnedEmpty: t.returnedEmpty,
       crateMode: b.modeEmb,
       paymentMethod: b.pay,

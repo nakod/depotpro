@@ -64,6 +64,16 @@ describe('NewProductDrawer', () => {
     expect((screen.getByLabelText('Format *') as HTMLInputElement).value).toBe('65 cl · casier 12');
   });
 
+  it('affiche le doublon 409 renvoyé par le serveur dans le bandeau', async () => {
+    const onCreer = vi.fn().mockRejectedValue(new Error('Ce produit est déjà dans le catalogue : Flag 65 cl.'));
+    render(<NewProductDrawer open onClose={() => undefined} categories={[{ id: 'bieres', label: 'Bières' }]} prefill="Flag" onCreer={onCreer} />);
+    fireEvent.change(screen.getByLabelText('Format *'), { target: { value: '65 cl' } });
+    fireEvent.change(screen.getByLabelText("Prix d'achat"), { target: { value: '5000' } });
+    fireEvent.change(screen.getByLabelText('Prix de vente'), { target: { value: '6500' } });
+    fireEvent.click(screen.getByRole('button', { name: /Créer et ajouter/ }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Ce produit est déjà dans le catalogue'));
+  });
+
   it('refuse la création hors ligne', () => {
     render(<NewProductDrawer open onClose={() => undefined} categories={[]} enLigne={false} onCreer={vi.fn()} />);
     expect(screen.getByText('Connectez-vous pour ajouter un produit.')).toBeTruthy();

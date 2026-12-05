@@ -18831,21 +18831,6 @@
                         "default": true,
                         "type": "boolean"
                     },
-                    "createdBySite": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/Site-category.read_id_timestamps"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
-                    },
-                    "traces": {
-                        "description": "Journal des cr\u00e9ations et modifications (jamais envoy\u00e9 par l'appareil).",
-                        "type": "array",
-                        "items": {}
-                    },
                     "id": {
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
                         "type": [
@@ -18947,21 +18932,6 @@
                             "active": {
                                 "default": true,
                                 "type": "boolean"
-                            },
-                            "createdBySite": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/components/schemas/Site.jsonld-category.read_id_timestamps"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
-                                ]
-                            },
-                            "traces": {
-                                "description": "Journal des cr\u00e9ations et modifications (jamais envoy\u00e9 par l'appareil).",
-                                "type": "array",
-                                "items": {}
                             },
                             "id": {
                                 "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
@@ -20083,10 +20053,6 @@
             },
             "CountLineInput": {
                 "type": "object",
-                "required": [
-                    "product",
-                    "quantity"
-                ],
                 "properties": {
                     "product": {
                         "type": [
@@ -20097,12 +20063,11 @@
                         "example": "https://example.com/"
                     },
                     "siteProduct": {
+                        "maxLength": 255,
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "format": "iri-reference",
-                        "example": "https://example.com/"
+                        ]
                     },
                     "quantity": {
                         "minimum": 0,
@@ -20120,7 +20085,10 @@
                             "null"
                         ]
                     }
-                }
+                },
+                "required": [
+                    "quantity"
+                ]
             },
             "Country-company.read_company.admin_id_timestamps": {
                 "type": "object",
@@ -20833,6 +20801,13 @@
                         ],
                         "format": "iri-reference",
                         "example": "https://example.com/"
+                    },
+                    "siteProduct": {
+                        "maxLength": 255,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "occurredAt": {
                         "type": [
@@ -23313,17 +23288,6 @@
                         "default": true,
                         "type": "boolean"
                     },
-                    "createdBySite": {
-                        "description": "Site qui a cr\u00e9\u00e9 le produit (null = Super-admin).",
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/Site-product.read_reference.read_id_timestamps"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
-                    },
                     "version": {
                         "default": 1,
                         "type": "integer"
@@ -23593,17 +23557,6 @@
                             "active": {
                                 "default": true,
                                 "type": "boolean"
-                            },
-                            "createdBySite": {
-                                "description": "Site qui a cr\u00e9\u00e9 le produit (null = Super-admin).",
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/components/schemas/Site.jsonld-product.read_reference.read_id_timestamps"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
-                                ]
                             },
                             "version": {
                                 "default": 1,
@@ -24676,9 +24629,6 @@
             },
             "SaleLineInput": {
                 "type": "object",
-                "required": [
-                    "product"
-                ],
                 "properties": {
                     "product": {
                         "type": [
@@ -24689,13 +24639,12 @@
                         "example": "https://example.com/"
                     },
                     "siteProduct": {
-                        "description": "Fiche du catalogue du site (nouvelle API) ; `product` reste accept\u00e9.",
+                        "maxLength": 255,
+                        "description": "IRI de la fiche du catalogue du site ; `product` reste accept\u00e9 pour les anciens \u00e9crans.",
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "format": "iri-reference",
-                        "example": "https://example.com/"
+                        ]
                     },
                     "quantity": {
                         "minimum": 0,
@@ -25258,30 +25207,6 @@
                 ],
                 "description": "Session de caisse d'un vendeur : fond, attendus par mode (calcul\u00e9s par le\nserveur), compt\u00e9, \u00e9cart. Aucune vente ni paiement dans une session ferm\u00e9e.\nUn vendeur ne voit que ses sessions (App\\Doctrine\\Extension\\VendeurExtension)."
             },
-            "Site-category.read_id_timestamps": {
-                "type": "object",
-                "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13).",
-                "properties": {
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    },
-                    "created": {
-                        "readOnly": true,
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "updated": {
-                        "readOnly": true,
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                }
-            },
             "Site-member.read_id": {
                 "type": "object",
                 "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13).",
@@ -25293,30 +25218,6 @@
                             "null"
                         ],
                         "format": "uuid"
-                    }
-                }
-            },
-            "Site-product.read_reference.read_id_timestamps": {
-                "type": "object",
-                "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13).",
-                "properties": {
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    },
-                    "created": {
-                        "readOnly": true,
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "updated": {
-                        "readOnly": true,
-                        "type": "string",
-                        "format": "date-time"
                     }
                 }
             },
@@ -25914,37 +25815,6 @@
                     "name"
                 ]
             },
-            "Site.jsonld-category.read_id_timestamps": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
-                            },
-                            "created": {
-                                "readOnly": true,
-                                "type": "string",
-                                "format": "date-time"
-                            },
-                            "updated": {
-                                "readOnly": true,
-                                "type": "string",
-                                "format": "date-time"
-                            }
-                        }
-                    }
-                ],
-                "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13)."
-            },
             "Site.jsonld-member.read_id": {
                 "allOf": [
                     {
@@ -25960,37 +25830,6 @@
                                     "null"
                                 ],
                                 "format": "uuid"
-                            }
-                        }
-                    }
-                ],
-                "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13)."
-            },
-            "Site.jsonld-product.read_reference.read_id_timestamps": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
-                            },
-                            "created": {
-                                "readOnly": true,
-                                "type": "string",
-                                "format": "date-time"
-                            },
-                            "updated": {
-                                "readOnly": true,
-                                "type": "string",
-                                "format": "date-time"
                             }
                         }
                     }
@@ -27405,12 +27244,11 @@
                         "example": "https://example.com/"
                     },
                     "siteProduct": {
+                        "maxLength": 255,
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "format": "iri-reference",
-                        "example": "https://example.com/"
+                        ]
                     },
                     "fullCrates": {
                         "minimum": 0,
@@ -27440,7 +27278,6 @@
                     }
                 },
                 "required": [
-                    "product",
                     "reason"
                 ]
             },

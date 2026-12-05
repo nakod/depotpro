@@ -32,6 +32,11 @@ interface Brouillon {
 
 const VIDE: Brouillon = { supplier: '', deliveryNoteNumber: '', orderNumber: '', invoiceNumber: '', immatriculation: '', emptyCrates: 0, quantites: {}, comment: '' };
 
+/** Lignes de comptage : fiche du catalogue du site. */
+export function lignesReceptionPayload(lignes: { id: string; q: number }[], produits: { id: string; '@id': string }[]) {
+  return lignes.map((l) => ({ siteProduct: produits.find((p) => p.id === l.id)!['@id'], quantity: l.q }));
+}
+
 export function PurchaseReceipt() {
   const { me, lectureSeule } = useAuth();
   const toast = useToast();
@@ -73,7 +78,7 @@ export function PurchaseReceipt() {
         returnedEmpty: b.emptyCrates,
         comment: b.comment || null,
         document,
-        lines: lines.map((l) => ({ siteProduct: produits.find((p) => p.id === l.id)!['@id'], quantity: l.q })),
+        lines: lignesReceptionPayload(lines, produits),
         occurredAt: new Date().toISOString(),
       };
       if (online) {

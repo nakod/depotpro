@@ -16,7 +16,7 @@ interface Cache<T> {
   synchroLe: string | null;
 }
 
-const CHEMINS: Record<Ressource, string> = {
+export const CHEMINS: Record<Ressource, string> = {
   produits: '/api/site_products',
   categories: '/api/categories',
   clients: '/api/customers',
@@ -33,7 +33,7 @@ export function fusionner<T extends { id: string; deletedAt?: string | null }>(l
   return [...parId.values()];
 }
 
-async function charger<T extends { id: string; deletedAt?: string | null }>(resource: Ressource): Promise<Cache<T>> {
+export async function chargerReferentiel<T extends { id: string; deletedAt?: string | null }>(resource: Ressource): Promise<Cache<T>> {
   const actuel = queryClient.getQueryData<Cache<T>>(['ref', resource]);
   const debut = new Date(Date.now() - 2000).toISOString();
   if (actuel?.synchroLe) {
@@ -45,7 +45,7 @@ async function charger<T extends { id: string; deletedAt?: string | null }>(reso
 }
 
 function useRef<T extends { id: string; deletedAt?: string | null }>(resource: Ressource, enabled = true) {
-  const q = useQuery({ queryKey: ['ref', resource], queryFn: () => charger<T>(resource), enabled, staleTime: 5 * 60_000 });
+  const q = useQuery({ queryKey: ['ref', resource], queryFn: () => chargerReferentiel<T>(resource), enabled, staleTime: 5 * 60_000 });
   return { ...q, items: q.data?.items ?? [] };
 }
 
@@ -72,7 +72,7 @@ export function useOfflineSync(active: boolean, ressources: Ressource[]): { sync
     const tour = async () => {
       if (!navigator.onLine) return;
       try {
-        await Promise.all(ressources.map((r) => qc.fetchQuery({ queryKey: ['ref', r], queryFn: () => charger(r), staleTime: 0 })));
+        await Promise.all(ressources.map((r) => qc.fetchQuery({ queryKey: ['ref', r], queryFn: () => chargerReferentiel(r), staleTime: 0 })));
         const now = new Date().toISOString();
         localStorage.setItem(SYNCHRO_KEY, now);
         setSynchroLe(now);

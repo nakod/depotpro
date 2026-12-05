@@ -11,6 +11,11 @@ import { useOnline } from '@/offline/useOnline';
 import { AsyncButton } from '@/components/AsyncButton';
 
 /** Déclaration de casse (maquette stocks.html, mouvement « Casse »). */
+/** Corps de la déclaration de casse : fiche du catalogue du site. */
+export function payloadCasse(siteProduct: string, fullCrates: number, emptyCrates: number, reason: string, id = uuidv7(), occurredAt = new Date().toISOString()) {
+  return { id, siteProduct, fullCrates, emptyCrates, reason, occurredAt };
+}
+
 export function Casse() {
   const { lectureSeule } = useAuth();
   const toast = useToast();
@@ -22,7 +27,7 @@ export function Casse() {
   const [reason, setMotif] = useState('');
 
   const declarer = async () => {
-    const payload = { id: uuidv7(), siteProduct: product, fullCrates, emptyCrates, reason, occurredAt: new Date().toISOString() };
+    const payload = payloadCasse(product, fullCrates, emptyCrates, reason);
     try {
       if (online) {
         try {

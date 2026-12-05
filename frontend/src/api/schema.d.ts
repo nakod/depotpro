@@ -1937,9 +1937,6 @@ export interface components {
             sortOrder: number;
             /** @default true */
             active: boolean;
-            createdBySite?: components["schemas"]["Site-category.read_id_timestamps"] | null;
-            /** @description Journal des créations et modifications (jamais envoyé par l'appareil). */
-            traces?: unknown[];
             /**
              * Format: uuid
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
@@ -1983,9 +1980,6 @@ export interface components {
             sortOrder: number;
             /** @default true */
             active: boolean;
-            createdBySite?: components["schemas"]["Site.jsonld-category.read_id_timestamps"] | null;
-            /** @description Journal des créations et modifications (jamais envoyé par l'appareil). */
-            traces?: unknown[];
             /**
              * Format: uuid
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
@@ -2422,11 +2416,7 @@ export interface components {
              * Format: iri-reference
              * @example https://example.com/
              */
-            product: string | null;
-            /**
-             * Format: iri-reference
-             * @example https://example.com/
-             */
+            product?: string | null;
             siteProduct?: string | null;
             /** @description Réception : casiers reçus comptés ; inventaire : pleins comptés. */
             quantity: number | null;
@@ -2826,6 +2816,7 @@ export interface components {
              * @example https://example.com/
              */
             product?: string | null;
+            siteProduct?: string | null;
             /** Format: date-time */
             occurredAt?: string | null;
         };
@@ -3887,8 +3878,6 @@ export interface components {
             image?: string | null;
             /** @default true */
             active: boolean;
-            /** @description Site qui a créé le produit (null = Super-admin). */
-            createdBySite?: components["schemas"]["Site-product.read_reference.read_id_timestamps"] | null;
             /** @default 1 */
             version: number;
             /** Format: date-time */
@@ -4000,8 +3989,6 @@ export interface components {
             image?: string | null;
             /** @default true */
             active: boolean;
-            /** @description Site qui a créé le produit (null = Super-admin). */
-            createdBySite?: components["schemas"]["Site.jsonld-product.read_reference.read_id_timestamps"] | null;
             /** @default 1 */
             version: number;
             /** Format: date-time */
@@ -4441,12 +4428,8 @@ export interface components {
              * Format: iri-reference
              * @example https://example.com/
              */
-            product: string | null;
-            /**
-             * Format: iri-reference
-             * @description Fiche du catalogue du site (nouvelle API) ; `product` reste accepté.
-             * @example https://example.com/
-             */
+            product?: string | null;
+            /** @description IRI de la fiche du catalogue du site ; `product` reste accepté pour les anciens écrans. */
             siteProduct?: string | null;
             /** @default 0 */
             quantity: number;
@@ -4688,44 +4671,12 @@ export interface components {
          *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
          *     tous par /api/admin/sites (Lot 13).
          */
-        "Site-category.read_id_timestamps": {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-            /** Format: date-time */
-            readonly created?: string;
-            /** Format: date-time */
-            readonly updated?: string;
-        };
-        /**
-         * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
-         *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
-         *     tous par /api/admin/sites (Lot 13).
-         */
         "Site-member.read_id": {
             /**
              * Format: uuid
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string | null;
-        };
-        /**
-         * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
-         *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
-         *     tous par /api/admin/sites (Lot 13).
-         */
-        "Site-product.read_reference.read_id_timestamps": {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-            /** Format: date-time */
-            readonly created?: string;
-            /** Format: date-time */
-            readonly updated?: string;
         };
         /**
          * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
@@ -5089,44 +5040,12 @@ export interface components {
          *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
          *     tous par /api/admin/sites (Lot 13).
          */
-        "Site.jsonld-category.read_id_timestamps": components["schemas"]["HydraItemBaseSchema"] & {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-            /** Format: date-time */
-            readonly created?: string;
-            /** Format: date-time */
-            readonly updated?: string;
-        };
-        /**
-         * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
-         *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
-         *     tous par /api/admin/sites (Lot 13).
-         */
         "Site.jsonld-member.read_id": components["schemas"]["HydraItemBaseSchema"] & {
             /**
              * Format: uuid
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string | null;
-        };
-        /**
-         * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
-         *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
-         *     tous par /api/admin/sites (Lot 13).
-         */
-        "Site.jsonld-product.read_reference.read_id_timestamps": components["schemas"]["HydraItemBaseSchema"] & {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-            /** Format: date-time */
-            readonly created?: string;
-            /** Format: date-time */
-            readonly updated?: string;
         };
         /**
          * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
@@ -5741,11 +5660,7 @@ export interface components {
              * Format: iri-reference
              * @example https://example.com/
              */
-            product: string | null;
-            /**
-             * Format: iri-reference
-             * @example https://example.com/
-             */
+            product?: string | null;
             siteProduct?: string | null;
             /**
              * @description Casiers pleins cassés.

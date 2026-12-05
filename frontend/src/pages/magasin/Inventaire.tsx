@@ -19,6 +19,14 @@ import { AsyncButton } from '@/components/AsyncButton';
  */
 type Saisie = Record<string, { fullCrates: string; emptyCrates: string }>;
 
+/** Lignes de comptage : fiche du catalogue du site. */
+export function lignesInventairePayload(
+  produits: { id: string; '@id': string; deposit: boolean }[],
+  saisie: Record<string, { fullCrates: string; emptyCrates: string }>,
+) {
+  return produits.map((p) => ({ siteProduct: p['@id'], quantity: parseInt(saisie[p.id]!.fullCrates, 10), emptyCrates: p.deposit ? parseInt(saisie[p.id]!.emptyCrates, 10) : null }));
+}
+
 export function StockCount() {
   const { me, lectureSeule } = useAuth();
   const toast = useToast();
@@ -45,7 +53,7 @@ export function StockCount() {
       id: uuidv7(),
       blind: true,
       comment: comment || null,
-      lines: complets.map((p) => ({ siteProduct: p['@id'], quantity: parseInt(saisie[p.id]!.fullCrates, 10), emptyCrates: p.deposit ? parseInt(saisie[p.id]!.emptyCrates, 10) : null })),
+      lines: lignesInventairePayload(complets, saisie),
       occurredAt: new Date().toISOString(),
     };
     try {
