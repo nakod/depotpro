@@ -26,6 +26,12 @@ describe('ProductTiles', () => {
     expect(onCreer).toHaveBeenCalledWith('Flag');
   });
 
+  it('affiche un prix personnalisé (achat) sans changer le prix de vente', () => {
+    render(<ProductTiles produits={produits} quantites={{}} onAjouter={() => undefined} prix={(p) => (p.id === '1' ? 6500 : undefined)} />);
+    expect(screen.getByText('6 500 FCFA')).toBeTruthy();
+    expect(screen.getByText('2 700 FCFA')).toBeTruthy();
+  });
+
   it('masque les prix quand demandé', () => {
     render(<ProductTiles produits={produits} quantites={{}} onAjouter={() => undefined} prixVisible={false} />);
     expect(screen.queryByText('7 200 FCFA')).toBeNull();

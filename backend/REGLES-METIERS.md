@@ -83,12 +83,13 @@ Ce document liste les règles **vérifiées par le code** (et couvertes par les 
 
 ## 6. Caisse
 
-- Une seule caisse ouverte par vendeur ; ouverte à la volée (fond 0) si une vente arrive sans caisse.
+- Une seule caisse ouverte par vendeur. Un caissier doit l'ouvrir avant de vendre (sinon 422 « Ouvrez votre caisse avant de vendre »). Le gérant, le directeur et le propriétaire vendent sans caisse, sauf s'ils ont ouvert la leur ; leurs encaissements apparaissent alors dans « Encaissé hors caisse » du rapport du jour.
+- Hors ligne, une vente de caissier sans caisse est acceptée : une caisse (fond 0) est ouverte pour elle et une alerte `cash_offline_sale` est créée.
 - Attendus par mode = fond + paiements valides de la session (espèces, MTN, Moov, virement ; crédit à part).
 - Clôture : écart = espèces comptées − attendu ; **justification obligatoire au-delà de 5 000 FCFA** ; alerte si écart ≠ 0 (critique au-delà de 5 000).
 - Aucune vente ni paiement dans une session clôturée. Un vendeur ne voit et ne clôture que sa caisse ; le gérant toutes, et les valide.
 - À la clôture : paiements mobiles non rapprochés → alerte ; rapport journalier envoyé au propriétaire.
-- Encaissement de créance : jamais « à crédit » ; rattaché à la caisse ouverte (obligatoire pour les espèces).
+- Encaissement de créance : jamais « à crédit » ; un caissier doit avoir une caisse ouverte pour les espèces, le gérant peut encaisser hors caisse.
 
 ## 7. Synchronisation hors ligne
 
@@ -100,11 +101,21 @@ Ce document liste les règles **vérifiées par le code** (et couvertes par les 
 
 ## 8. Réception fournisseur
 
-- Le magasinier compte **à l'aveugle** : les quantités facturées, écarts et montants ne lui sont jamais renvoyés.
-- Le stock ne bouge qu'à la **validation** (gérant) : pleins comptés +, vides rendus au chauffeur −.
+- Le magasinier compte **à l'aveugle** : les quantités facturées, écarts et montants ne lui sont jamais renvoyés. Son `POST /purchase_receipts` crée un achat « compté ».
+- Le gérant peut saisir l'achat, les quantités facturées, les prix d'achat et les règlements en **une seule requête** : l'achat est validé immédiatement, dans la même transaction. Il peut aussi valider ensuite un achat compté par le magasinier.
+- Le stock ne bouge qu'à la **validation** : pleins comptés +, vides rendus au chauffeur −.
 - Écart = compté − facturé ; alerte « écart de réception » s'il y en a un.
 - Montant = Σ facturé × prix d'achat courant ; consigne due = (casiers consignés reçus − vides rendus) × consigne.
 - Numéros de document facultatifs (question 40 du questionnaire terrain encore ouverte).
+- À la validation, le montant facturé (marchandise + consigne due) est inscrit au compte fournisseur.
+
+## 8 bis. Compte fournisseur
+
+- `dp_supplier_ledger_entry` est en **ajout seul** et porte le solde : + = le dépôt doit au fournisseur, − = il a payé. Le solde est calculé par site (ou consolidé pour un rôle compagnie).
+- Une validation d'achat crée l'écriture `purchase` ; chaque règlement crée un `dp_supplier_payment` et l'écriture `payment` correspondante. Toute écriture passe par `SupplierLedgerService`.
+- Un paiement ne peut pas dépasser le **reste dû** de l'achat ciblé, ni le solde du fournisseur lorsqu'aucun achat n'est ciblé. Un achat non validé ne peut pas être réglé.
+- Modes : espèces, MTN MoMo, Moov Money, virement ; pas de crédit. Les paiements fournisseurs en espèces ne passent **pas** par la caisse d'un caissier : c'est le gérant qui paie, hors caisse.
+- Le solde (`balance`) n'est renvoyé qu'au gérant et plus (`price:purchase`) ; le magasinier ne le voit jamais.
 
 ## 9. Inventaire
 

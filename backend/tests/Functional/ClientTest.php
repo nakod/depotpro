@@ -12,6 +12,7 @@ class ClientTest extends AppApiTestCase
     public function testFicheReconstitueeDepuisLesEcritures(): void
     {
         $vendeur = $this->login(TestData::VENDEUR);
+        $this->ouvrirCaisse($vendeur);
         $bonCoin = $this->iri('customers', $this->data->bonCoin);
         // Vente à crédit, emballages au compte.
         $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette(['customer' => $bonCoin, 'paymentMethod' => 'credit', 'crateMode' => 'on_account', 'returnedEmpty' => 5])]);
@@ -40,6 +41,7 @@ class ClientTest extends AppApiTestCase
     {
         $conn = $this->em()->getConnection();
         $vendeur = $this->login(TestData::VENDEUR);
+        $this->ouvrirCaisse($vendeur);
         foreach ([$this->data->palmier, $this->data->bonCoin] as $c) {
             $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette(['customer' => $this->iri('customers', $c), 'paymentMethod' => 'credit'])]);
         }
@@ -54,7 +56,9 @@ class ClientTest extends AppApiTestCase
 
     public function testRelanceWhatsApp(): void
     {
-        $this->login(TestData::VENDEUR)->request('POST', '/api/sales', ['json' => $this->venteMaquette(['customer' => $this->iri('customers', $this->data->bonCoin), 'paymentMethod' => 'credit', 'crateMode' => 'on_account'])]);
+        $vendeur = $this->login(TestData::VENDEUR);
+        $this->ouvrirCaisse($vendeur);
+        $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette(['customer' => $this->iri('customers', $this->data->bonCoin), 'paymentMethod' => 'credit', 'crateMode' => 'on_account'])]);
         $gerant = $this->login(TestData::GERANT);
         $r = $gerant->request('POST', $this->iri('customers', $this->data->bonCoin).'/reminders', ['json' => []]);
         self::assertResponseStatusCodeSame(202);

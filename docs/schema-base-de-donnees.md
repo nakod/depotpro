@@ -843,6 +843,38 @@ Les noms ci-dessus (§ 2 et 3) sont ceux de la conception, en français. Le code
 | delivery_days | varchar(100) | facultatif |
 | version | int |  |
 | deleted_at | datetime | facultatif |
+| company_id | binary(16) | → `dp_company` |
+
+### `dp_supplier_ledger_entry`
+
+| Colonne | Type | Remarque |
+|---|---|---|
+| id | binary(16) |  |
+| created | datetime |  |
+| updated | datetime |  |
+| type | varchar(20) | `purchase`, `payment` ou `adjustment` |
+| amount | int | signé : + = dû au fournisseur, − = payé |
+| occurred_at | datetime |  |
+| supplier_id | binary(16) | → `dp_supplier` |
+| purchase_receipt_id | binary(16) | → `dp_purchase_receipt` ; facultatif |
+| supplier_payment_id | binary(16) | → `dp_supplier_payment` ; facultatif |
+| created_by_id | binary(16) | → `dp_user` ; facultatif |
+| site_id | binary(16) | → `dp_site` |
+
+### `dp_supplier_payment`
+
+| Colonne | Type | Remarque |
+|---|---|---|
+| id | binary(16) |  |
+| created | datetime |  |
+| updated | datetime |  |
+| mode | varchar(20) | `cash`, `mtn_momo`, `moov_money`, `bank_transfer` |
+| amount | int |  |
+| external_reference | varchar(100) | facultatif |
+| occurred_at | datetime |  |
+| supplier_id | binary(16) | → `dp_supplier` |
+| purchase_receipt_id | binary(16) | → `dp_purchase_receipt` ; facultatif |
+| created_by_id | binary(16) | → `dp_user` ; facultatif |
 | site_id | binary(16) | → `dp_site` |
 
 ### `dp_support_assignment`

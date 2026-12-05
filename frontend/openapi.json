@@ -8879,6 +8879,60 @@
                         "explode": true
                     },
                     {
+                        "name": "number",
+                        "in": "query",
+                        "description": "PurchaseReceipt number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "number[]",
+                        "in": "query",
+                        "description": "PurchaseReceipt number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "description": "PurchaseReceipt supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier[]",
+                        "in": "query",
+                        "description": "PurchaseReceipt supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
                         "name": "status",
                         "in": "query",
                         "description": "PurchaseReceipt status",
@@ -9048,6 +9102,60 @@
                 "summary": "Creates a PurchaseReceipt resource.",
                 "description": "Creates a PurchaseReceipt resource.",
                 "parameters": [
+                    {
+                        "name": "number",
+                        "in": "query",
+                        "description": "PurchaseReceipt number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "number[]",
+                        "in": "query",
+                        "description": "PurchaseReceipt number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "description": "PurchaseReceipt supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier[]",
+                        "in": "query",
+                        "description": "PurchaseReceipt supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
                     {
                         "name": "status",
                         "in": "query",
@@ -9225,6 +9333,60 @@
                         },
                         "style": "simple",
                         "explode": false
+                    },
+                    {
+                        "name": "number",
+                        "in": "query",
+                        "description": "PurchaseReceipt number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "number[]",
+                        "in": "query",
+                        "description": "PurchaseReceipt number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "description": "PurchaseReceipt supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier[]",
+                        "in": "query",
+                        "description": "PurchaseReceipt supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
                     },
                     {
                         "name": "status",
@@ -9409,6 +9571,60 @@
                         },
                         "style": "simple",
                         "explode": false
+                    },
+                    {
+                        "name": "number",
+                        "in": "query",
+                        "description": "PurchaseReceipt number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "number[]",
+                        "in": "query",
+                        "description": "PurchaseReceipt number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "description": "PurchaseReceipt supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier[]",
+                        "in": "query",
+                        "description": "PurchaseReceipt supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
                     },
                     {
                         "name": "status",
@@ -9998,6 +10214,45 @@
                         "explode": true
                     },
                     {
+                        "name": "seller",
+                        "in": "query",
+                        "description": "Sale seller",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "seller[]",
+                        "in": "query",
+                        "description": "Sale seller",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "paymentMethod",
+                        "in": "query",
+                        "description": "Mode de paiement pr\u00e9sent sur le ticket (cash, mtn_momo, moov_money, credit).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": false
+                    },
+                    {
                         "name": "status",
                         "in": "query",
                         "description": "Sale status",
@@ -10247,6 +10502,45 @@
                         },
                         "style": "deepObject",
                         "explode": true
+                    },
+                    {
+                        "name": "seller",
+                        "in": "query",
+                        "description": "Sale seller",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "seller[]",
+                        "in": "query",
+                        "description": "Sale seller",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "paymentMethod",
+                        "in": "query",
+                        "description": "Mode de paiement pr\u00e9sent sur le ticket (cash, mtn_momo, moov_money, credit).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": false
                     },
                     {
                         "name": "status",
@@ -10506,6 +10800,45 @@
                         },
                         "style": "deepObject",
                         "explode": true
+                    },
+                    {
+                        "name": "seller",
+                        "in": "query",
+                        "description": "Sale seller",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "seller[]",
+                        "in": "query",
+                        "description": "Sale seller",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "paymentMethod",
+                        "in": "query",
+                        "description": "Mode de paiement pr\u00e9sent sur le ticket (cash, mtn_momo, moov_money, credit).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": false
                     },
                     {
                         "name": "status",
@@ -10771,6 +11104,45 @@
                         },
                         "style": "deepObject",
                         "explode": true
+                    },
+                    {
+                        "name": "seller",
+                        "in": "query",
+                        "description": "Sale seller",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "seller[]",
+                        "in": "query",
+                        "description": "Sale seller",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "paymentMethod",
+                        "in": "query",
+                        "description": "Mode de paiement pr\u00e9sent sur le ticket (cash, mtn_momo, moov_money, credit).",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": false
                     },
                     {
                         "name": "status",
@@ -15966,6 +16338,1013 @@
                 }
             }
         },
+        "/api/supplier_ledger_entries": {
+            "get": {
+                "operationId": "api_supplier_ledger_entries_get_collection",
+                "tags": [
+                    "SupplierLedgerEntry"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "SupplierLedgerEntry collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "SupplierLedgerEntry.jsonld-supplier_ledger.read_id collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/SupplierLedgerEntry.jsonld-supplier_ledger.read_id"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SupplierLedgerEntry-supplier_ledger.read_id"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves the collection of SupplierLedgerEntry resources.",
+                "description": "Retrieves the collection of SupplierLedgerEntry resources.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The collection page number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "itemsPerPage",
+                        "in": "query",
+                        "description": "The number of items per page",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 30,
+                            "minimum": 0,
+                            "maximum": 200
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier[]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry type",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "type[]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry type",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[after]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[before]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[strictly_after]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[strictly_before]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
+        "/api/supplier_ledger_entries/{id}": {
+            "get": {
+                "operationId": "api_supplier_ledger_entries_id_get",
+                "tags": [
+                    "SupplierLedgerEntry"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "SupplierLedgerEntry resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupplierLedgerEntry.jsonld-supplier_ledger.read_id"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupplierLedgerEntry-supplier_ledger.read_id"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves a SupplierLedgerEntry resource.",
+                "description": "Retrieves a SupplierLedgerEntry resource.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "SupplierLedgerEntry identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier[]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry type",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "type[]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry type",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[after]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[before]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[strictly_after]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[strictly_before]",
+                        "in": "query",
+                        "description": "SupplierLedgerEntry occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
+        "/api/supplier_payments": {
+            "get": {
+                "operationId": "api_supplier_payments_get_collection",
+                "tags": [
+                    "SupplierPayment"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "SupplierPayment collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "SupplierPayment.jsonld-supplier_payment.read_id collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/SupplierPayment.jsonld-supplier_payment.read_id"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SupplierPayment-supplier_payment.read_id"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves the collection of SupplierPayment resources.",
+                "description": "Retrieves the collection of SupplierPayment resources.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The collection page number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "itemsPerPage",
+                        "in": "query",
+                        "description": "The number of items per page",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 30,
+                            "minimum": 0,
+                            "maximum": 200
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "description": "SupplierPayment supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier[]",
+                        "in": "query",
+                        "description": "SupplierPayment supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "purchaseReceipt",
+                        "in": "query",
+                        "description": "SupplierPayment purchaseReceipt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "purchaseReceipt[]",
+                        "in": "query",
+                        "description": "SupplierPayment purchaseReceipt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[after]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[before]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[strictly_after]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[strictly_before]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_supplier_payments_post",
+                "tags": [
+                    "SupplierPayment"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "SupplierPayment resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupplierPayment.jsonld-supplier_payment.read_id"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupplierPayment-supplier_payment.read_id"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Creates a SupplierPayment resource.",
+                "description": "Creates a SupplierPayment resource.",
+                "parameters": [
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "description": "SupplierPayment supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier[]",
+                        "in": "query",
+                        "description": "SupplierPayment supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "purchaseReceipt",
+                        "in": "query",
+                        "description": "SupplierPayment purchaseReceipt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "purchaseReceipt[]",
+                        "in": "query",
+                        "description": "SupplierPayment purchaseReceipt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[after]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[before]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[strictly_after]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[strictly_before]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new SupplierPayment resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SupplierPayment.SupplierPaymentInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SupplierPayment.SupplierPaymentInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/supplier_payments/{id}": {
+            "get": {
+                "operationId": "api_supplier_payments_id_get",
+                "tags": [
+                    "SupplierPayment"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "SupplierPayment resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupplierPayment.jsonld-supplier_payment.read_id"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupplierPayment-supplier_payment.read_id"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves a SupplierPayment resource.",
+                "description": "Retrieves a SupplierPayment resource.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "SupplierPayment identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "description": "SupplierPayment supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "supplier[]",
+                        "in": "query",
+                        "description": "SupplierPayment supplier",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "purchaseReceipt",
+                        "in": "query",
+                        "description": "SupplierPayment purchaseReceipt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "purchaseReceipt[]",
+                        "in": "query",
+                        "description": "SupplierPayment purchaseReceipt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[after]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[before]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[strictly_after]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "occurredAt[strictly_before]",
+                        "in": "query",
+                        "description": "SupplierPayment occurredAt",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
         "/api/support/companies": {
             "get": {
                 "operationId": "support_companies",
@@ -18502,7 +19881,8 @@
                             "late_customer",
                             "sale_cancellation",
                             "daily_report",
-                            "code_request"
+                            "code_request",
+                            "cash_offline_sale"
                         ]
                     },
                     "severity": {
@@ -18586,7 +19966,8 @@
                                     "late_customer",
                                     "sale_cancellation",
                                     "daily_report",
-                                    "code_request"
+                                    "code_request",
+                                    "cash_offline_sale"
                                 ]
                             },
                             "severity": {
@@ -20066,6 +21447,14 @@
                         "maxLength": 255,
                         "type": [
                             "string",
+                            "null"
+                        ]
+                    },
+                    "purchasePrice": {
+                        "minimum": 0,
+                        "description": "R\u00e9ception : prix d'achat saisi par le g\u00e9rant (facultatif).",
+                        "type": [
+                            "integer",
                             "null"
                         ]
                     },
@@ -22773,14 +24162,12 @@
                         ]
                     },
                     "cashSession": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/SessionCaisse-payment.read_operation.read_id"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "mode": {
                         "type": "string",
@@ -23029,14 +24416,12 @@
                                 ]
                             },
                             "cashSession": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/components/schemas/SessionCaisse.jsonld-payment.read_operation.read_id"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
-                                ]
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "iri-reference",
+                                "example": "https://example.com/"
                             },
                             "mode": {
                                 "type": "string",
@@ -23724,9 +25109,51 @@
                         ],
                         "format": "uuid"
                     },
+                    "countedByName": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "validatedByName": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "totalCountedCrates": {
                         "readOnly": true,
                         "type": "integer"
+                    }
+                }
+            },
+            "PurchaseReceipt-supplier_ledger.read_id": {
+                "type": "object",
+                "description": "R\u00e9ception fournisseur avec comptage \u00e0 l'aveugle : le magasinier saisit ce\nqu'il compte ; les quantit\u00e9s factur\u00e9es (saisies par le g\u00e9rant \u00e0 la\nvalidation) ne lui sont jamais renvoy\u00e9es (groupe reception:gerant).\nLe stock n'est mis \u00e0 jour qu'\u00e0 la validation.",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                }
+            },
+            "PurchaseReceipt-supplier_payment.read_id": {
+                "type": "object",
+                "description": "R\u00e9ception fournisseur avec comptage \u00e0 l'aveugle : le magasinier saisit ce\nqu'il compte ; les quantit\u00e9s factur\u00e9es (saisies par le g\u00e9rant \u00e0 la\nvalidation) ne lui sont jamais renvoy\u00e9es (groupe reception:gerant).\nLe stock n'est mis \u00e0 jour qu'\u00e0 la validation.",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
                     }
                 }
             },
@@ -23794,6 +25221,12 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "payments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PurchaseReceiptPaymentInput"
+                        }
                     },
                     "lines": {
                         "minItems": 1,
@@ -23961,9 +25394,65 @@
                                 ],
                                 "format": "uuid"
                             },
+                            "countedByName": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "validatedByName": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
                             "totalCountedCrates": {
                                 "readOnly": true,
                                 "type": "integer"
+                            }
+                        }
+                    }
+                ],
+                "description": "R\u00e9ception fournisseur avec comptage \u00e0 l'aveugle : le magasinier saisit ce\nqu'il compte ; les quantit\u00e9s factur\u00e9es (saisies par le g\u00e9rant \u00e0 la\nvalidation) ne lui sont jamais renvoy\u00e9es (groupe reception:gerant).\nLe stock n'est mis \u00e0 jour qu'\u00e0 la validation."
+            },
+            "PurchaseReceipt.jsonld-supplier_ledger.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "R\u00e9ception fournisseur avec comptage \u00e0 l'aveugle : le magasinier saisit ce\nqu'il compte ; les quantit\u00e9s factur\u00e9es (saisies par le g\u00e9rant \u00e0 la\nvalidation) ne lui sont jamais renvoy\u00e9es (groupe reception:gerant).\nLe stock n'est mis \u00e0 jour qu'\u00e0 la validation."
+            },
+            "PurchaseReceipt.jsonld-supplier_payment.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
                             }
                         }
                     }
@@ -24038,6 +25527,41 @@
                     }
                 }
             },
+            "PurchaseReceiptPaymentInput": {
+                "type": "object",
+                "required": [
+                    "mode"
+                ],
+                "properties": {
+                    "mode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "cash",
+                            "mtn_momo",
+                            "moov_money",
+                            "credit",
+                            "bank_transfer",
+                            null
+                        ]
+                    },
+                    "amount": {
+                        "minimum": 0,
+                        "exclusiveMinimum": 0,
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "externalReference": {
+                        "maxLength": 100,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
             "Rapports": {
                 "type": "object",
                 "description": "Ressources calcul\u00e9es (sans table) : tableau de bord, rapports, rapport de\ncaisse. Les chiffres viennent de App\\Service\\RapportService et CaisseService."
@@ -24062,14 +25586,12 @@
                         "type": "string"
                     },
                     "cashSession": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/SessionCaisse-sale.read_operation.read_id"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "customer": {
                         "description": "Null = client comptoir.",
@@ -24366,14 +25888,12 @@
                                 "type": "string"
                             },
                             "cashSession": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/components/schemas/SessionCaisse.jsonld-sale.read_operation.read_id"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
-                                ]
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "iri-reference",
+                                "example": "https://example.com/"
                             },
                             "customer": {
                                 "description": "Null = client comptoir.",
@@ -24828,94 +26348,6 @@
                     }
                 }
             },
-            "SessionCaisse-payment.read_operation.read_id": {
-                "type": "object",
-                "description": "Session de caisse d'un vendeur : fond, attendus par mode (calcul\u00e9s par le\nserveur), compt\u00e9, \u00e9cart. Aucune vente ni paiement dans une session ferm\u00e9e.\nUn vendeur ne voit que ses sessions (App\\Doctrine\\Extension\\VendeurExtension).",
-                "properties": {
-                    "user": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/User-payment.read_operation.read_id"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
-                    },
-                    "device": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/Device-payment.read_operation.read_id"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
-                    },
-                    "occurredAt": {
-                        "description": "Heure r\u00e9elle sur l'appareil.",
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "receivedAt": {
-                        "description": "Heure d'arriv\u00e9e au serveur.",
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    }
-                }
-            },
-            "SessionCaisse-sale.read_operation.read_id": {
-                "type": "object",
-                "description": "Session de caisse d'un vendeur : fond, attendus par mode (calcul\u00e9s par le\nserveur), compt\u00e9, \u00e9cart. Aucune vente ni paiement dans une session ferm\u00e9e.\nUn vendeur ne voit que ses sessions (App\\Doctrine\\Extension\\VendeurExtension).",
-                "properties": {
-                    "user": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/User-sale.read_operation.read_id"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
-                    },
-                    "device": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/Device-sale.read_operation.read_id"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
-                    },
-                    "occurredAt": {
-                        "description": "Heure r\u00e9elle sur l'appareil.",
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "receivedAt": {
-                        "description": "Heure d'arriv\u00e9e au serveur.",
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    }
-                }
-            },
             "SessionCaisse.CashCloseInput": {
                 "type": "object",
                 "description": "Session de caisse d'un vendeur : fond, attendus par mode (calcul\u00e9s par le\nserveur), compt\u00e9, \u00e9cart. Aucune vente ni paiement dans une session ferm\u00e9e.\nUn vendeur ne voit que ses sessions (App\\Doctrine\\Extension\\VendeurExtension).",
@@ -25099,108 +26531,6 @@
                                     "string",
                                     "null"
                                 ]
-                            }
-                        }
-                    }
-                ],
-                "description": "Session de caisse d'un vendeur : fond, attendus par mode (calcul\u00e9s par le\nserveur), compt\u00e9, \u00e9cart. Aucune vente ni paiement dans une session ferm\u00e9e.\nUn vendeur ne voit que ses sessions (App\\Doctrine\\Extension\\VendeurExtension)."
-            },
-            "SessionCaisse.jsonld-payment.read_operation.read_id": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "user": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/components/schemas/User.jsonld-payment.read_operation.read_id"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
-                                ]
-                            },
-                            "device": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/components/schemas/Device.jsonld-payment.read_operation.read_id"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
-                                ]
-                            },
-                            "occurredAt": {
-                                "description": "Heure r\u00e9elle sur l'appareil.",
-                                "type": "string",
-                                "format": "date-time"
-                            },
-                            "receivedAt": {
-                                "description": "Heure d'arriv\u00e9e au serveur.",
-                                "type": "string",
-                                "format": "date-time"
-                            },
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
-                            }
-                        }
-                    }
-                ],
-                "description": "Session de caisse d'un vendeur : fond, attendus par mode (calcul\u00e9s par le\nserveur), compt\u00e9, \u00e9cart. Aucune vente ni paiement dans une session ferm\u00e9e.\nUn vendeur ne voit que ses sessions (App\\Doctrine\\Extension\\VendeurExtension)."
-            },
-            "SessionCaisse.jsonld-sale.read_operation.read_id": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "user": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/components/schemas/User.jsonld-sale.read_operation.read_id"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
-                                ]
-                            },
-                            "device": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/components/schemas/Device.jsonld-sale.read_operation.read_id"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
-                                ]
-                            },
-                            "occurredAt": {
-                                "description": "Heure r\u00e9elle sur l'appareil.",
-                                "type": "string",
-                                "format": "date-time"
-                            },
-                            "receivedAt": {
-                                "description": "Heure d'arriv\u00e9e au serveur.",
-                                "type": "string",
-                                "format": "date-time"
-                            },
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
                             }
                         }
                     }
@@ -27818,6 +29148,34 @@
                     }
                 }
             },
+            "Supplier-supplier_ledger.read_id": {
+                "type": "object",
+                "description": "Fournisseur du d\u00e9p\u00f4t (SOBEBRA\u2026).",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                }
+            },
+            "Supplier-supplier_payment.read_id": {
+                "type": "object",
+                "description": "Fournisseur du d\u00e9p\u00f4t (SOBEBRA\u2026).",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                }
+            },
             "Supplier.jsonld-receipt.read_operation.read_id": {
                 "allOf": [
                     {
@@ -27906,6 +29264,409 @@
                     }
                 ],
                 "description": "Fournisseur du d\u00e9p\u00f4t (SOBEBRA\u2026)."
+            },
+            "Supplier.jsonld-supplier_ledger.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Fournisseur du d\u00e9p\u00f4t (SOBEBRA\u2026)."
+            },
+            "Supplier.jsonld-supplier_payment.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Fournisseur du d\u00e9p\u00f4t (SOBEBRA\u2026)."
+            },
+            "SupplierLedgerEntry-supplier_ledger.read_id": {
+                "type": "object",
+                "description": "Compte fournisseur (m\u00eame principe que le compte client) : montant sign\u00e9,\n+ = le d\u00e9p\u00f4t doit plus, \u2212 = il a pay\u00e9. Ajout seul, \u00e9crit par\nSupplierLedgerService.",
+                "properties": {
+                    "supplier": {
+                        "$ref": "#/components/schemas/Supplier-supplier_ledger.read_id"
+                    },
+                    "type": {
+                        "default": "adjustment",
+                        "type": "string",
+                        "enum": [
+                            "purchase",
+                            "payment",
+                            "adjustment"
+                        ]
+                    },
+                    "amount": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "purchaseReceipt": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/PurchaseReceipt-supplier_ledger.read_id"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "supplierPayment": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/SupplierPayment-supplier_ledger.read_id"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "createdBy": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/User-supplier_ledger.read_id"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "occurredAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "typeLabel": {
+                        "readOnly": true,
+                        "type": "string"
+                    }
+                }
+            },
+            "SupplierLedgerEntry.jsonld-supplier_ledger.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "supplier": {
+                                "$ref": "#/components/schemas/Supplier.jsonld-supplier_ledger.read_id"
+                            },
+                            "type": {
+                                "default": "adjustment",
+                                "type": "string",
+                                "enum": [
+                                    "purchase",
+                                    "payment",
+                                    "adjustment"
+                                ]
+                            },
+                            "amount": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "purchaseReceipt": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PurchaseReceipt.jsonld-supplier_ledger.read_id"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "supplierPayment": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/SupplierPayment.jsonld-supplier_ledger.read_id"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "createdBy": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/User.jsonld-supplier_ledger.read_id"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "occurredAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "typeLabel": {
+                                "readOnly": true,
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Compte fournisseur (m\u00eame principe que le compte client) : montant sign\u00e9,\n+ = le d\u00e9p\u00f4t doit plus, \u2212 = il a pay\u00e9. Ajout seul, \u00e9crit par\nSupplierLedgerService."
+            },
+            "SupplierPayment-supplier_ledger.read_id": {
+                "type": "object",
+                "description": "Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par\nmode, avec r\u00e9f\u00e9rence mobile money ou virement facultative.",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                }
+            },
+            "SupplierPayment-supplier_payment.read_id": {
+                "type": "object",
+                "description": "Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par\nmode, avec r\u00e9f\u00e9rence mobile money ou virement facultative.",
+                "properties": {
+                    "supplier": {
+                        "$ref": "#/components/schemas/Supplier-supplier_payment.read_id"
+                    },
+                    "purchaseReceipt": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/PurchaseReceipt-supplier_payment.read_id"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "cash",
+                            "mtn_momo",
+                            "moov_money",
+                            "credit",
+                            "bank_transfer"
+                        ]
+                    },
+                    "amount": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "externalReference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "createdBy": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/User-supplier_payment.read_id"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "occurredAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                }
+            },
+            "SupplierPayment.SupplierPaymentInput": {
+                "type": "object",
+                "description": "Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par\nmode, avec r\u00e9f\u00e9rence mobile money ou virement facultative.",
+                "required": [
+                    "supplier",
+                    "mode"
+                ],
+                "properties": {
+                    "supplier": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
+                    },
+                    "purchaseReceipt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
+                    },
+                    "mode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "cash",
+                            "mtn_momo",
+                            "moov_money",
+                            "credit",
+                            "bank_transfer",
+                            null
+                        ]
+                    },
+                    "amount": {
+                        "minimum": 0,
+                        "exclusiveMinimum": 0,
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "externalReference": {
+                        "maxLength": 100,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "occurredAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                }
+            },
+            "SupplierPayment.jsonld-supplier_ledger.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": "string",
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par\nmode, avec r\u00e9f\u00e9rence mobile money ou virement facultative."
+            },
+            "SupplierPayment.jsonld-supplier_payment.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "supplier": {
+                                "$ref": "#/components/schemas/Supplier.jsonld-supplier_payment.read_id"
+                            },
+                            "purchaseReceipt": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/PurchaseReceipt.jsonld-supplier_payment.read_id"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "mode": {
+                                "type": "string",
+                                "enum": [
+                                    "cash",
+                                    "mtn_momo",
+                                    "moov_money",
+                                    "credit",
+                                    "bank_transfer"
+                                ]
+                            },
+                            "amount": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "externalReference": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "createdBy": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/User.jsonld-supplier_payment.read_id"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "occurredAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": "string",
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par\nmode, avec r\u00e9f\u00e9rence mobile money ou virement facultative."
             },
             "Support": {
                 "type": "object",
@@ -28523,6 +30284,34 @@
                     "fullName": {
                         "readOnly": true,
                         "type": "string"
+                    }
+                }
+            },
+            "User-supplier_ledger.read_id": {
+                "type": "object",
+                "description": "Un compte, valable dans plusieurs d\u00e9p\u00f4ts (r\u00f4le par d\u00e9p\u00f4t dans dp_membership).\nLe d\u00e9p\u00f4t actif est port\u00e9 par le jeton et charg\u00e9 par App\\Security\\UserProvider\n(propri\u00e9t\u00e9s non persist\u00e9es depotActif / rolesDepot).\nLes r\u00f4les plateforme (Super-admin, Support) sont dans `roles`.",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                }
+            },
+            "User-supplier_payment.read_id": {
+                "type": "object",
+                "description": "Un compte, valable dans plusieurs d\u00e9p\u00f4ts (r\u00f4le par d\u00e9p\u00f4t dans dp_membership).\nLe d\u00e9p\u00f4t actif est port\u00e9 par le jeton et charg\u00e9 par App\\Security\\UserProvider\n(propri\u00e9t\u00e9s non persist\u00e9es depotActif / rolesDepot).\nLes r\u00f4les plateforme (Super-admin, Support) sont dans `roles`.",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
                     }
                 }
             },
@@ -29631,6 +31420,48 @@
                 ],
                 "description": "Un compte, valable dans plusieurs d\u00e9p\u00f4ts (r\u00f4le par d\u00e9p\u00f4t dans dp_membership).\nLe d\u00e9p\u00f4t actif est port\u00e9 par le jeton et charg\u00e9 par App\\Security\\UserProvider\n(propri\u00e9t\u00e9s non persist\u00e9es depotActif / rolesDepot).\nLes r\u00f4les plateforme (Super-admin, Support) sont dans `roles`."
             },
+            "User.jsonld-supplier_ledger.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Un compte, valable dans plusieurs d\u00e9p\u00f4ts (r\u00f4le par d\u00e9p\u00f4t dans dp_membership).\nLe d\u00e9p\u00f4t actif est port\u00e9 par le jeton et charg\u00e9 par App\\Security\\UserProvider\n(propri\u00e9t\u00e9s non persist\u00e9es depotActif / rolesDepot).\nLes r\u00f4les plateforme (Super-admin, Support) sont dans `roles`."
+            },
+            "User.jsonld-supplier_payment.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Un compte, valable dans plusieurs d\u00e9p\u00f4ts (r\u00f4le par d\u00e9p\u00f4t dans dp_membership).\nLe d\u00e9p\u00f4t actif est port\u00e9 par le jeton et charg\u00e9 par App\\Security\\UserProvider\n(propri\u00e9t\u00e9s non persist\u00e9es depotActif / rolesDepot).\nLes r\u00f4les plateforme (Super-admin, Support) sont dans `roles`."
+            },
             "User.jsonld-support_assignment.read_id": {
                 "allOf": [
                     {
@@ -30252,6 +32083,14 @@
         {
             "name": "Supplier",
             "description": "Fournisseur du d\u00e9p\u00f4t (SOBEBRA\u2026)."
+        },
+        {
+            "name": "SupplierLedgerEntry",
+            "description": "Compte fournisseur (m\u00eame principe que le compte client) : montant sign\u00e9,\n+ = le d\u00e9p\u00f4t doit plus, \u2212 = il a pay\u00e9. Ajout seul, \u00e9crit par\nSupplierLedgerService."
+        },
+        {
+            "name": "SupplierPayment",
+            "description": "Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par\nmode, avec r\u00e9f\u00e9rence mobile money ou virement facultative."
         },
         {
             "name": "SupportAssignment",

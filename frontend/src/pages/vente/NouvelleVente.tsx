@@ -1,0 +1,306 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/api/http';
+import { ApiError, messageErreur } from '@/api/errors';
+import type { CashSession, Categorie, Customer, Hydra, Sale, SiteProduct } from '@/api/types';
+import { useAuth } from '@/auth/AuthProvider';
+import { FicheClient } from '@/pages/gerant/Clients';
+import { AmountInput } from '@/components/AmountInput';
+import { AsyncButton } from '@/components/AsyncButton';
+import { CategoryChips, TOUTES_CATEGORIES } from '@/components/CategoryChips';
+import { Combo } from '@/components/Combo';
+import { Drawer } from '@/components/Drawer';
+import { EditorLayout } from '@/layout/EditorLayout';
+import { etatPaiement, PaymentRows } from '@/components/PaymentRows';
+import { ProductTiles } from '@/components/ProductTiles';
+import { QtyStepper } from '@/components/QtyStepper';
+import { useToast } from '@/components/Toast';
+import { fcfa, nb } from '@/lib/format';
+import { uuidv7 } from '@/lib/uuid';
+import { cleBrouillon, ecrire, effacer, lire } from '@/offline/db';
+import { enqueue } from '@/offline/queue';
+import { rafraichirReferentiel } from '@/offline/referentiel';
+import { useOnline } from '@/offline/useOnline';
+
+interface Draft {
+  panier: Record<string, number>;
+  clientId: string;
+  returned: number;
+  crateMode: 'pay_deposit' | 'on_account';
+  pay: Record<string, string>;
+  refs: Record<string, string>;
+}
+
+const VIDE: Draft = { panier: {}, clientId: '', returned: 0, crateMode: 'pay_deposit', pay: {}, refs: {} };
+
+export function NouvelleVente({ liste, profil }: { liste: string; profil: 'seller' | 'manager' }) {
+  const { me } = useAuth();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const online = useOnline();
+  const cle = cleBrouillon('vente-v2', me?.phone ?? '');
+  const [d, setD] = useState<Draft>(VIDE);
+  const [step, setStep] = useState(1);
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState(TOUTES_CATEGORIES);
+  const [ouvert, setOuvert] = useState(false);
+  const [fond, setFond] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const [derniere, setDerniere] = useState<{
+    number: string; total: number; id?: string; clientName: string; quantity: number; monnaie: number;
+    lines: { name: string; quantity: number; prix: number }[]; date: string; seller: string; site: string; horsLigne: boolean;
+  } | null>(null);
+  const [motif, setMotif] = useState('');
+  const [clientDrawer, setClientDrawer] = useState(false);
+  const gerant = profil === 'manager';
+
+  const { data: produits = [] } = useQuery({ queryKey: ['catalogue-vente'], queryFn: () => api<Hydra<SiteProduct>>('/api/site_products', { query: { itemsPerPage: 200, active: true } }).then((r) => r.member) });
+  const { data: categories = [] } = useQuery({ queryKey: ['categories-vente'], queryFn: () => api<Hydra<Categorie>>('/api/categories', { query: { itemsPerPage: 200, active: true } }).then((r) => r.member) });
+  const { data: clients = [] } = useQuery({ queryKey: ['clients-vente'], queryFn: () => api<Hydra<Customer>>('/api/customers', { query: { itemsPerPage: 200 } }).then((r) => r.member) });
+  const { data: caisse } = useQuery({ queryKey: ['caisse-courante'], queryFn: () => api<CashSession>('/api/cash_sessions/current'), retry: false, enabled: !gerant });
+  const [reprise, setReprise] = useState(false);
+
+  useEffect(() => {
+    void lire<Draft>(cle).then((x) => {
+      if (x && x.panier && Object.keys(x.panier).length) {
+        setD(x);
+        setReprise(true);
+      }
+    });
+  }, [cle]);
+  useEffect(() => {
+    if (!reprise) void ecrire(cle, d);
+  }, [cle, d, reprise]);
+
+  useEffect(() => {
+    if (!categories.length) return;
+    const ids = new Set(categories.map((c) => c.id));
+    if (cat !== TOUTES_CATEGORIES && !ids.has(cat)) setCat(TOUTES_CATEGORIES);
+  }, [categories, cat]);
+  useEffect(() => {
+    if (reprise) toast('Vente en cours reprise (brouillon gardé sur l’appareil).');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reprise]);
+
+  const client = clients.find((c) => c.id === d.clientId);
+  const lignes = Object.entries(d.panier)
+    .filter(([, qte]) => qte > 0)
+    .map(([id, quantity]) => ({ produit: produits.find((p) => p.id === id), quantity }))
+    .filter((l): l is { produit: SiteProduct; quantity: number } => !!l.produit);
+  const consignes = lignes.reduce((a, l) => a + (l.produit.deposit ? l.quantity : 0), 0);
+  const manquants = Math.max(0, consignes - d.returned);
+  const subtotal = lignes.reduce((a, l) => a + l.quantity * l.produit.salePrice, 0);
+  const depositAmount = d.crateMode === 'pay_deposit' ? manquants * (me?.activeSite?.crateDeposit ?? 3600) : 0;
+  const total = subtotal + depositAmount;
+  const etat = etatPaiement({ variante: 'vente', total, montants: d.pay, references: d.refs, credit: client ? { comptoir: false, doit: client.moneyBalance, plafond: client.creditLimit, peutDepasser: gerant, motif, onMotif: setMotif } : { comptoir: true, doit: 0, plafond: 0, peutDepasser: false, motif: '' } });
+  const filtres = produits.filter((p) => {
+    const okCat = cat === TOUTES_CATEGORIES || (p.category ?? '').endsWith(`/${cat}`);
+    return okCat && (!q || `${p.name} ${p.format ?? ''} ${p.barcode ?? ''}`.toLowerCase().includes(q.toLowerCase()));
+  });
+  const caisseOk = gerant || !!caisse;
+  const peutValider = lignes.length > 0 && caisseOk && etat.valide;
+
+  const maj = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
+  const qte = (id: string, n: number) => {
+    const panier = { ...d.panier };
+    if (n > 0) panier[id] = n;
+    else delete panier[id];
+    maj({ panier });
+  };
+
+  const ouvrirCaisse = async () => {
+    try {
+      await api('/api/cash_sessions', { method: 'POST', body: { openingFloat: parseInt(fond || '0', 10) || 0 } });
+      toast('Caisse ouverte. Vous pouvez vendre.');
+      setOuvert(false);
+      await qc.invalidateQueries({ queryKey: ['caisse-courante'] });
+    } catch (e) {
+      toast(messageErreur(e));
+    }
+  };
+
+  const valider = async () => {
+    if (!peutValider || envoi) return;
+    setEnvoi(true);
+    const id = uuidv7();
+    const body = {
+      id,
+      customer: client?.['@id'] ?? null,
+      lines: lignes.map((l) => ({ siteProduct: l.produit['@id'], quantity: l.quantity })),
+      returnedEmpty: d.returned,
+      crateMode: d.crateMode,
+      payments: Object.entries(d.pay).filter(([, v]) => parseInt(v || '0', 10) > 0).map(([mode, amount]) => ({ mode, amount: parseInt(amount, 10), externalReference: d.refs[mode] || undefined })),
+      exceedLimit: gerant && motif.trim().length >= 5,
+      overrideReason: motif || null,
+      occurredAt: new Date().toISOString(),
+    };
+    const paye = Object.values(d.pay).reduce((a, v) => a + (parseInt(v || '0', 10) || 0), 0);
+    try {
+      let sale: Sale | null = null;
+      let horsLigne = !online;
+      if (online) {
+        try {
+          sale = await api<Sale>('/api/sales', { method: 'POST', body });
+        } catch (e) {
+          if (!(e instanceof ApiError) || !e.reseau) throw e;
+          await enqueue('sale.create', body);
+          horsLigne = true;
+        }
+      } else {
+        await enqueue('sale.create', body);
+      }
+      setDerniere({
+        number: sale?.number ?? '(envoyée au retour du réseau)', total: sale?.total ?? total, id: sale?.id,
+        clientName: client?.name ?? 'Client comptoir', quantity: lignes.reduce((a, l) => a + l.quantity, 0),
+        monnaie: Math.max(0, paye - total), lines: lignes.map((l) => ({ name: l.produit.name, quantity: l.quantity, prix: l.produit.salePrice ?? 0 })),
+        date: new Date().toLocaleString('fr-FR'), seller: me?.fullName ?? '', site: me?.activeSite?.name ?? '', horsLigne,
+      });
+      setD(VIDE);
+      setReprise(false);
+      setStep(3);
+      await effacer(cle);
+      void rafraichirReferentiel();
+    } catch (e) {
+      toast(messageErreur(e));
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  if (step === 3 && derniere) {
+    return (
+      <>
+        <div className="done">
+          <div className="ok">✓</div>
+          <h2>Vente {derniere.number} enregistrée</h2>
+          <p>{derniere.clientName} · {nb(derniere.quantity)} casier(s) · <b>{fcfa(derniere.total)}</b></p>
+          {derniere.monnaie > 0 ? <p className="pay-amount"><span>Monnaie à rendre</span><b>{fcfa(derniere.monnaie)}</b></p> : null}
+          <p>Le stock est mis à jour{derniere.clientName !== 'Client comptoir' ? ' et le compte du client aussi' : ''}.</p>
+          <div className="acts">
+            <button type="button" className="btn big" onClick={() => window.print()}>Imprimer le ticket</button>
+            <button type="button" className="btn big" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Vente ${derniere.number} — ${fcfa(derniere.total)} — ${derniere.site}`)}`, '_blank', 'noopener')}>Envoyer par WhatsApp</button>
+            <Link className="btn big" to={liste}>Retour aux ventes</Link>
+            <button type="button" className="btn pri big" onClick={() => { setDerniere(null); setStep(1); }}>Nouvelle vente</button>
+          </div>
+          <div className="ticket-print" aria-hidden="true">
+            <h3>{derniere.site}</h3>
+            <div style={{ textAlign: 'center' }}>Ticket {derniere.number}<br />{derniere.date} · {derniere.seller}<br />Client : {derniere.clientName}</div>
+            <hr />
+            {derniere.lines.map((l) => <div key={l.name} className="l"><span>{l.quantity} × {l.name}</span><span>{nb(l.quantity * l.prix)}</span></div>)}
+            <hr />
+            <div className="l"><b>TOTAL</b><b>{fcfa(derniere.total)}</b></div>
+            <div className="l"><span>Monnaie</span><span>{nb(derniere.monnaie)}</span></div>
+            <div style={{ textAlign: 'center' }}>Merci de votre visite{derniere.horsLigne ? ' · enregistré hors ligne' : ''}</div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <EditorLayout
+        titre="Nouvelle vente"
+        brouillon="Brouillon gardé sur l’appareil"
+        etapes={['Produits', 'Paiement', 'Terminé']}
+        etape={step}
+        retour={liste}
+        total={fcfa(total)}
+        onVider={() => setD(VIDE)}
+        actions={
+          step === 1 ? (
+            <AsyncButton type="button" className="btn pri big" disabled={!lignes.length || !caisseOk} onClick={() => setStep(2)}>Continuer : paiement</AsyncButton>
+          ) : (
+            <>
+              <button type="button" className="btn big" onClick={() => setStep(1)}>Retour</button>
+              <AsyncButton type="button" className="btn pri big" disabled={!peutValider || envoi} onClick={valider}>{envoi ? 'Enregistrement…' : 'Valider la vente'}</AsyncButton>
+            </>
+          )
+        }
+        document={
+          <div className="paper">
+            <div className="paper-h">
+              <div className="t"><h2>Ticket</h2><span>{me?.activeSite?.name}</span></div>
+              <div className="meta">Client : <b>{client?.name ?? 'Client comptoir'}</b></div>
+            </div>
+            <div className="paper-b">
+              {lignes.length === 0 ? <div className="empty">Touchez un produit pour l’ajouter au ticket.</div> : lignes.map((l) => (
+                <div className="line" key={l.produit.id}>
+                  <div><b>{l.produit.name}</b><span>{l.quantity} × {fcfa(l.produit.salePrice)}</span></div>
+                  <span className="st">{fcfa(l.quantity * l.produit.salePrice)}</span>
+                </div>
+              ))}
+            </div>
+            <div className="paper-f">
+              <div className="rows">
+                <div className="row"><span>Produits ({lignes.reduce((a, l) => a + l.quantity, 0)} casier(s))</span><b>{fcfa(subtotal)}</b></div>
+                <div className="row"><span>Consigne</span><b>{fcfa(depositAmount)}</b></div>
+                <div className="row total"><span>Total</span><b>{fcfa(total)}</b></div>
+              </div>
+            </div>
+          </div>
+        }
+      >
+        <div className="banner info">
+          {caisse ? <><b>Caisse ouverte</b> · fond {fcfa(caisse.openingFloat)}</> : gerant ? <>Vous vendez <b>sans caisse</b>. L’argent encaissé sera suivi dans le rapport du jour.</> : <><b>Votre caisse n’est pas ouverte.</b> Ouvrez-la avant de vendre. <button type="button" className="btn pri sm" onClick={() => setOuvert(true)}>Ouvrir ma caisse</button></>}
+        </div>
+        {step === 1 ? (
+          <>
+            <section className="card">
+              <h2>Client</h2>
+              <Combo<Customer>
+                label="Client"
+                placeholder="Nom ou téléphone du client (3 caractères minimum)"
+                items={clients}
+                getLabel={(c) => c.name}
+                getSub={(c) => [c.type, c.phone].filter(Boolean).join(' · ')}
+                getPhone={(c) => c.phone}
+                onPick={(c) => maj({ clientId: c.id })}
+                onCreate={() => setClientDrawer(true)}
+                hint={client ? undefined : 'Aucun client choisi = vente au comptoir (ni crédit, ni casiers au compte).'}
+              />
+              {client ? (
+                <div className="picker" style={{ marginTop: 10 }}>
+                  <div className="chosen"><span className="ini">{client.name.slice(0, 2).toUpperCase()}</span><span><b>{client.name}</b><span>{client.type} · doit {fcfa(client.moneyBalance)} · plafond {fcfa(client.creditLimit)}</span></span><button type="button" className="btn sm" onClick={() => maj({ clientId: '' })}>Changer</button></div>
+                </div>
+              ) : null}
+              {!gerant ? <div className="banner info" style={{ marginTop: 10 }}>Un client créé par le caissier n’a pas de crédit : le plafond reste à 0 jusqu’à l’accord du gérant.</div> : null}
+            </section>
+            <section className="card">
+              <div className="card-h"><div><h2>Produits</h2><p className="sub">Un appui = un casier (ou un pack).</p></div></div>
+              <div className="toolbar"><div className="search"><input className="input" aria-label="Rechercher un produit" placeholder="Rechercher ou scanner un code-barres" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
+              <CategoryChips allCount={produits.length} categories={categories.map((c) => ({ key: c.id, label: c.label, count: produits.filter((p) => (p.category ?? '').endsWith(`/${c.id}`)).length }))} value={cat} onChange={setCat} />
+              <ProductTiles produits={filtres} quantites={d.panier} requete={q} onAjouter={(p) => qte(p.id, (d.panier[p.id] ?? 0) + 1)} />
+            </section>
+            <section className="card">
+              <h2>Casiers vides rendus</h2>
+              <QtyStepper label="casier vide" value={d.returned} onChange={(n) => maj({ returned: n })} />
+              {manquants > 0 && client ? (
+                <div className="seg" style={{ marginTop: 10 }}>
+                  <button type="button" className={d.crateMode === 'pay_deposit' ? 'on' : ''} onClick={() => maj({ crateMode: 'pay_deposit' })}>Payer la consigne ({fcfa(manquants * (me?.activeSite?.crateDeposit ?? 3600))})</button>
+                  <button type="button" className={d.crateMode === 'on_account' ? 'on' : ''} onClick={() => maj({ crateMode: 'on_account' })}>Au compte du client ({manquants})</button>
+                </div>
+              ) : null}
+            </section>
+          </>
+        ) : (
+          <PaymentRows
+            variante="vente"
+            total={total}
+            montants={d.pay}
+            onMontant={(mode, montant) => maj({ pay: { ...d.pay, [mode]: String(montant) } })}
+            references={d.refs}
+            onReference={(mode, ref) => maj({ refs: { ...d.refs, [mode]: ref } })}
+            credit={client ? { comptoir: false, doit: client.moneyBalance, plafond: client.creditLimit, peutDepasser: gerant, motif, onMotif: setMotif } : { comptoir: true, doit: 0, plafond: 0, peutDepasser: false, motif: '' }}
+          />
+        )}
+      </EditorLayout>
+      {clientDrawer ? <FicheClient onClose={() => setClientDrawer(false)} onDone={async () => { await qc.invalidateQueries({ queryKey: ['clients-vente'] }); void rafraichirReferentiel(['clients']); }} /> : null}
+      <Drawer titre="Ouvrir ma caisse" open={ouvert} onClose={() => setOuvert(false)} footer={<><button className="btn" type="button" onClick={() => setOuvert(false)}>Annuler</button><AsyncButton className="btn pri" type="button" onClick={ouvrirCaisse}>Ouvrir la caisse</AsyncButton></>}>
+        <p className="muted">Fond de caisse au début du service. 0 est accepté.</p>
+        <div className="field"><label htmlFor="fond-vente">Fond de caisse (FCFA)</label><AmountInput id="fond-vente" label="Fond de caisse" value={fond} onChange={setFond} /></div>
+      </Drawer>
+    </>
+  );
+}

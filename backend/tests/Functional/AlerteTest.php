@@ -52,7 +52,9 @@ class AlerteTest extends AppApiTestCase
 
     public function testAlertesLisiblesParLeGerantSeulement(): void
     {
-        $this->login(TestData::VENDEUR)->request('POST', '/api/sales', ['json' => $this->venteMaquette(['lines' => [['product' => $this->product('La Béninoise'), 'quantity' => 30]], 'returnedEmpty' => 30])]);
+        $vendeur = $this->login(TestData::VENDEUR);
+        $this->ouvrirCaisse($vendeur);
+        $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette(['lines' => [['product' => $this->product('La Béninoise'), 'quantity' => 30]], 'returnedEmpty' => 30])]);
         $gerant = $this->login(TestData::GERANT);
         $alertes = $gerant->request('GET', '/api/alerts')->toArray()['member'];
         self::assertSame('low_stock', $alertes[0]['type']);

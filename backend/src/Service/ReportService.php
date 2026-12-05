@@ -220,10 +220,25 @@ class ReportService
                 ->andWhere('a.occurredAt >= :debut AND a.occurredAt < :fin')->setParameter('debut', $debut)->setParameter('fin', $fin)
                 ->getQuery()->getSingleScalarResult();
 
+            $horsCaisse = [];
+            foreach ($this->em->createQueryBuilder()
+                ->select("CONCAT(COALESCE(u.firstName, ''), ' ', u.name) AS seller, p.mode AS mode, SUM(p.amount) AS total")
+                ->from(Payment::class, 'p')->join('p.sale', 'v')->join('p.user', 'u')
+                ->andWhere('v.site = :site')->setParameter('site', $site->getId(), 'uuid')
+                ->andWhere('p.cashSession IS NULL')
+                ->andWhere('p.status = :valid')->setParameter('valid', PaymentStatus::VALID->value)
+                ->andWhere('p.mode != :credit')->setParameter('credit', \App\Enum\PaymentMethod::CREDIT->value)
+                ->andWhere('p.occurredAt >= :debut AND p.occurredAt < :fin')->setParameter('debut', $debut)->setParameter('fin', $fin)
+                ->groupBy('u.id, u.firstName, u.name, p.mode')->orderBy('total', 'DESC')
+                ->getQuery()->getArrayResult() as $r) {
+                $horsCaisse[] = ['seller' => trim($r['seller']), 'mode' => $r['mode'] instanceof \BackedEnum ? $r['mode']->value : (string) $r['mode'], 'amount' => (int) $r['total']];
+            }
+
             return [
                 'revenue' => $t['revenue'], 'sales' => $t['saleCount'], 'crates' => $t['crates'],
                 'methods' => $this->modes([$site], $debut, $fin),
                 'cashDiscrepancy' => $discrepancy, 'siteEmpty' => (int) $stock, 'customerEmpty' => (int) $clients, 'alerts' => (int) $alertes,
+                'outsideCash' => $horsCaisse,
             ];
         });
     }

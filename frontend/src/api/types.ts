@@ -156,7 +156,19 @@ export interface Supplier extends Ref {
   name: string;
   phone: string | null;
   deliveryDays: string | null;
+  /** Solde dû pour le site actif (gérant et plus uniquement). */
+  balance?: number | null;
   deletedAt: string | null;
+}
+
+export interface SupplierPayment extends Ref {
+  supplier: string;
+  purchaseReceipt: string | null;
+  mode: string;
+  amount: number;
+  externalReference: string | null;
+  occurredAt: string;
+  createdByName?: string | null;
 }
 
 /** Ancien nom du catalogue du site, conservé pour les écrans à venir. */
@@ -267,6 +279,8 @@ export interface PurchaseReceipt extends Ref {
   truckPlate: string | null;
   returnedEmpty: number;
   status: 'draft' | 'counted' | 'validated';
+  countedByName?: string | null;
+  validatedByName?: string | null;
   totalCountedCrates: number;
   totalAmount?: number;
   depositAmount?: number;

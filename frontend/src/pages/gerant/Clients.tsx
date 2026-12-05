@@ -164,7 +164,7 @@ function RetourEmballages({ customer, onClose, onDone }: { customer: Customer; o
   );
 }
 
-function FicheClient({ customer, onClose, onDone }: { customer?: Customer; onClose: () => void; onDone: () => Promise<void> }) {
+export function FicheClient({ customer, onClose, onDone }: { customer?: Customer; onClose: () => void; onDone: () => Promise<void> }) {
   const toast = useToast();
   const [f, setF] = useState({ name: customer?.name ?? '', type: customer?.type ?? 'maquis', district: customer?.district ?? '', phone: customer?.phone ?? '', creditLimit: customer?.creditLimit ?? 0 });
   const [erreurs, setErreurs] = useState<Record<string, string>>({});

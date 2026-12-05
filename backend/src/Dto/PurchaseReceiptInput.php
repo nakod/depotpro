@@ -32,6 +32,10 @@ final class PurchaseReceiptInput
 
     public ?string $comment = null;
 
+    /** @var PurchaseReceiptPaymentInput[] */
+    #[Assert\Valid]
+    public array $payments = [];
+
     /** @var CountLineInput[] */
     #[Assert\Count(min: 1, minMessage: 'Aucun produit compté.')]
     #[Assert\Valid]

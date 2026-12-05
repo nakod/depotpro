@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
 use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Doctrine\Orm\Filter\IriFilter;
+use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
@@ -42,6 +44,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
     order: ['occurredAt' => 'DESC'],
     security: "is_granted('ROLE_STOREKEEPER')",
     parameters: [
+        'number' => new QueryParameter(filter: new PartialSearchFilter(), property: 'number'),
+        'supplier' => new QueryParameter(filter: new IriFilter(), property: 'supplier'),
         'status' => new QueryParameter(filter: new ExactFilter(), property: 'status'),
         'occurredAt' => new QueryParameter(filter: new DateFilter(), property: 'occurredAt'),
     ],
@@ -268,6 +272,18 @@ class PurchaseReceipt extends BaseEntity implements OperationInterface
     public function getValidatedAt(): ?\DateTimeImmutable
     {
         return $this->validatedAt;
+    }
+
+    #[Groups(['receipt:read'])]
+    public function getCountedByName(): ?string
+    {
+        return $this->user?->getFullName();
+    }
+
+    #[Groups(['receipt:read'])]
+    public function getValidatedByName(): ?string
+    {
+        return $this->validatedBy?->getFullName();
     }
 
     #[Groups(['receipt:read'])]

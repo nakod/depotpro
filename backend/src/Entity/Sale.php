@@ -10,7 +10,9 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\QueryParameter;
+use App\Doctrine\Filter\SalePaymentModeFilter;
 use App\Dto\CancellationInput;
 use App\Dto\SaleInput;
 use App\Enum\CrateMode;
@@ -49,6 +51,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
         'number' => new QueryParameter(filter: new PartialSearchFilter(), property: 'number'),
         'customer' => new QueryParameter(filter: new IriFilter(), property: 'customer'),
         'cashSession' => new QueryParameter(filter: new IriFilter(), property: 'cashSession'),
+        'seller' => new QueryParameter(filter: new IriFilter(), property: 'user'),
+        'paymentMethod' => new QueryParameter(filter: SalePaymentModeFilter::class, property: 'paymentMethod'),
         'status' => new QueryParameter(filter: new ExactFilter(), property: 'status'),
         'occurredAt' => new QueryParameter(filter: new DateFilter(), property: 'occurredAt'),
     ],
@@ -64,6 +68,7 @@ class Sale extends BaseEntity implements OperationInterface
 
     #[ORM\ManyToOne(targetEntity: CashSession::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[ApiProperty(readableLink: false)]
     #[Groups(['sale:read'])]
     private ?CashSession $cashSession = null;
 

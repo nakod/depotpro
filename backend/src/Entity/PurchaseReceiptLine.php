@@ -39,11 +39,12 @@ class PurchaseReceiptLine extends BaseEntity
     #[Groups(['receipt:manager'])]
     private int $unitPurchasePrice = 0;
 
-    public function __construct(SiteProduct $siteProduct, int $countedQuantity)
+    public function __construct(SiteProduct $siteProduct, int $countedQuantity, ?int $unitPurchasePrice = null)
     {
         parent::__construct();
         $this->siteProduct = $siteProduct;
         $this->countedQuantity = $countedQuantity;
+        $this->unitPurchasePrice = $unitPurchasePrice ?? 0;
     }
 
     public function getReceipt(): ?PurchaseReceipt

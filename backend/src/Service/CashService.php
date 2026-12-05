@@ -51,13 +51,18 @@ class CashService
         return $session;
     }
 
-    /** Session ouverte de l'utilisateur, ouverte à la volée (fond 0) au besoin. */
-    public function courante(?User $user = null, ?\DateTimeImmutable $le = null): CashSession
+    /** Caisse ouverte de l'utilisateur (aucune ouverture automatique). */
+    public function findOuverte(?User $user = null): ?CashSession
     {
         $user ??= $this->context->utilisateurGere();
-        $session = null !== $user ? $this->sessions->findOuvertePour($user) : null;
 
-        return $session ?? $this->ouvrir(0, null, $le);
+        return null !== $user ? $this->sessions->findOuvertePour($user) : null;
+    }
+
+    /** Ancien nom, conservé pour les appels qui exigent une caisse. */
+    public function courante(?User $user = null, ?\DateTimeImmutable $le = null): ?CashSession
+    {
+        return $this->findOuverte($user);
     }
 
     public function exigerOuverte(CashSession $session): void

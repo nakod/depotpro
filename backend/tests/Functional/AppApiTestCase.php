@@ -124,6 +124,15 @@ abstract class AppApiTestCase extends ApiTestCase
         return static::getContainer()->get(WhatsAppSenderInterface::class);
     }
 
+    /** Ouvre la caisse du vendeur (le caissier doit l'ouvrir avant de vendre). */
+    protected function ouvrirCaisse(Client $client, int $openingFloat = 0): array
+    {
+        $r = $client->request('POST', '/api/cash_sessions', ['json' => ['openingFloat' => $openingFloat]]);
+        self::assertResponseStatusCodeSame(201, $r->getContent(false));
+
+        return $r->toArray();
+    }
+
     /** Vente de la maquette : 10 Beaufort + 5 Coca, 12 vides rendus. */
     protected function venteMaquette(array $extra = []): array
     {

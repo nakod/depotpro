@@ -43,7 +43,9 @@ class StockTest extends AppApiTestCase
     public function testVentesSuccessivesStockExactEtRebuildSansEcart(): void
     {
         $vendeur = $this->login(TestData::VENDEUR);
+        $this->ouvrirCaisse($vendeur);
         $vendeur2 = $this->login(TestData::VENDEUR2);
+        $this->ouvrirCaisse($vendeur2);
         for ($i = 0; $i < 5; ++$i) {
             foreach ([$vendeur, $vendeur2] as $c) {
                 $r = $c->request('POST', '/api/sales', ['json' => ['lines' => [['product' => $this->product('Guinness'), 'quantity' => 3]], 'returnedEmpty' => 3]]);

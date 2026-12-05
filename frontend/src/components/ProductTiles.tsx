@@ -7,6 +7,7 @@ export interface ProduitTuile {
   format?: string | null;
   category?: string | null;
   salePrice?: number | null;
+  purchasePrice?: number | null;
   fullCrates?: number | null;
   alertThreshold?: number | null;
   deposit?: boolean;
@@ -25,6 +26,7 @@ export function ProductTiles({
   quantites,
   onAjouter,
   prixVisible = true,
+  prix,
   requete = '',
   onCreer,
 }: {
@@ -32,6 +34,8 @@ export function ProductTiles({
   quantites: Record<string, number>;
   onAjouter: (produit: ProduitTuile) => void;
   prixVisible?: boolean;
+  /** Prix affiché sur la tuile (par défaut le prix de vente). */
+  prix?: (produit: ProduitTuile) => number | null | undefined;
   requete?: string;
   onCreer?: (texte: string) => void;
 }) {
@@ -54,6 +58,7 @@ export function ProductTiles({
       {produits.map((p) => {
         const n = quantites[p.id] ?? 0;
         const bas = p.fullCrates !== null && p.fullCrates !== undefined && p.alertThreshold !== null && p.alertThreshold !== undefined ? p.fullCrates <= p.alertThreshold : false;
+        const affichePrix = prix ? (prix(p) ?? p.salePrice) : p.salePrice;
         return (
           <button
             key={p.id}
@@ -69,7 +74,7 @@ export function ProductTiles({
             <b>{p.name}</b>
             {p.format ? <span>{p.format}</span> : null}
             {bas ? <span className="low">Stock bas : {p.fullCrates}</span> : null}
-            {prixVisible && p.salePrice !== null && p.salePrice !== undefined ? <strong>{fcfa(p.salePrice)}</strong> : null}
+            {prixVisible && affichePrix !== null && affichePrix !== undefined ? <strong>{fcfa(affichePrix)}</strong> : null}
           </button>
         );
       })}

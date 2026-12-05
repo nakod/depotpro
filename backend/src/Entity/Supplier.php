@@ -14,6 +14,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Repository\SupplierRepository;
+use App\State\Provider\SupplierProvider;
 use App\State\Processor\SoftDeleteProcessor;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -27,8 +28,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: SupplierRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(security: "is_granted('ROLE_STOREKEEPER')"),
-        new Get(security: "is_granted('ROLE_STOREKEEPER')"),
+        new GetCollection(provider: SupplierProvider::class, security: "is_granted('ROLE_STOREKEEPER')"),
+        new Get(provider: SupplierProvider::class, security: "is_granted('ROLE_STOREKEEPER')"),
         new Post(security: "is_granted('ROLE_MANAGER')"),
         new Patch(security: "is_granted('ROLE_MANAGER')"),
         new Delete(security: "is_granted('ROLE_MANAGER')", processor: SoftDeleteProcessor::class),
@@ -59,6 +60,10 @@ class Supplier extends BaseEntity implements CompanyScopedInterface, SoftDeletab
     #[ORM\Column(type: Types::STRING, length: 100, nullable: true)]
     #[Groups(['supplier:read', 'supplier:write'])]
     private ?string $deliveryDays = null;
+
+    /** Solde dû au fournisseur pour le site actif (ou tous les sites en vue consolidée). */
+    #[Groups(['price:purchase'])]
+    public ?int $balance = null;
 
     public function getName(): ?string
     {

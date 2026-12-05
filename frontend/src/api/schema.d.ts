@@ -1488,6 +1488,90 @@ export interface paths {
         patch: operations["api_suppliers_id_patch"];
         trace?: never;
     };
+    "/api/supplier_ledger_entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves the collection of SupplierLedgerEntry resources.
+         * @description Retrieves the collection of SupplierLedgerEntry resources.
+         */
+        get: operations["api_supplier_ledger_entries_get_collection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/supplier_ledger_entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves a SupplierLedgerEntry resource.
+         * @description Retrieves a SupplierLedgerEntry resource.
+         */
+        get: operations["api_supplier_ledger_entries_id_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/supplier_payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves the collection of SupplierPayment resources.
+         * @description Retrieves the collection of SupplierPayment resources.
+         */
+        get: operations["api_supplier_payments_get_collection"];
+        put?: never;
+        /**
+         * Creates a SupplierPayment resource.
+         * @description Creates a SupplierPayment resource.
+         */
+        post: operations["api_supplier_payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/supplier_payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves a SupplierPayment resource.
+         * @description Retrieves a SupplierPayment resource.
+         */
+        get: operations["api_supplier_payments_id_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/support/companies": {
         parameters: {
             query?: never;
@@ -1834,7 +1918,7 @@ export interface components {
          */
         "Alert-alert.read_id": {
             /** @enum {string} */
-            type?: "low_stock" | "count_discrepancy" | "receipt_discrepancy" | "cash_discrepancy" | "credit_limit_exceeded" | "off_hours" | "negative_stock" | "suspicious_device_time" | "rejected_operation" | "unmatched_payment" | "late_customer" | "sale_cancellation" | "daily_report" | "code_request";
+            type?: "low_stock" | "count_discrepancy" | "receipt_discrepancy" | "cash_discrepancy" | "credit_limit_exceeded" | "off_hours" | "negative_stock" | "suspicious_device_time" | "rejected_operation" | "unmatched_payment" | "late_customer" | "sale_cancellation" | "daily_report" | "code_request" | "cash_offline_sale";
             /** @enum {string} */
             severity?: "info" | "warning" | "critical";
             message?: string;
@@ -1859,7 +1943,7 @@ export interface components {
          */
         "Alert.jsonld-alert.read_id": components["schemas"]["HydraItemBaseSchema"] & {
             /** @enum {string} */
-            type?: "low_stock" | "count_discrepancy" | "receipt_discrepancy" | "cash_discrepancy" | "credit_limit_exceeded" | "off_hours" | "negative_stock" | "suspicious_device_time" | "rejected_operation" | "unmatched_payment" | "late_customer" | "sale_cancellation" | "daily_report" | "code_request";
+            type?: "low_stock" | "count_discrepancy" | "receipt_discrepancy" | "cash_discrepancy" | "credit_limit_exceeded" | "off_hours" | "negative_stock" | "suspicious_device_time" | "rejected_operation" | "unmatched_payment" | "late_customer" | "sale_cancellation" | "daily_report" | "code_request" | "cash_offline_sale";
             /** @enum {string} */
             severity?: "info" | "warning" | "critical";
             message?: string;
@@ -2418,6 +2502,8 @@ export interface components {
              */
             product?: string | null;
             siteProduct?: string | null;
+            /** @description Réception : prix d'achat saisi par le gérant (facultatif). */
+            purchasePrice?: number | null;
             /** @description Réception : casiers reçus comptés ; inventaire : pleins comptés. */
             quantity: number | null;
             /** @description Inventaire : vides comptés (null pour un produit non consigné). */
@@ -3684,7 +3770,11 @@ export interface components {
          */
         "Payment-payment.read_operation.read_id": {
             customer?: components["schemas"]["Customer-payment.read_operation.read_id"] | null;
-            cashSession?: components["schemas"]["SessionCaisse-payment.read_operation.read_id"] | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            cashSession?: string | null;
             /** @enum {string} */
             mode?: "cash" | "mtn_momo" | "moov_money" | "credit" | "bank_transfer";
             amount?: number;
@@ -3779,7 +3869,11 @@ export interface components {
          */
         "Payment.jsonld-payment.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
             customer?: components["schemas"]["Customer.jsonld-payment.read_operation.read_id"] | null;
-            cashSession?: components["schemas"]["SessionCaisse.jsonld-payment.read_operation.read_id"] | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            cashSession?: string | null;
             /** @enum {string} */
             mode?: "cash" | "mtn_momo" | "moov_money" | "credit" | "bank_transfer";
             amount?: number;
@@ -4049,7 +4143,35 @@ export interface components {
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string | null;
+            readonly countedByName?: string | null;
+            readonly validatedByName?: string | null;
             readonly totalCountedCrates?: number;
+        };
+        /**
+         * @description Réception fournisseur avec comptage à l'aveugle : le magasinier saisit ce
+         *     qu'il compte ; les quantités facturées (saisies par le gérant à la
+         *     validation) ne lui sont jamais renvoyées (groupe reception:gerant).
+         *     Le stock n'est mis à jour qu'à la validation.
+         */
+        "PurchaseReceipt-supplier_ledger.read_id": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /**
+         * @description Réception fournisseur avec comptage à l'aveugle : le magasinier saisit ce
+         *     qu'il compte ; les quantités facturées (saisies par le gérant à la
+         *     validation) ne lui sont jamais renvoyées (groupe reception:gerant).
+         *     Le stock n'est mis à jour qu'à la validation.
+         */
+        "PurchaseReceipt-supplier_payment.read_id": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
         };
         /**
          * @description Réception fournisseur avec comptage à l'aveugle : le magasinier saisit ce
@@ -4077,6 +4199,7 @@ export interface components {
             /** @default 0 */
             returnedEmpty: number;
             comment?: string | null;
+            payments?: components["schemas"]["PurchaseReceiptPaymentInput"][];
             lines?: components["schemas"]["CountLineInput"][];
             /** Format: date-time */
             occurredAt?: string | null;
@@ -4139,7 +4262,35 @@ export interface components {
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string | null;
+            readonly countedByName?: string | null;
+            readonly validatedByName?: string | null;
             readonly totalCountedCrates?: number;
+        };
+        /**
+         * @description Réception fournisseur avec comptage à l'aveugle : le magasinier saisit ce
+         *     qu'il compte ; les quantités facturées (saisies par le gérant à la
+         *     validation) ne lui sont jamais renvoyées (groupe reception:gerant).
+         *     Le stock n'est mis à jour qu'à la validation.
+         */
+        "PurchaseReceipt.jsonld-supplier_ledger.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /**
+         * @description Réception fournisseur avec comptage à l'aveugle : le magasinier saisit ce
+         *     qu'il compte ; les quantités facturées (saisies par le gérant à la
+         *     validation) ne lui sont jamais renvoyées (groupe reception:gerant).
+         *     Le stock n'est mis à jour qu'à la validation.
+         */
+        "PurchaseReceipt.jsonld-supplier_payment.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
         };
         "PurchaseReceiptLine-receipt.read_operation.read_id": {
             siteProduct?: components["schemas"]["SiteProduct-receipt.read_operation.read_id"];
@@ -4179,6 +4330,13 @@ export interface components {
             readonly product?: string | null;
             readonly productName?: string | null;
         };
+        PurchaseReceiptPaymentInput: {
+            /** @enum {string|null} */
+            mode: "cash" | "mtn_momo" | "moov_money" | "credit" | "bank_transfer" | null;
+            /** @default 0 */
+            amount: number;
+            externalReference?: string | null;
+        };
         /**
          * @description Ressources calculées (sans table) : tableau de bord, rapports, rapport de
          *     caisse. Les chiffres viennent de App\Service\RapportService et CaisseService.
@@ -4197,7 +4355,11 @@ export interface components {
         "Sale-sale.read_operation.read_id": {
             /** @description C1-000231 : préfixe de l'appareil + compteur. */
             number?: string;
-            cashSession?: components["schemas"]["SessionCaisse-sale.read_operation.read_id"] | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            cashSession?: string | null;
             /** @description Null = client comptoir. */
             customer?: components["schemas"]["Customer-sale.read_operation.read_id"] | null;
             lines?: components["schemas"]["SaleLine-sale.read_operation.read_id"][];
@@ -4319,7 +4481,11 @@ export interface components {
         "Sale.jsonld-sale.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
             /** @description C1-000231 : préfixe de l'appareil + compteur. */
             number?: string;
-            cashSession?: components["schemas"]["SessionCaisse.jsonld-sale.read_operation.read_id"] | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            cashSession?: string | null;
             /** @description Null = client comptoir. */
             customer?: components["schemas"]["Customer.jsonld-sale.read_operation.read_id"] | null;
             lines?: components["schemas"]["SaleLine.jsonld-sale.read_operation.read_id"][];
@@ -4501,54 +4667,6 @@ export interface components {
          *     serveur), compté, écart. Aucune vente ni paiement dans une session fermée.
          *     Un vendeur ne voit que ses sessions (App\Doctrine\Extension\VendeurExtension).
          */
-        "SessionCaisse-payment.read_operation.read_id": {
-            user?: components["schemas"]["User-payment.read_operation.read_id"] | null;
-            device?: components["schemas"]["Device-payment.read_operation.read_id"] | null;
-            /**
-             * Format: date-time
-             * @description Heure réelle sur l'appareil.
-             */
-            occurredAt?: string;
-            /**
-             * Format: date-time
-             * @description Heure d'arrivée au serveur.
-             */
-            receivedAt?: string;
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Session de caisse d'un vendeur : fond, attendus par mode (calculés par le
-         *     serveur), compté, écart. Aucune vente ni paiement dans une session fermée.
-         *     Un vendeur ne voit que ses sessions (App\Doctrine\Extension\VendeurExtension).
-         */
-        "SessionCaisse-sale.read_operation.read_id": {
-            user?: components["schemas"]["User-sale.read_operation.read_id"] | null;
-            device?: components["schemas"]["Device-sale.read_operation.read_id"] | null;
-            /**
-             * Format: date-time
-             * @description Heure réelle sur l'appareil.
-             */
-            occurredAt?: string;
-            /**
-             * Format: date-time
-             * @description Heure d'arrivée au serveur.
-             */
-            receivedAt?: string;
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Session de caisse d'un vendeur : fond, attendus par mode (calculés par le
-         *     serveur), compté, écart. Aucune vente ni paiement dans une session fermée.
-         *     Un vendeur ne voit que ses sessions (App\Doctrine\Extension\VendeurExtension).
-         */
         "SessionCaisse.CashCloseInput": {
             /** @description Espèces comptées par le vendeur. */
             countedCash: number | null;
@@ -4617,54 +4735,6 @@ export interface components {
              */
             id?: string | null;
             readonly sellerName?: string | null;
-        };
-        /**
-         * @description Session de caisse d'un vendeur : fond, attendus par mode (calculés par le
-         *     serveur), compté, écart. Aucune vente ni paiement dans une session fermée.
-         *     Un vendeur ne voit que ses sessions (App\Doctrine\Extension\VendeurExtension).
-         */
-        "SessionCaisse.jsonld-payment.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
-            user?: components["schemas"]["User.jsonld-payment.read_operation.read_id"] | null;
-            device?: components["schemas"]["Device.jsonld-payment.read_operation.read_id"] | null;
-            /**
-             * Format: date-time
-             * @description Heure réelle sur l'appareil.
-             */
-            occurredAt?: string;
-            /**
-             * Format: date-time
-             * @description Heure d'arrivée au serveur.
-             */
-            receivedAt?: string;
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Session de caisse d'un vendeur : fond, attendus par mode (calculés par le
-         *     serveur), compté, écart. Aucune vente ni paiement dans une session fermée.
-         *     Un vendeur ne voit que ses sessions (App\Doctrine\Extension\VendeurExtension).
-         */
-        "SessionCaisse.jsonld-sale.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
-            user?: components["schemas"]["User.jsonld-sale.read_operation.read_id"] | null;
-            device?: components["schemas"]["Device.jsonld-sale.read_operation.read_id"] | null;
-            /**
-             * Format: date-time
-             * @description Heure réelle sur l'appareil.
-             */
-            occurredAt?: string;
-            /**
-             * Format: date-time
-             * @description Heure d'arrivée au serveur.
-             */
-            receivedAt?: string;
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
         };
         /**
          * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
@@ -5915,6 +5985,22 @@ export interface components {
             version: number;
         };
         /** @description Fournisseur du dépôt (SOBEBRA…). */
+        "Supplier-supplier_ledger.read_id": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /** @description Fournisseur du dépôt (SOBEBRA…). */
+        "Supplier-supplier_payment.read_id": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /** @description Fournisseur du dépôt (SOBEBRA…). */
         "Supplier.jsonld-receipt.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
             name: string;
             /**
@@ -5942,6 +6028,161 @@ export interface components {
             readonly created?: string;
             /** Format: date-time */
             readonly updated?: string;
+        };
+        /** @description Fournisseur du dépôt (SOBEBRA…). */
+        "Supplier.jsonld-supplier_ledger.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /** @description Fournisseur du dépôt (SOBEBRA…). */
+        "Supplier.jsonld-supplier_payment.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /**
+         * @description Compte fournisseur (même principe que le compte client) : montant signé,
+         *     + = le dépôt doit plus, − = il a payé. Ajout seul, écrit par
+         *     SupplierLedgerService.
+         */
+        "SupplierLedgerEntry-supplier_ledger.read_id": {
+            supplier?: components["schemas"]["Supplier-supplier_ledger.read_id"];
+            /**
+             * @default adjustment
+             * @enum {string}
+             */
+            type: "purchase" | "payment" | "adjustment";
+            /** @default 0 */
+            amount: number;
+            purchaseReceipt?: components["schemas"]["PurchaseReceipt-supplier_ledger.read_id"] | null;
+            supplierPayment?: components["schemas"]["SupplierPayment-supplier_ledger.read_id"] | null;
+            createdBy?: components["schemas"]["User-supplier_ledger.read_id"] | null;
+            /** Format: date-time */
+            occurredAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string;
+            readonly typeLabel?: string;
+        };
+        /**
+         * @description Compte fournisseur (même principe que le compte client) : montant signé,
+         *     + = le dépôt doit plus, − = il a payé. Ajout seul, écrit par
+         *     SupplierLedgerService.
+         */
+        "SupplierLedgerEntry.jsonld-supplier_ledger.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            supplier?: components["schemas"]["Supplier.jsonld-supplier_ledger.read_id"];
+            /**
+             * @default adjustment
+             * @enum {string}
+             */
+            type: "purchase" | "payment" | "adjustment";
+            /** @default 0 */
+            amount: number;
+            purchaseReceipt?: components["schemas"]["PurchaseReceipt.jsonld-supplier_ledger.read_id"] | null;
+            supplierPayment?: components["schemas"]["SupplierPayment.jsonld-supplier_ledger.read_id"] | null;
+            createdBy?: components["schemas"]["User.jsonld-supplier_ledger.read_id"] | null;
+            /** Format: date-time */
+            occurredAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string;
+            readonly typeLabel?: string;
+        };
+        /**
+         * @description Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par
+         *     mode, avec référence mobile money ou virement facultative.
+         */
+        "SupplierPayment-supplier_ledger.read_id": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string;
+        };
+        /**
+         * @description Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par
+         *     mode, avec référence mobile money ou virement facultative.
+         */
+        "SupplierPayment-supplier_payment.read_id": {
+            supplier?: components["schemas"]["Supplier-supplier_payment.read_id"];
+            purchaseReceipt?: components["schemas"]["PurchaseReceipt-supplier_payment.read_id"] | null;
+            /** @enum {string} */
+            mode?: "cash" | "mtn_momo" | "moov_money" | "credit" | "bank_transfer";
+            /** @default 0 */
+            amount: number;
+            externalReference?: string | null;
+            createdBy?: components["schemas"]["User-supplier_payment.read_id"] | null;
+            /** Format: date-time */
+            occurredAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string;
+        };
+        /**
+         * @description Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par
+         *     mode, avec référence mobile money ou virement facultative.
+         */
+        "SupplierPayment.SupplierPaymentInput": {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            supplier: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            purchaseReceipt?: string | null;
+            /** @enum {string|null} */
+            mode: "cash" | "mtn_momo" | "moov_money" | "credit" | "bank_transfer" | null;
+            /** @default 0 */
+            amount: number;
+            externalReference?: string | null;
+            /** Format: date-time */
+            occurredAt?: string | null;
+        };
+        /**
+         * @description Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par
+         *     mode, avec référence mobile money ou virement facultative.
+         */
+        "SupplierPayment.jsonld-supplier_ledger.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string;
+        };
+        /**
+         * @description Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par
+         *     mode, avec référence mobile money ou virement facultative.
+         */
+        "SupplierPayment.jsonld-supplier_payment.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            supplier?: components["schemas"]["Supplier.jsonld-supplier_payment.read_id"];
+            purchaseReceipt?: components["schemas"]["PurchaseReceipt.jsonld-supplier_payment.read_id"] | null;
+            /** @enum {string} */
+            mode?: "cash" | "mtn_momo" | "moov_money" | "credit" | "bank_transfer";
+            /** @default 0 */
+            amount: number;
+            externalReference?: string | null;
+            createdBy?: components["schemas"]["User.jsonld-supplier_payment.read_id"] | null;
+            /** Format: date-time */
+            occurredAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string;
         };
         /**
          * @description Espace Support : choix de la compagnie, puis du site, puis de l'utilisateur
@@ -6203,6 +6444,32 @@ export interface components {
              */
             id?: string | null;
             readonly fullName?: string;
+        };
+        /**
+         * @description Un compte, valable dans plusieurs dépôts (rôle par dépôt dans dp_membership).
+         *     Le dépôt actif est porté par le jeton et chargé par App\Security\UserProvider
+         *     (propriétés non persistées depotActif / rolesDepot).
+         *     Les rôles plateforme (Super-admin, Support) sont dans `roles`.
+         */
+        "User-supplier_ledger.read_id": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /**
+         * @description Un compte, valable dans plusieurs dépôts (rôle par dépôt dans dp_membership).
+         *     Le dépôt actif est porté par le jeton et chargé par App\Security\UserProvider
+         *     (propriétés non persistées depotActif / rolesDepot).
+         *     Les rôles plateforme (Super-admin, Support) sont dans `roles`.
+         */
+        "User-supplier_payment.read_id": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
         };
         /**
          * @description Un compte, valable dans plusieurs dépôts (rôle par dépôt dans dp_membership).
@@ -6661,6 +6928,32 @@ export interface components {
              */
             id?: string | null;
             readonly fullName?: string;
+        };
+        /**
+         * @description Un compte, valable dans plusieurs dépôts (rôle par dépôt dans dp_membership).
+         *     Le dépôt actif est porté par le jeton et chargé par App\Security\UserProvider
+         *     (propriétés non persistées depotActif / rolesDepot).
+         *     Les rôles plateforme (Super-admin, Support) sont dans `roles`.
+         */
+        "User.jsonld-supplier_ledger.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /**
+         * @description Un compte, valable dans plusieurs dépôts (rôle par dépôt dans dp_membership).
+         *     Le dépôt actif est porté par le jeton et chargé par App\Security\UserProvider
+         *     (propriétés non persistées depotActif / rolesDepot).
+         *     Les rôles plateforme (Super-admin, Support) sont dans `roles`.
+         */
+        "User.jsonld-supplier_payment.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
         };
         /**
          * @description Un compte, valable dans plusieurs dépôts (rôle par dépôt dans dp_membership).
@@ -10186,6 +10479,14 @@ export interface operations {
                 page?: number;
                 /** @description The number of items per page */
                 itemsPerPage?: number;
+                /** @description PurchaseReceipt number */
+                number?: string;
+                /** @description PurchaseReceipt number */
+                "number[]"?: string[];
+                /** @description PurchaseReceipt supplier */
+                supplier?: string;
+                /** @description PurchaseReceipt supplier */
+                "supplier[]"?: string[];
                 /** @description PurchaseReceipt status */
                 status?: string;
                 /** @description PurchaseReceipt status */
@@ -10233,6 +10534,14 @@ export interface operations {
     api_purchase_receipts_post: {
         parameters: {
             query?: {
+                /** @description PurchaseReceipt number */
+                number?: string;
+                /** @description PurchaseReceipt number */
+                "number[]"?: string[];
+                /** @description PurchaseReceipt supplier */
+                supplier?: string;
+                /** @description PurchaseReceipt supplier */
+                "supplier[]"?: string[];
                 /** @description PurchaseReceipt status */
                 status?: string;
                 /** @description PurchaseReceipt status */
@@ -10306,6 +10615,14 @@ export interface operations {
     api_purchase_receipts_id_get: {
         parameters: {
             query?: {
+                /** @description PurchaseReceipt number */
+                number?: string;
+                /** @description PurchaseReceipt number */
+                "number[]"?: string[];
+                /** @description PurchaseReceipt supplier */
+                supplier?: string;
+                /** @description PurchaseReceipt supplier */
+                "supplier[]"?: string[];
                 /** @description PurchaseReceipt status */
                 status?: string;
                 /** @description PurchaseReceipt status */
@@ -10365,6 +10682,14 @@ export interface operations {
     receipt_validate: {
         parameters: {
             query?: {
+                /** @description PurchaseReceipt number */
+                number?: string;
+                /** @description PurchaseReceipt number */
+                "number[]"?: string[];
+                /** @description PurchaseReceipt supplier */
+                supplier?: string;
+                /** @description PurchaseReceipt supplier */
+                "supplier[]"?: string[];
                 /** @description PurchaseReceipt status */
                 status?: string;
                 /** @description PurchaseReceipt status */
@@ -10605,6 +10930,12 @@ export interface operations {
                 cashSession?: string;
                 /** @description Sale cashSession */
                 "cashSession[]"?: string[];
+                /** @description Sale seller */
+                seller?: string;
+                /** @description Sale seller */
+                "seller[]"?: string[];
+                /** @description Mode de paiement présent sur le ticket (cash, mtn_momo, moov_money, credit). */
+                paymentMethod?: string;
                 /** @description Sale status */
                 status?: string;
                 /** @description Sale status */
@@ -10664,6 +10995,12 @@ export interface operations {
                 cashSession?: string;
                 /** @description Sale cashSession */
                 "cashSession[]"?: string[];
+                /** @description Sale seller */
+                seller?: string;
+                /** @description Sale seller */
+                "seller[]"?: string[];
+                /** @description Mode de paiement présent sur le ticket (cash, mtn_momo, moov_money, credit). */
+                paymentMethod?: string;
                 /** @description Sale status */
                 status?: string;
                 /** @description Sale status */
@@ -10749,6 +11086,12 @@ export interface operations {
                 cashSession?: string;
                 /** @description Sale cashSession */
                 "cashSession[]"?: string[];
+                /** @description Sale seller */
+                seller?: string;
+                /** @description Sale seller */
+                "seller[]"?: string[];
+                /** @description Mode de paiement présent sur le ticket (cash, mtn_momo, moov_money, credit). */
+                paymentMethod?: string;
                 /** @description Sale status */
                 status?: string;
                 /** @description Sale status */
@@ -10820,6 +11163,12 @@ export interface operations {
                 cashSession?: string;
                 /** @description Sale cashSession */
                 "cashSession[]"?: string[];
+                /** @description Sale seller */
+                seller?: string;
+                /** @description Sale seller */
+                "seller[]"?: string[];
+                /** @description Mode de paiement présent sur le ticket (cash, mtn_momo, moov_money, credit). */
+                paymentMethod?: string;
                 /** @description Sale status */
                 status?: string;
                 /** @description Sale status */
@@ -12872,6 +13221,319 @@ export interface operations {
                     "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
                     "application/problem+json": components["schemas"]["ConstraintViolation"];
                     "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    api_supplier_ledger_entries_get_collection: {
+        parameters: {
+            query?: {
+                /** @description The collection page number */
+                page?: number;
+                /** @description The number of items per page */
+                itemsPerPage?: number;
+                /** @description SupplierLedgerEntry supplier */
+                supplier?: string;
+                /** @description SupplierLedgerEntry supplier */
+                "supplier[]"?: string[];
+                /** @description SupplierLedgerEntry type */
+                type?: string;
+                /** @description SupplierLedgerEntry type */
+                "type[]"?: string[];
+                /** @description SupplierLedgerEntry occurredAt */
+                "occurredAt[after]"?: string;
+                /** @description SupplierLedgerEntry occurredAt */
+                "occurredAt[before]"?: string;
+                /** @description SupplierLedgerEntry occurredAt */
+                "occurredAt[strictly_after]"?: string;
+                /** @description SupplierLedgerEntry occurredAt */
+                "occurredAt[strictly_before]"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SupplierLedgerEntry collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchema"] & {
+                        member: components["schemas"]["SupplierLedgerEntry.jsonld-supplier_ledger.read_id"][];
+                    };
+                    "application/json": components["schemas"]["SupplierLedgerEntry-supplier_ledger.read_id"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_supplier_ledger_entries_id_get: {
+        parameters: {
+            query?: {
+                /** @description SupplierLedgerEntry supplier */
+                supplier?: string;
+                /** @description SupplierLedgerEntry supplier */
+                "supplier[]"?: string[];
+                /** @description SupplierLedgerEntry type */
+                type?: string;
+                /** @description SupplierLedgerEntry type */
+                "type[]"?: string[];
+                /** @description SupplierLedgerEntry occurredAt */
+                "occurredAt[after]"?: string;
+                /** @description SupplierLedgerEntry occurredAt */
+                "occurredAt[before]"?: string;
+                /** @description SupplierLedgerEntry occurredAt */
+                "occurredAt[strictly_after]"?: string;
+                /** @description SupplierLedgerEntry occurredAt */
+                "occurredAt[strictly_before]"?: string;
+            };
+            header?: never;
+            path: {
+                /** @description SupplierLedgerEntry identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SupplierLedgerEntry resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["SupplierLedgerEntry.jsonld-supplier_ledger.read_id"];
+                    "application/json": components["schemas"]["SupplierLedgerEntry-supplier_ledger.read_id"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_supplier_payments_get_collection: {
+        parameters: {
+            query?: {
+                /** @description The collection page number */
+                page?: number;
+                /** @description The number of items per page */
+                itemsPerPage?: number;
+                /** @description SupplierPayment supplier */
+                supplier?: string;
+                /** @description SupplierPayment supplier */
+                "supplier[]"?: string[];
+                /** @description SupplierPayment purchaseReceipt */
+                purchaseReceipt?: string;
+                /** @description SupplierPayment purchaseReceipt */
+                "purchaseReceipt[]"?: string[];
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[after]"?: string;
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[before]"?: string;
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[strictly_after]"?: string;
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[strictly_before]"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SupplierPayment collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchema"] & {
+                        member: components["schemas"]["SupplierPayment.jsonld-supplier_payment.read_id"][];
+                    };
+                    "application/json": components["schemas"]["SupplierPayment-supplier_payment.read_id"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_supplier_payments_post: {
+        parameters: {
+            query?: {
+                /** @description SupplierPayment supplier */
+                supplier?: string;
+                /** @description SupplierPayment supplier */
+                "supplier[]"?: string[];
+                /** @description SupplierPayment purchaseReceipt */
+                purchaseReceipt?: string;
+                /** @description SupplierPayment purchaseReceipt */
+                "purchaseReceipt[]"?: string[];
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[after]"?: string;
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[before]"?: string;
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[strictly_after]"?: string;
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[strictly_before]"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new SupplierPayment resource */
+        requestBody: {
+            content: {
+                "application/ld+json": components["schemas"]["SupplierPayment.SupplierPaymentInput"];
+                "application/json": components["schemas"]["SupplierPayment.SupplierPaymentInput"];
+            };
+        };
+        responses: {
+            /** @description SupplierPayment resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["SupplierPayment.jsonld-supplier_payment.read_id"];
+                    "application/json": components["schemas"]["SupplierPayment-supplier_payment.read_id"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    api_supplier_payments_id_get: {
+        parameters: {
+            query?: {
+                /** @description SupplierPayment supplier */
+                supplier?: string;
+                /** @description SupplierPayment supplier */
+                "supplier[]"?: string[];
+                /** @description SupplierPayment purchaseReceipt */
+                purchaseReceipt?: string;
+                /** @description SupplierPayment purchaseReceipt */
+                "purchaseReceipt[]"?: string[];
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[after]"?: string;
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[before]"?: string;
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[strictly_after]"?: string;
+                /** @description SupplierPayment occurredAt */
+                "occurredAt[strictly_before]"?: string;
+            };
+            header?: never;
+            path: {
+                /** @description SupplierPayment identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SupplierPayment resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["SupplierPayment.jsonld-supplier_payment.read_id"];
+                    "application/json": components["schemas"]["SupplierPayment-supplier_payment.read_id"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

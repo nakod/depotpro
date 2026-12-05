@@ -28,10 +28,8 @@ import { Rapports } from '@/pages/gerant/Rapports';
 import { Stocks } from '@/pages/gerant/Stocks';
 import { TableauDeBord } from '@/pages/gerant/TableauDeBord';
 import { Utilisateurs } from '@/pages/gerant/Utilisateurs';
-import { Validations } from '@/pages/gerant/Validations';
 import { Casse } from '@/pages/magasin/Casse';
 import { StockCount } from '@/pages/magasin/Inventaire';
-import { PurchaseReceipt } from '@/pages/magasin/Reception';
 import { Stock } from '@/pages/magasin/Stock';
 import { Audit } from '@/pages/proprietaire/Audit';
 import { Interventions } from '@/pages/proprietaire/Interventions';
@@ -39,7 +37,10 @@ import { Diagnostic } from '@/pages/support/Diagnostic';
 import { RechercheSupport } from '@/pages/support/Recherche';
 import { MaCaisse } from '@/pages/vente/MaCaisse';
 import { SoldesClients } from '@/pages/vente/SoldesClients';
-import { Sale } from '@/pages/vente/Vente';
+import { Ventes } from '@/pages/vente/Ventes';
+import { NouvelleVente } from '@/pages/vente/NouvelleVente';
+import { Achats } from '@/pages/achats/Achats';
+import { NouvelAchat } from '@/pages/achats/NouvelAchat';
 
 /**
  * Connecté, déverrouillé, code personnel choisi (sinon écran « Choisissez votre
@@ -83,11 +84,10 @@ function Publique({ plateforme = false }: { plateforme?: boolean }) {
 
 const gerantRoutes = [
   { index: true, element: <TableauDeBord /> },
-  // Routes cibles du point 12 ; les écrans des lots suivants remplacent les écrans actuels.
-  { path: 'ventes', element: <Sale /> },
-  { path: 'ventes/nouvelle', element: <Sale /> },
-  { path: 'achats', element: <Validations /> },
-  { path: 'achats/nouveau', element: <PurchaseReceipt /> },
+  { path: 'ventes', element: <Ventes nouveau="/gerant/ventes/nouvelle" /> },
+  { path: 'ventes/nouvelle', element: <NouvelleVente liste="/gerant/ventes" profil="manager" /> },
+  { path: 'achats', element: <Achats nouveau="/gerant/achats/nouveau" /> },
+  { path: 'achats/nouveau', element: <NouvelAchat liste="/gerant/achats" profil="manager" /> },
   { path: 'produits', element: <Stocks /> },
   { path: 'inventaire', element: <StockCount /> },
   { path: 'clients', element: <Clients /> },
@@ -137,8 +137,8 @@ const router = createBrowserRouter(
           path: '/vente',
           element: <Espace role="ROLE_SELLER" profil="seller" />,
           children: [
-            { index: true, element: <Sale /> },
-            { path: 'nouvelle', element: <Sale /> },
+            { index: true, element: <Ventes nouveau="/vente/nouvelle" /> },
+            { path: 'nouvelle', element: <NouvelleVente liste="/vente" profil="seller" /> },
             { path: 'caisse', element: <MaCaisse /> },
             { path: 'clients', element: <SoldesClients /> },
             { path: 'compte', element: <MonCompte /> },
@@ -150,8 +150,8 @@ const router = createBrowserRouter(
           children: [
             { index: true, element: <Navigate to="/magasin/produits" replace /> },
             { path: 'produits', element: <Stock /> },
-            { path: 'achats', element: <PurchaseReceipt /> },
-            { path: 'achats/nouveau', element: <PurchaseReceipt /> },
+            { path: 'achats', element: <Achats nouveau="/magasin/achats/nouveau" /> },
+            { path: 'achats/nouveau', element: <NouvelAchat liste="/magasin/achats" profil="storekeeper" /> },
             { path: 'inventaire', element: <StockCount /> },
             { path: 'casse', element: <Casse /> },
             { path: 'compte', element: <MonCompte /> },

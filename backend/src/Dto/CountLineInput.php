@@ -13,6 +13,10 @@ final class CountLineInput
     #[Assert\Length(max: 255)]
     public ?string $siteProduct = null;
 
+    /** Réception : prix d'achat saisi par le gérant (facultatif). */
+    #[Assert\PositiveOrZero]
+    public ?int $purchasePrice = null;
+
     /** Réception : casiers reçus comptés ; inventaire : pleins comptés. */
     #[Assert\NotNull]
     #[Assert\PositiveOrZero]

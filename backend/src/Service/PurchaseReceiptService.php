@@ -32,6 +32,7 @@ class PurchaseReceiptService
         private readonly SiteProductService $catalogue,
         private readonly NumberingService $numbering,
         private readonly AlertService $alertes,
+        private readonly SupplierLedgerService $ledger,
     ) {
     }
 
@@ -59,10 +60,36 @@ class PurchaseReceiptService
                 throw new UnprocessableEntityHttpException(\sprintf('%s est compté deux fois.', $fiche->getName()));
             }
             $vus[$id] = true;
-            $receipt->addLine(new PurchaseReceiptLine($fiche, (int) $l->quantity));
+            $receipt->addLine(new PurchaseReceiptLine($fiche, (int) $l->quantity, $l->purchasePrice));
         }
         $receipt->setNumber($this->numbering->next($site, 'receipt', 'R'));
         $this->em->persist($receipt);
+        $this->em->flush();
+
+        return $receipt;
+    }
+
+    /** Achat saisi par le gérant : compté, facturé et validé en une seule opération. */
+    public function creerEtValider(PurchaseReceiptInput $in): PurchaseReceipt
+    {
+        if ([] !== $in->payments && null === $in->supplier) {
+            throw new UnprocessableEntityHttpException('Renseignez le fournisseur pour enregistrer un règlement.');
+        }
+        $receipt = $this->compter($in);
+        $this->validate($receipt, [], $in->comment);
+        foreach ($in->payments as $ligne) {
+            if (null === $ligne->mode) {
+                throw new UnprocessableEntityHttpException('Mode de paiement manquant.');
+            }
+            $paiement = new \App\Dto\SupplierPaymentInput();
+            $paiement->supplier = $receipt->getSupplier();
+            $paiement->purchaseReceipt = $receipt;
+            $paiement->mode = $ligne->mode;
+            $paiement->amount = $ligne->amount;
+            $paiement->externalReference = $ligne->externalReference;
+            $paiement->occurredAt = $receipt->getOccurredAt();
+            $this->ledger->enregistrerPaiement($paiement);
+        }
         $this->em->flush();
 
         return $receipt;
@@ -88,7 +115,7 @@ class PurchaseReceiptService
             if (!\is_int($facturee) || $facturee < 0) {
                 throw new UnprocessableEntityHttpException(\sprintf('Quantité facturée invalide pour %s.', $fiche->getName()));
             }
-            $purchasePrice = $fiche->getPurchasePrice();
+            $purchasePrice = $line->getUnitPurchasePrice() > 0 ? $line->getUnitPurchasePrice() : $fiche->getPurchasePrice();
             $line->setInvoicing($facturee, $purchasePrice);
             $marchandise += $facturee * $purchasePrice;
             if (0 !== $line->getDiscrepancy()) {
@@ -131,6 +158,9 @@ class PurchaseReceiptService
         }
         if ($manquants > 0) {
             $receipt->setComment(trim(($receipt->getComment() ?? '')."\nConsigne due au fournisseur : ".$manquants.' casiers ('.Base::fcfa($deposit).').'));
+        }
+        if (null !== $receipt->getSupplier()) {
+            $this->ledger->achat($receipt);
         }
         $this->em->flush();
 

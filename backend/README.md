@@ -99,18 +99,19 @@ Toutes sous `/api`, JSON-LD (`application/ld+json`) ou JSON. Authentification : 
 | 2 | `GET /support/impersonations` · `/admin/impersonations` · `/impersonations` | Support / Super-admin / propriétaire | Journal des interventions |
 | 3 | `GET/POST /categories` · `POST /site_products` · `GET/PATCH /site_products/{id}` · `/products`, `/suppliers`, `/customers` | vendeur (lecture) / gérant (écriture) | Catégories communes (slug unique, réutilisation) ; produit générique + fiche du site (`dp_site_product`) avec prix, stock et seuil du site. Un produit introuvable est créé avec sa catégorie en une opération ; doublon du site = 409. Prix d'achat, stock et traces invisibles au vendeur et au magasinier. `q`, `category`, `updated[after]`, `version` |
 | 4 | `GET /site_products` · `GET /stock_movements` · `POST /breakages` · `GET /customers/{id}/entries` | vendeur / magasinier | Journaux en ajout seul ; stock par site dans la fiche catalogue |
-| 5 | `POST /sales` · `POST /sales/{id}/cancel` · `POST /payments` | vendeur / gérant | Montants recalculés par le serveur |
-| 5 | `/cash_sessions` · `GET /cash_sessions/current` · `POST …/{id}/close` · `POST …/{id}/validate` · `GET /cash-report?session=` | vendeur / gérant | Un vendeur ne voit que sa caisse |
+| 5 | `POST /sales` · `POST /sales/{id}/cancel` · `POST /payments` · `GET /sales` | vendeur / gérant | Montants recalculés par le serveur ; filtres `number`, `customer`, `seller`, `paymentMethod`, `status`, `occurredAt` ; caissier limité à ses ventes. Caissier sans caisse : 422 ; gérant sans caisse : vente hors caisse |
+| 5 | `/cash_sessions` · `GET /cash_sessions/current` · `POST …/{id}/close` · `POST …/{id}/validate` · `GET /cash-report?session=` | vendeur / gérant | Un vendeur ne voit que sa caisse ; ouverture obligatoire avant vente, sauf gérant et plus ; vente hors ligne d'un caissier : ouverture automatique + alerte |
 | 5 | `GET /sales/{id}/ticket.pdf` · `/cash_sessions/{id}/report.pdf` | vendeur | PDF |
 | 6 | `POST /sync` `{device?, operations:[{id, type, payload, occurredAt}]}` · `GET /sync_operations` | tous / gérant | Une transaction par opération, idempotent |
-| 7 | `/purchase_receipts` · `POST /purchase_receipts/{id}/validate` · `/purchase_receipts/{id}/delivery-note.pdf` · `POST /medias` | magasinier / gérant | Comptage à l'aveugle |
+| 7 | `/purchase_receipts` · `POST /purchase_receipts/{id}/validate` · `/purchase_receipts/{id}/delivery-note.pdf` · `POST /medias` | magasinier / gérant | Comptage à l'aveugle pour le magasinier ; le gérant crée et valide en une requête (prix d'achat et règlements inclus) ; filtres `number`, `supplier`, `status`, `occurredAt` |
+| 7 bis | `/supplier_payments` · `/supplier_ledger_entries` | gérant | Compte fournisseur en ajout seul, solde par site, paiement plafonné au reste dû ; pas de caisse caissier |
 | 8 | `/stock_counts` · `POST /stock_counts/{id}/validate` · `/stock_counts/{id}/report.pdf` | magasinier / gérant | Théoriques photographiés à la validation |
 | 9 | `GET /customers/unpaid` · `POST /customers/{id}/crate-returns` · `POST /customers/{id}/reminders` | gérant / vendeur | |
 | 10 | `GET /alerts` · `POST /alerts/{id}/read` | gérant | Envoi WhatsApp asynchrone ; en vue « Tous les sites », alertes de tous les sites |
 | 11 | `GET /dashboard?date=&site=&company=` · `GET /reports/sales?period=week\|month\|quarter&site=&company=&format=csv` | gérant / directeur / Super-admin | Site actif par défaut ; OWNER / DIRECTOR : `site=all` ou un site, et « Tous les sites » par défaut sans site actif (`bySite` = chiffres du jour par site) ; Super-admin : `company` obligatoire, lecture seule |
 | 13 | `/admin/companies`, `/admin/sites`, `/admin/subscriptions`, `/admin/devices`, `/admin/sync`, `/admin/support_assignments`, `/countries`, `GET /audit_logs` | Super-admin / propriétaire | Abonnement **par compagnie** (`sitesAllowed` borne le nombre de sites) ; filtre d'isolation levé pour le Super-admin |
 
-Types acceptés par `/sync` : `sale.create`, `payment.create`, `breakage.declare`, `receipt.count`, `stock_count.count`, `cash.open`, `cash.close`, `customer.create`, `crate_return.create` (même charge que l'appel en ligne).
+Types acceptés par `/sync` : `sale.create`, `payment.create`, `breakage.declare`, `receipt.count`, `stock_count.count`, `cash.open`, `cash.close`, `customer.create`, `crate_return.create` (même charge que l'appel en ligne). Le paiement fournisseur et la validation d'achat du gérant restent en ligne.
 
 Contrat pour le frontend : `php bin/console api:openapi:export --output=../frontend/openapi.json` (à relancer après chaque changement de ressource).
 

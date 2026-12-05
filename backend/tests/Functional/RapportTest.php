@@ -12,9 +12,12 @@ class RapportTest extends AppApiTestCase
     private function ventes(): void
     {
         $v = $this->login(TestData::VENDEUR);
+        $this->ouvrirCaisse($v);
         $v->request('POST', '/api/sales', ['json' => $this->venteMaquette()]); // 118 800, espèces
         $v->request('POST', '/api/sales', ['json' => $this->venteMaquette(['customer' => $this->iri('customers', $this->data->bonCoin), 'paymentMethod' => 'credit', 'crateMode' => 'on_account'])]); // 108 000
-        $this->login(TestData::VENDEUR_B)->request('POST', '/api/sales', ['json' => ['lines' => [['product' => $this->product('Castel'), 'quantity' => 2]], 'returnedEmpty' => 2]]); // 14 400 (dépôt B)
+        $vendeurB = $this->login(TestData::VENDEUR_B);
+        $this->ouvrirCaisse($vendeurB);
+        $vendeurB->request('POST', '/api/sales', ['json' => ['lines' => [['product' => $this->product('Castel'), 'quantity' => 2]], 'returnedEmpty' => 2]]); // 14 400 (dépôt B)
     }
 
     public function testTableauDeBord(): void

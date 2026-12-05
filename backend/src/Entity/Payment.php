@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Dto\PaymentInput;
 use App\Enum\PaymentMethod;
@@ -61,6 +62,7 @@ class Payment extends BaseEntity implements OperationInterface
 
     #[ORM\ManyToOne(targetEntity: CashSession::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[ApiProperty(readableLink: false)]
     #[Groups(['payment:read'])]
     private ?CashSession $cashSession = null;
 

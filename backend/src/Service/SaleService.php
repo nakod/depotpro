@@ -126,8 +126,23 @@ class SaleService
         }
 
         // --- Caisse et numéro ---
-        $session = $in->cashSession ?? $this->caisse->courante(null, $occurredAt);
-        $this->caisse->exigerOuverte($session);
+        // Le caissier doit avoir ouvert sa caisse. Le gérant et plus vendent sans
+        // caisse, sauf s'ils ont eux-mêmes ouvert la leur. Hors ligne, une vente
+        // de caissier sans caisse est acceptée et rattachée à une caisse ouverte
+        // pour lui, avec une alerte (contrôle différé).
+        $user = $this->context->utilisateurGere();
+        $session = $in->cashSession ?? $this->caisse->findOuverte($user);
+        $caisseOuverteHorsLigne = false;
+        if (null === $session && !$this->context->isManager()) {
+            if (!$horsLigne) {
+                throw new UnprocessableEntityHttpException('Ouvrez votre caisse avant de vendre.');
+            }
+            $session = $this->caisse->ouvrir(0, null, $occurredAt);
+            $caisseOuverteHorsLigne = true;
+        }
+        if (null !== $session) {
+            $this->caisse->exigerOuverte($session);
+        }
         if (null !== $in->number) {
             if (null !== $this->ventes->findOneBy(['site' => $site, 'number' => $in->number])) {
                 throw new ConflictHttpException(\sprintf('Le ticket %s existe déjà.', $in->number));
@@ -172,7 +187,15 @@ class SaleService
                 $this->ledger->ecrire($customer, LedgerEntryType::CRATES_RETURN, 0, -($returnedEmpty - $consignes), Constants::SOURCE_VENTE, $id, 'Retour de '.($returnedEmpty - $consignes).' casier(s) vides', $occurredAt);
             }
         }
-        $this->caisse->recalculer($session);
+        if (null !== $session) {
+            $this->caisse->recalculer($session);
+        }
+
+        if ($caisseOuverteHorsLigne) {
+            $this->alertes->creer($site, AlertType::CASH_OFFLINE_SALE, AlertSeverity::WARNING,
+                \sprintf('Vente %s faite hors ligne par %s sans caisse ouverte : une caisse a été ouverte pour elle.', $number, $user?->getFullName() ?? 'un caissier'),
+                Constants::SOURCE_VENTE, $id);
+        }
 
         if (!$site->isWithinHours($occurredAt)) {
             $this->alertes->creer($site, AlertType::OFF_HOURS, AlertSeverity::INFO,

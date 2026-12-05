@@ -15,6 +15,7 @@ class CatalogueInputTest extends AppApiTestCase
     public function testVenteReceptionInventaireCasseAvecSiteProductOuProductOuAucun(): void
     {
         $vendeur = $this->login(TestData::VENDEUR);
+        $this->ouvrirCaisse($vendeur);
         $vendeur->request('POST', '/api/sales', ['json' => [
             'lines' => [['siteProduct' => $this->siteProduct('Beaufort'), 'quantity' => 1]],
             'returnedEmpty' => 1,
@@ -104,6 +105,7 @@ class CatalogueInputTest extends AppApiTestCase
     public function testSiteProductAutreSiteOuRetireRefuse(): void
     {
         $vendeur = $this->login(TestData::VENDEUR);
+        $this->ouvrirCaisse($vendeur);
         $vendeur->request('POST', '/api/sales', ['json' => [
             'lines' => [['siteProduct' => $this->siteProduct('Beaufort', $this->data->depotB), 'quantity' => 1]],
             'returnedEmpty' => 1,
@@ -183,6 +185,7 @@ class CatalogueInputTest extends AppApiTestCase
     public function testReconstructionDuCacheSiteProduct(): void
     {
         $vendeur = $this->login(TestData::VENDEUR);
+        $this->ouvrirCaisse($vendeur);
         $vendeur->request('POST', '/api/sales', ['json' => [
             'lines' => [['siteProduct' => $this->siteProduct('Guinness'), 'quantity' => 3]],
             'returnedEmpty' => 3,

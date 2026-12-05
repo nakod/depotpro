@@ -22,6 +22,7 @@ enum AlertType: string
     case SALE_CANCELLATION = 'sale_cancellation';
     case DAILY_REPORT = 'daily_report';
     case CODE_REQUEST = 'code_request';
+    case CASH_OFFLINE_SALE = 'cash_offline_sale';
 
     public function label(): string
     {
@@ -40,6 +41,7 @@ enum AlertType: string
             self::SALE_CANCELLATION => 'Annulation de vente',
             self::DAILY_REPORT => 'Rapport journalier',
             self::CODE_REQUEST => 'Demande de nouveau code',
+            self::CASH_OFFLINE_SALE => 'Vente hors ligne sans caisse',
         };
     }
 }

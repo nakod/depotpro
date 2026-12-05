@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20261205072515 extends AbstractMigration
+final class Version20261205142802 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -24,7 +24,6 @@ final class Version20261205072515 extends AbstractMigration
         $this->addSql('CREATE TABLE dp_audit_log (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, user_id BINARY(16) DEFAULT NULL, user_name VARCHAR(200) DEFAULT NULL, impersonator_id BINARY(16) DEFAULT NULL, impersonator_name VARCHAR(200) DEFAULT NULL, action VARCHAR(50) NOT NULL, resource VARCHAR(60) DEFAULT NULL, resource_id VARCHAR(36) DEFAULT NULL, old_values JSON DEFAULT NULL, new_values JSON DEFAULT NULL, ip VARCHAR(45) DEFAULT NULL, occurred_at DATETIME NOT NULL, site_id BINARY(16) DEFAULT NULL, INDEX IDX_AUDIT_RESOURCE (resource, resource_id), INDEX IDX_F654CA75F6BD1646 (site_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE dp_cash_session (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, opened_at DATETIME NOT NULL, closed_at DATETIME DEFAULT NULL, opening_float INT NOT NULL, expected_cash INT NOT NULL, expected_mtn INT NOT NULL, expected_moov INT NOT NULL, expected_transfer INT NOT NULL, total_credit INT NOT NULL, counted_cash INT DEFAULT NULL, discrepancy INT DEFAULT NULL, justification LONGTEXT DEFAULT NULL, status VARCHAR(20) NOT NULL, occurred_at DATETIME NOT NULL, received_at DATETIME NOT NULL, closed_by_id BINARY(16) DEFAULT NULL, validated_by_id BINARY(16) DEFAULT NULL, user_id BINARY(16) DEFAULT NULL, device_id BINARY(16) DEFAULT NULL, impersonator_id BINARY(16) DEFAULT NULL, site_id BINARY(16) NOT NULL, INDEX IDX_CASH_STATUS (site_id, status), INDEX IDX_2E797381E1FA7797 (closed_by_id), INDEX IDX_2E797381C69DE5E5 (validated_by_id), INDEX IDX_2E797381A76ED395 (user_id), INDEX IDX_2E79738194A4C7D4 (device_id), INDEX IDX_2E797381D1107CFF (impersonator_id), INDEX IDX_2E797381F6BD1646 (site_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE dp_category (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, label VARCHAR(80) NOT NULL, slug VARCHAR(80) NOT NULL, sort_order INT NOT NULL, active TINYINT NOT NULL, traces JSON NOT NULL, created_by_site_id BINARY(16) DEFAULT NULL, UNIQUE INDEX UNIQ_CATEGORY_SLUG (slug), INDEX IDX_B34699C12CCBE846 (created_by_site_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
-        // Catégories de départ (point 10) : les produits existants y sont rattachés.
         $this->addSql("INSERT INTO dp_category (id, created, updated, label, slug, sort_order, active, traces, created_by_site_id) VALUES
             (UNHEX('01938a0000007000800000000000ca01'), NOW(), NOW(), 'Bières', 'beer', 10, 1, '[]', NULL),
             (UNHEX('01938a0000007000800000000000ca02'), NOW(), NOW(), 'Sans alcool', 'soft_drink', 20, 1, '[]', NULL),
@@ -54,6 +53,8 @@ final class Version20261205072515 extends AbstractMigration
         $this->addSql('CREATE TABLE dp_stock_movement (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, type VARCHAR(30) NOT NULL, delta_full INT NOT NULL, delta_empty INT NOT NULL, source_type VARCHAR(30) DEFAULT NULL, source_id VARCHAR(36) DEFAULT NULL, label VARCHAR(255) DEFAULT NULL, video_url VARCHAR(255) DEFAULT NULL, occurred_at DATETIME NOT NULL, received_at DATETIME NOT NULL, site_product_id BINARY(16) NOT NULL, user_id BINARY(16) DEFAULT NULL, device_id BINARY(16) DEFAULT NULL, impersonator_id BINARY(16) DEFAULT NULL, site_id BINARY(16) NOT NULL, INDEX IDX_MVT_PRODUCT (site_id, site_product_id), INDEX IDX_MVT_SOURCE (source_type, source_id), INDEX IDX_MVT_OCCURRED (occurred_at), INDEX IDX_A6D5ADB8658DE99F (site_product_id), INDEX IDX_A6D5ADB8A76ED395 (user_id), INDEX IDX_A6D5ADB894A4C7D4 (device_id), INDEX IDX_A6D5ADB8D1107CFF (impersonator_id), INDEX IDX_A6D5ADB8F6BD1646 (site_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE dp_subscription (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, sites_allowed INT NOT NULL, plan VARCHAR(20) NOT NULL, modules JSON DEFAULT NULL, starts_at DATE NOT NULL, ends_at DATE DEFAULT NULL, status VARCHAR(20) NOT NULL, company_id BINARY(16) NOT NULL, INDEX IDX_317D0DA979B1AD6 (company_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE dp_supplier (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, name VARCHAR(150) NOT NULL, phone VARCHAR(25) DEFAULT NULL, delivery_days VARCHAR(100) DEFAULT NULL, version INT DEFAULT 1 NOT NULL, deleted_at DATETIME DEFAULT NULL, company_id BINARY(16) NOT NULL, INDEX IDX_2E20EC7E979B1AD6 (company_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
+        $this->addSql('CREATE TABLE dp_supplier_ledger_entry (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, type VARCHAR(20) NOT NULL, amount INT NOT NULL, occurred_at DATETIME NOT NULL, supplier_id BINARY(16) NOT NULL, purchase_receipt_id BINARY(16) DEFAULT NULL, supplier_payment_id BINARY(16) DEFAULT NULL, created_by_id BINARY(16) DEFAULT NULL, site_id BINARY(16) NOT NULL, INDEX IDX_SUPPLIER_LEDGER_SITE (site_id, occurred_at), INDEX IDX_E4F9CA292ADD6D8C (supplier_id), INDEX IDX_E4F9CA29276FFF5C (purchase_receipt_id), INDEX IDX_E4F9CA2965326E52 (supplier_payment_id), INDEX IDX_E4F9CA29B03A8386 (created_by_id), INDEX IDX_E4F9CA29F6BD1646 (site_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
+        $this->addSql('CREATE TABLE dp_supplier_payment (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, mode VARCHAR(20) NOT NULL, amount INT NOT NULL, external_reference VARCHAR(100) DEFAULT NULL, occurred_at DATETIME NOT NULL, supplier_id BINARY(16) NOT NULL, purchase_receipt_id BINARY(16) DEFAULT NULL, created_by_id BINARY(16) DEFAULT NULL, site_id BINARY(16) NOT NULL, INDEX IDX_1DE7BEE22ADD6D8C (supplier_id), INDEX IDX_1DE7BEE2276FFF5C (purchase_receipt_id), INDEX IDX_1DE7BEE2B03A8386 (created_by_id), INDEX IDX_1DE7BEE2F6BD1646 (site_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE dp_support_assignment (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, user_id BINARY(16) NOT NULL, site_id BINARY(16) NOT NULL, UNIQUE INDEX UNIQ_SUPPORT_SITE (user_id, site_id), INDEX IDX_97A9FC18A76ED395 (user_id), INDEX IDX_97A9FC18F6BD1646 (site_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE dp_sync_operation (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, type VARCHAR(40) NOT NULL, payload JSON NOT NULL, status VARCHAR(20) NOT NULL, message LONGTEXT DEFAULT NULL, resource_id VARCHAR(36) DEFAULT NULL, occurred_at DATETIME DEFAULT NULL, received_at DATETIME NOT NULL, processed_at DATETIME DEFAULT NULL, device_id BINARY(16) DEFAULT NULL, user_id BINARY(16) DEFAULT NULL, site_id BINARY(16) NOT NULL, INDEX IDX_SYNC_DEVICE (device_id, status), INDEX IDX_D8D8D51194A4C7D4 (device_id), INDEX IDX_D8D8D511A76ED395 (user_id), INDEX IDX_D8D8D511F6BD1646 (site_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE dp_user (id BINARY(16) NOT NULL, created DATETIME NOT NULL, updated DATETIME NOT NULL, name VARCHAR(100) NOT NULL, first_name VARCHAR(100) DEFAULT NULL, phone VARCHAR(25) DEFAULT NULL, email VARCHAR(180) DEFAULT NULL, password VARCHAR(255) DEFAULT NULL, pin_hash VARCHAR(255) DEFAULT NULL, roles JSON NOT NULL, platform TINYINT NOT NULL, shift VARCHAR(10) DEFAULT NULL, active TINYINT NOT NULL, must_change_password TINYINT NOT NULL, last_login_at DATETIME DEFAULT NULL, code_requested_at DATETIME DEFAULT NULL, UNIQUE INDEX UNIQ_USER_PHONE (phone), UNIQUE INDEX UNIQ_USER_EMAIL (email), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
@@ -126,6 +127,15 @@ final class Version20261205072515 extends AbstractMigration
         $this->addSql('ALTER TABLE dp_stock_movement ADD CONSTRAINT FK_A6D5ADB8F6BD1646 FOREIGN KEY (site_id) REFERENCES dp_site (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE dp_subscription ADD CONSTRAINT FK_317D0DA979B1AD6 FOREIGN KEY (company_id) REFERENCES dp_company (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE dp_supplier ADD CONSTRAINT FK_2E20EC7E979B1AD6 FOREIGN KEY (company_id) REFERENCES dp_company (id) ON DELETE CASCADE');
+        $this->addSql('ALTER TABLE dp_supplier_ledger_entry ADD CONSTRAINT FK_E4F9CA292ADD6D8C FOREIGN KEY (supplier_id) REFERENCES dp_supplier (id)');
+        $this->addSql('ALTER TABLE dp_supplier_ledger_entry ADD CONSTRAINT FK_E4F9CA29276FFF5C FOREIGN KEY (purchase_receipt_id) REFERENCES dp_purchase_receipt (id) ON DELETE SET NULL');
+        $this->addSql('ALTER TABLE dp_supplier_ledger_entry ADD CONSTRAINT FK_E4F9CA2965326E52 FOREIGN KEY (supplier_payment_id) REFERENCES dp_supplier_payment (id) ON DELETE SET NULL');
+        $this->addSql('ALTER TABLE dp_supplier_ledger_entry ADD CONSTRAINT FK_E4F9CA29B03A8386 FOREIGN KEY (created_by_id) REFERENCES dp_user (id) ON DELETE SET NULL');
+        $this->addSql('ALTER TABLE dp_supplier_ledger_entry ADD CONSTRAINT FK_E4F9CA29F6BD1646 FOREIGN KEY (site_id) REFERENCES dp_site (id) ON DELETE CASCADE');
+        $this->addSql('ALTER TABLE dp_supplier_payment ADD CONSTRAINT FK_1DE7BEE22ADD6D8C FOREIGN KEY (supplier_id) REFERENCES dp_supplier (id)');
+        $this->addSql('ALTER TABLE dp_supplier_payment ADD CONSTRAINT FK_1DE7BEE2276FFF5C FOREIGN KEY (purchase_receipt_id) REFERENCES dp_purchase_receipt (id) ON DELETE SET NULL');
+        $this->addSql('ALTER TABLE dp_supplier_payment ADD CONSTRAINT FK_1DE7BEE2B03A8386 FOREIGN KEY (created_by_id) REFERENCES dp_user (id) ON DELETE SET NULL');
+        $this->addSql('ALTER TABLE dp_supplier_payment ADD CONSTRAINT FK_1DE7BEE2F6BD1646 FOREIGN KEY (site_id) REFERENCES dp_site (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE dp_support_assignment ADD CONSTRAINT FK_97A9FC18A76ED395 FOREIGN KEY (user_id) REFERENCES dp_user (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE dp_support_assignment ADD CONSTRAINT FK_97A9FC18F6BD1646 FOREIGN KEY (site_id) REFERENCES dp_site (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE dp_sync_operation ADD CONSTRAINT FK_D8D8D51194A4C7D4 FOREIGN KEY (device_id) REFERENCES dp_device (id) ON DELETE SET NULL');
@@ -204,6 +214,15 @@ final class Version20261205072515 extends AbstractMigration
         $this->addSql('ALTER TABLE dp_stock_movement DROP FOREIGN KEY FK_A6D5ADB8F6BD1646');
         $this->addSql('ALTER TABLE dp_subscription DROP FOREIGN KEY FK_317D0DA979B1AD6');
         $this->addSql('ALTER TABLE dp_supplier DROP FOREIGN KEY FK_2E20EC7E979B1AD6');
+        $this->addSql('ALTER TABLE dp_supplier_ledger_entry DROP FOREIGN KEY FK_E4F9CA292ADD6D8C');
+        $this->addSql('ALTER TABLE dp_supplier_ledger_entry DROP FOREIGN KEY FK_E4F9CA29276FFF5C');
+        $this->addSql('ALTER TABLE dp_supplier_ledger_entry DROP FOREIGN KEY FK_E4F9CA2965326E52');
+        $this->addSql('ALTER TABLE dp_supplier_ledger_entry DROP FOREIGN KEY FK_E4F9CA29B03A8386');
+        $this->addSql('ALTER TABLE dp_supplier_ledger_entry DROP FOREIGN KEY FK_E4F9CA29F6BD1646');
+        $this->addSql('ALTER TABLE dp_supplier_payment DROP FOREIGN KEY FK_1DE7BEE22ADD6D8C');
+        $this->addSql('ALTER TABLE dp_supplier_payment DROP FOREIGN KEY FK_1DE7BEE2276FFF5C');
+        $this->addSql('ALTER TABLE dp_supplier_payment DROP FOREIGN KEY FK_1DE7BEE2B03A8386');
+        $this->addSql('ALTER TABLE dp_supplier_payment DROP FOREIGN KEY FK_1DE7BEE2F6BD1646');
         $this->addSql('ALTER TABLE dp_support_assignment DROP FOREIGN KEY FK_97A9FC18A76ED395');
         $this->addSql('ALTER TABLE dp_support_assignment DROP FOREIGN KEY FK_97A9FC18F6BD1646');
         $this->addSql('ALTER TABLE dp_sync_operation DROP FOREIGN KEY FK_D8D8D51194A4C7D4');
@@ -237,6 +256,8 @@ final class Version20261205072515 extends AbstractMigration
         $this->addSql('DROP TABLE dp_stock_movement');
         $this->addSql('DROP TABLE dp_subscription');
         $this->addSql('DROP TABLE dp_supplier');
+        $this->addSql('DROP TABLE dp_supplier_ledger_entry');
+        $this->addSql('DROP TABLE dp_supplier_payment');
         $this->addSql('DROP TABLE dp_support_assignment');
         $this->addSql('DROP TABLE dp_sync_operation');
         $this->addSql('DROP TABLE dp_user');

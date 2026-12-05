@@ -50,8 +50,8 @@ class OperationService
         }
         $user = $this->context->utilisateurGere();
         $session = null !== $user ? $this->sessions->findOuvertePour($user) : null;
-        if (null === $session && PaymentMethod::CASH === $in->mode) {
-            $session = $this->caisse->courante(null, $in->occurredAt);
+        if (null === $session && PaymentMethod::CASH === $in->mode && !$this->context->isManager()) {
+            throw new UnprocessableEntityHttpException('Ouvrez votre caisse avant d’encaisser.');
         }
 
         $payment = (new Payment($in->mode, $in->amount, null !== $in->id ? Uuid::fromString($in->id) : null))

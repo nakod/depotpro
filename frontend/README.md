@@ -54,9 +54,9 @@ Comptes dépôt : code **`2580`** ; Super-admin et Support : mot de passe **`Dep
 
 | Route | Rôle | Écrans |
 |---|---|---|
-| `/vente` | Vendeur | **Ventes**, Ma caisse, Clients ; les réglages sont dans le menu profil. Lot 0 : l'écran de saisie actuel tient lieu de liste jusqu'au lot 2 |
-| `/magasin` | Magasinier | **Produits**, **Achats**, Inventaire, Casse ; menu profil pour Mon compte. Lot 0 : l'écran de réception actuel tient lieu de liste et de saisie jusqu'au lot 3 |
-| `/gerant` | Gérant | **Accueil**, Ventes, Achats, Produits, Inventaire, Clients, Caisses, Rapports ; réglages (Mon compte, Utilisateurs, Appareils, Paramètres) dans le menu profil. Lot 0 : les écrans actuels tiennent lieu de listes jusqu'aux lots 2, 3 et 6 |
+| `/vente` | Vendeur | **Ventes** (liste, filtres, détail), Nouvelle vente, Ma caisse, Clients ; brouillon conservé, paiement en une page, caisse obligatoire pour vendre, annulation réservée au gérant |
+| `/magasin` | Magasinier | **Produits**, **Achats** (liste + nouvel achat en comptage à l'aveugle), Inventaire, Casse ; menu profil pour Mon compte |
+| `/gerant` | Gérant | **Accueil**, Ventes (+ Nouvelle vente), Achats (+ Nouvel achat avec règlement fournisseur), Produits, Inventaire, Clients, Caisses, Rapports ; réglages dans le menu profil |
 | `/admin/connexion` | Super-admin, Support | Connexion de l'équipe DépôtPro (email ou téléphone + mot de passe), distincte de `/connexion` (code à 4 chiffres des dépôts) |
 | `/choisir-site` | Tous (après la connexion) | Choix de la compagnie (si plusieurs) puis du site, ou « Tous les sites » (propriétaire, directeur) ; le bloc du site en haut du menu permet de changer ensuite de site sans se reconnecter |
 | `/proprietaire` | Propriétaire | « Tous les sites » : Accueil consolidé et Rapports ; une fois dans un site, le menu du gérant. Menu profil : Mon compte, Utilisateurs, Appareils, Paramètres, Ma compagnie, Aide du support, Historique |
