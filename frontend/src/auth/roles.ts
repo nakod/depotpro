@@ -62,7 +62,7 @@ export const LIBELLES: Record<Profil, string> = {
   owner: 'Propriétaire',
   director: 'Directeur',
   manager: 'Gérant',
-  seller: 'Vendeur',
+  seller: 'Caissier',
   storekeeper: 'Magasinier',
 };
 

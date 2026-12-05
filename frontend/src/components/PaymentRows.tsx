@@ -159,7 +159,7 @@ export function PaymentRows({
                   <i style={{ background: mode.fond, color: mode.couleur }}>{mode.lettre}</i>
                   <span>
                     {mode.label}
-                    {desactive ? <small>Choisissez d’abord un client</small> : mode.sousTitre ? <small>{mode.sousTitre}</small> : null}
+                    {desactive ? <small>Choisissez d'abord un client</small> : mode.sousTitre ? <small>{mode.sousTitre}</small> : null}
                   </span>
                 </label>
                 <AmountInput
@@ -214,7 +214,7 @@ export function PaymentRows({
                         <>
                           <div className="banner warn">
                             <Icon name="alert" />
-                            <span>Plafond dépassé de {fcfa(credit.doit + montant - credit.plafond)}. En tant que gérant, vous pouvez l’accepter avec un motif.</span>
+                            <span>Plafond dépassé de {fcfa(credit.doit + montant - credit.plafond)}. En tant que gérant, vous pouvez l'accepter avec un motif.</span>
                           </div>
                           <div className="field">
                             <label htmlFor="pay-motif">Motif du dépassement</label>
@@ -254,7 +254,7 @@ export function PaymentRows({
           <div className="banner warn">
             <Icon name="info" />
             <span>
-              {fcfa(etat.reste)} s’ajoutent à ce que vous devez à {fournisseur ?? 'ce fournisseur'} ({fcfa(detteFournisseur + etat.reste)} au total).
+              {fcfa(etat.reste)} s'ajoutent à ce que vous devez à {fournisseur ?? 'ce fournisseur'} ({fcfa(detteFournisseur + etat.reste)} au total).
             </span>
           </div>
         ) : null}

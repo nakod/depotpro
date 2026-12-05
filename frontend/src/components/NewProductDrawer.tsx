@@ -51,8 +51,10 @@ export function NewProductDrawer({
   const nomRef = useRef<HTMLInputElement>(null);
   const formatRef = useRef<HTMLInputElement>(null);
 
+  // Uniquement à l'ouverture : un rendu du parent ne doit ni vider les champs
+  // ni déplacer le focus pendant la saisie.
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
     setNom(prefill);
     setFormat('');
     setCategorie(categories[0]?.id ?? '');
@@ -61,8 +63,9 @@ export function NewProductDrawer({
     setPrixVente('');
     setConsigne(true);
     setErreur(null);
-    window.setTimeout(() => (prefill ? formatRef : nomRef).current?.focus(), 60);
-  }, [open, prefill, categories]);
+    const minuteur = window.setTimeout(() => (prefill ? formatRef : nomRef).current?.focus(), 60);
+    return () => window.clearTimeout(minuteur);
+  }, [open]);
 
   const modifie = () => setErreur(null);
 
@@ -149,8 +152,8 @@ export function NewProductDrawer({
       </div>
       <div className="grid2">
         <div className="field">
-          <label htmlFor="np-pa">Prix d’achat *</label>
-          <AmountInput id="np-pa" label="Prix d’achat" value={prixAchat} onChange={(v) => { setPrixAchat(v); modifie(); }} />
+          <label htmlFor="np-pa">Prix d'achat *</label>
+          <AmountInput id="np-pa" label="Prix d'achat" value={prixAchat} onChange={(v) => { setPrixAchat(v); modifie(); }} />
         </div>
         <div className="field">
           <label htmlFor="np-pv">Prix de vente *</label>

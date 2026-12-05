@@ -17,8 +17,8 @@ export function NoAccess({ profil }: { profil?: ReturnType<typeof profileOf> }) 
       <span className="ini" style={{ width: 56, height: 56, display: 'grid', placeItems: 'center' }}>
         <Icon name="lock" />
       </span>
-      <h2 style={{ margin: 0 }}>Vous n’avez pas accès à cette page</h2>
-      <p style={{ margin: 0, color: 'var(--muted)' }}>Elle n’est pas prévue pour votre profil. Demandez à votre gérant si vous en avez besoin.</p>
+      <h2 style={{ margin: 0 }}>Vous n'avez pas accès à cette page</h2>
+      <p style={{ margin: 0, color: 'var(--muted)' }}>Elle n'est pas prévue pour votre profil. Demandez à votre gérant si vous en avez besoin.</p>
       <Link className="btn pri" to={cible.to}>
         Aller à « {cible.label} »
       </Link>

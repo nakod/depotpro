@@ -54,10 +54,28 @@ describe('Combo', () => {
     expect(onCreate).toHaveBeenCalledWith('zaza');
   });
 
-  it('sans création, affiche l’aide prévue', () => {
+  it('le bouton (+) crée avec le texte tapé', () => {
+    const onCreate = vi.fn();
+    render(
+      <Combo<Client>
+        label="Client"
+        placeholder="Nom ou téléphone"
+        items={clients}
+        getLabel={(c) => c.nom}
+        onPick={() => undefined}
+        onCreate={onCreate}
+      />,
+    );
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Nouveau client' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    expect(onCreate).toHaveBeenCalledWith('Nouveau client');
+  });
+
+  it("sans création, affiche l'aide prévue et aucun bouton (+)", () => {
     render(
       <Combo<Client> label="Fournisseur" placeholder="Nom" items={clients} getLabel={(c) => c.nom} onPick={() => undefined} noNew="Demandez au gérant." />,
     );
+    expect(screen.queryByRole('button', { name: 'Ajouter' })).toBeNull();
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'zzz' } });
     expect(screen.getByText(/Demandez au gérant/)).toBeTruthy();
   });

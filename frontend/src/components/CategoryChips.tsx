@@ -83,7 +83,15 @@ export function CategoryChips({
           {[toutes, ...categories].map((c) => {
             const on = value === c.key;
             return (
-              <button key={c.key} type="button" className={`chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => onChange(c.key)}>
+              <button
+                key={c.key}
+                type="button"
+                className={`chip${on ? ' on' : ''}`}
+                data-cat={c.key === TOUTES_CATEGORIES ? 'Tous' : c.label}
+                data-key={c.key}
+                aria-pressed={on}
+                onClick={() => onChange(c.key)}
+              >
                 {c.label}
               </button>
             );

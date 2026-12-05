@@ -44,7 +44,7 @@ export function ProductTiles({
             + Créer le produit « {requete} »
           </button>
         ) : (
-          <p style={{ margin: '8px 0 0' }}>Demandez au gérant de l’ajouter au catalogue.</p>
+          <p style={{ margin: '8px 0 0' }}>Demandez au gérant de l'ajouter au catalogue.</p>
         )}
       </div>
     );

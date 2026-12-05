@@ -106,6 +106,7 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
   };
 
   const profilActif = menu.profil.some((n) => actif(n.to));
+  const clocheActive = hasRole('ROLE_MANAGER') && (enDepot || profil === 'owner' || profil === 'director');
   const quitter = () => {
     const porte = me?.platform ? '/admin/connexion' : '/connexion';
     logout();
@@ -113,7 +114,7 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
   };
 
   const peutChoisirSite = !!me && !impersonation && !me.platform && (sitesActifs.length > 1 || me.companies.length > 1);
-  const nomSite = me?.activeSite?.name ?? me?.activeCompany?.name ?? 'Tous les sites';
+  const nomSite = me?.activeSite?.name ?? (me?.platform ? 'DépôtPro' : 'Tous les sites');
   const societe = me?.activeSite
     ? me.activeCompany?.name ?? me.activeSite.city ?? 'Dépôt'
     : me?.platform
@@ -244,7 +245,7 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
               <i />
               {online ? 'En ligne' : 'Hors ligne'}
             </span>
-            {hasRole('ROLE_MANAGER') && enDepot ? <AlertBell actif={!impersonation} /> : null}
+            {clocheActive ? <AlertBell actif={!impersonation} /> : null}
           </div>
           <main className="content" id="content">
             {children ?? (siteRequis ? <ChoisirSite integre message="Les opérations se font dans un site : choisissez celui dans lequel vous voulez entrer." /> : <Outlet />)}

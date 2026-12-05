@@ -136,3 +136,30 @@ export function navigationPour(profil: Profil, enSite: boolean): MenuProfil {
 export function premierePage(profil: Profil, enSite = false): NavItem {
   return navigationPour(profil, enSite).principal[0] ?? { to: '/', label: 'Accueil', icon: 'home' };
 }
+
+/** Ancienne route d'un espace (favori) et sa cible : jamais de 404. */
+export interface AncienneRoute {
+  espace: '/gerant' | '/magasin' | '/proprietaire' | '/direction' | '/admin';
+  path: string;
+  to: string;
+}
+
+export const ANCIENNES_ROUTES: AncienneRoute[] = [
+  { espace: '/gerant', path: 'vente', to: '/gerant/ventes/nouvelle' },
+  { espace: '/gerant', path: 'reception', to: '/gerant/achats/nouveau' },
+  { espace: '/gerant', path: 'stocks', to: '/gerant/produits' },
+  { espace: '/gerant', path: 'validations', to: '/gerant/achats?statut=a_valider' },
+  { espace: '/gerant', path: 'caisse', to: '/gerant/caisses' },
+  { espace: '/gerant', path: 'ma-caisse', to: '/gerant/caisses' },
+  { espace: '/gerant', path: 'alertes', to: '/gerant' },
+  { espace: '/magasin', path: 'reception', to: '/magasin/achats/nouveau' },
+  { espace: '/proprietaire', path: 'validations', to: '/gerant/achats?statut=a_valider' },
+  { espace: '/proprietaire', path: 'alertes', to: '/proprietaire' },
+  { espace: '/direction', path: 'validations', to: '/gerant/achats?statut=a_valider' },
+  { espace: '/direction', path: 'alertes', to: '/direction' },
+  { espace: '/admin', path: 'produits', to: '/admin/catalogue' },
+];
+
+export function redirectionsDe(espace: AncienneRoute['espace']): { path: string; to: string }[] {
+  return ANCIENNES_ROUTES.filter((r) => r.espace === espace).map(({ path, to }) => ({ path, to }));
+}

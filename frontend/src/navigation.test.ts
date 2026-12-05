@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MENU_GERANT, navigationPour, premierePage } from './navigation';
+import { ANCIENNES_ROUTES, MENU_GERANT, navigationPour, premierePage, redirectionsDe } from './navigation';
 
 describe('menu par profil (point 12)', () => {
   it('caissier : Ventes, Ma caisse, Clients ; profil Mon compte', () => {
@@ -44,5 +44,24 @@ describe('menu par profil (point 12)', () => {
     expect(premierePage('seller', true).to).toBe('/vente');
     expect(premierePage('owner', false).to).toBe('/proprietaire');
     expect(premierePage('manager', true).to).toBe('/gerant');
+  });
+
+  it('chaque ancienne route redirige vers la bonne cible', () => {
+    const cible = (espace: string, path: string) => ANCIENNES_ROUTES.find((r) => r.espace === espace && r.path === path)?.to;
+    expect(cible('/gerant', 'vente')).toBe('/gerant/ventes/nouvelle');
+    expect(cible('/gerant', 'reception')).toBe('/gerant/achats/nouveau');
+    expect(cible('/gerant', 'stocks')).toBe('/gerant/produits');
+    expect(cible('/gerant', 'validations')).toBe('/gerant/achats?statut=a_valider');
+    expect(cible('/gerant', 'caisse')).toBe('/gerant/caisses');
+    expect(cible('/gerant', 'ma-caisse')).toBe('/gerant/caisses');
+    expect(cible('/gerant', 'alertes')).toBe('/gerant');
+    expect(cible('/magasin', 'reception')).toBe('/magasin/achats/nouveau');
+    expect(cible('/proprietaire', 'validations')).toBe('/gerant/achats?statut=a_valider');
+    expect(cible('/proprietaire', 'alertes')).toBe('/proprietaire');
+    expect(cible('/direction', 'validations')).toBe('/gerant/achats?statut=a_valider');
+    expect(cible('/direction', 'alertes')).toBe('/direction');
+    expect(cible('/admin', 'produits')).toBe('/admin/catalogue');
+    expect(redirectionsDe('/gerant')).toHaveLength(7);
+    expect(redirectionsDe('/magasin')).toHaveLength(1);
   });
 });
