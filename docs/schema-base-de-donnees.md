@@ -25,10 +25,10 @@ Le serveur reste **la seule source de vérité** : il recalcule les montants, la
 erDiagram
     DEPOT ||--o{ UTILISATEUR : emploie
     DEPOT ||--o{ APPAREIL : equipe
-    DEPOT ||--o{ STOCK : possede
+    DEPOT ||--o{ SITE_PRODUCT : "a un catalogue"
     DEPOT ||--o{ CLIENT : sert
-    PRODUIT ||--o{ STOCK : "est stocke"
-    PRODUIT ||--o{ PRIX_PRODUIT : "a des prix"
+    CATEGORIE ||--o{ PRODUIT : classe
+    PRODUIT ||--o{ SITE_PRODUCT : "est propose"
 
     UTILISATEUR ||--o{ SESSION_CAISSE : ouvre
     APPAREIL ||--o{ SESSION_CAISSE : "sert de caisse"
@@ -119,36 +119,42 @@ Le jeton JWT porte le **dépôt actif** ; le rôle appliqué est celui de la lig
 | derniere_synchro_le | datetime | |
 | actif | bool | un appareil volé est désactivé ici |
 
-**`produit`**
+**`categorie`**
+
+| Colonne | Type | Remarque |
+|---|---|---|
+| id | uuid | |
+| libelle, slug | varchar | slug unique (minuscules, sans accents) |
+| ordre, actif | int, bool | |
+| cree_par_depot_id | uuid, null | null = Super-admin |
+| traces | json | créations et modifications |
+
+**`produit`** — générique, commun à toute la plateforme
 
 | Colonne | Type | Remarque |
 |---|---|---|
 | id | uuid | |
 | nom, format | varchar | « Beaufort », « 65 cl · casier 12 » |
-| categorie | enum | `biere`, `sans_alcool`, `sucrerie`, `eau` |
+| categorie_id | uuid → catégorie | |
 | unites_par_casier | int | 12, 24, 6 |
 | consigne | bool | l'eau en pack n'est pas consignée |
 | code_barres | varchar | facultatif |
-| couleur, abreviation | varchar | affichage des pastilles |
+| couleur, abreviation, image | varchar | affichage |
 | actif, version, supprime_le | | |
+| cree_par_depot_id | uuid, null | null = Super-admin |
 
-**`prix_produit`** — l'historique des prix, pour que les rapports restent justes
+**`site_product`** — catalogue, prix et stock du dépôt
 
 | Colonne | Type | Remarque |
 |---|---|---|
 | id | uuid | |
-| depot_id, produit_id | uuid | |
-| prix_achat, prix_vente | int | par casier |
-| valable_du | datetime | le prix courant est le plus récent |
-| saisi_par | uuid → utilisateur | |
-
-**`stock`** — cache, recalculé à partir de `mouvement_stock`
-
-| Colonne | Type | Remarque |
-|---|---|---|
 | depot_id, produit_id | uuid | clé unique |
-| pleins, vides | int | casiers |
-| seuil_alerte | int | |
+| nom_personnalise | varchar | facultatif |
+| prix_achat, prix_vente | int | par casier |
+| pleins, vides | int | cache du journal |
+| seuil_alerte, ordre, actif | int, bool | |
+| traces | json | réglages (pas le stock) |
+| version | int | verrou optimiste |
 | maj_le | datetime | |
 
 **`client`**
@@ -198,7 +204,7 @@ Toutes ces tables partagent les colonnes : `id` (uuid créé sur l'appareil), `d
 | statut | enum | `valide`, `annulee` (une vente n'est jamais supprimée) |
 | annulee_par, motif_annulation | | réservé au gérant |
 
-**`ligne_vente`** : `vente_id`, `produit_id`, `quantite` (casiers), `prix_unitaire` (figé au moment de la vente, donc valable même si le prix a changé pendant le hors-ligne), `prix_achat_unitaire` (pour la marge).
+**`ligne_vente`** : `vente_id`, `site_product_id`, `quantite` (casiers), `prix_unitaire` (figé au moment de la vente, donc valable même si le prix a changé pendant le hors-ligne), `prix_achat_unitaire` (pour la marge).
 
 **`paiement`**
 
@@ -245,7 +251,7 @@ Toutes ces tables partagent les colonnes : `id` (uuid créé sur l'appareil), `d
 
 | Colonne | Type | Remarque |
 |---|---|---|
-| id, depot_id, produit_id | uuid | |
+| id, depot_id, site_product_id | uuid | |
 | type | enum | `vente`, `reception`, `retour_client`, `retour_fournisseur`, `casse`, `inventaire`, `annulation` |
 | delta_pleins | int | ex. −10 |
 | delta_vides | int | ex. +6 |
@@ -255,7 +261,7 @@ Toutes ces tables partagent les colonnes : `id` (uuid créé sur l'appareil), `d
 | cree_le, recu_le | datetime | |
 | video_url | varchar, null | extrait vidéo rattaché (option « preuve vidéo ») |
 
-`stock.pleins = SUM(delta_pleins)` et `stock.vides = SUM(delta_vides)` pour un dépôt et un produit.
+`site_product.pleins = SUM(delta_pleins)` et `site_product.vides = SUM(delta_vides)` pour une fiche du catalogue.
 
 **`ecriture_client`**
 
@@ -324,7 +330,8 @@ Les noms ci-dessus (§ 2 et 3) sont ceux de la conception, en français. Le code
 | `dp_messenger_messages` | — |
 | `dp_payment` | `dp_paiement` |
 | `dp_product` | `dp_produit` |
-| `dp_product_price` | `dp_prix_produit` |
+| `dp_category` | `dp_categorie` |
+| `dp_site_product` | `dp_site_product` |
 | `dp_purchase_receipt` | `dp_reception` |
 | `dp_purchase_receipt_line` | `dp_ligne_reception` |
 | `dp_refresh_token` | — |
@@ -333,7 +340,6 @@ Les noms ci-dessus (§ 2 et 3) sont ceux de la conception, en français. Le code
 | `dp_scheduled_task` | — |
 | `dp_sequence` | — |
 | `dp_site` | `dp_depot` |
-| `dp_stock` | — |
 | `dp_stock_count` | `dp_inventaire` |
 | `dp_stock_count_line` | `dp_ligne_inventaire` |
 | `dp_stock_movement` | `dp_mouvement_stock` |
@@ -559,6 +565,20 @@ Les noms ci-dessus (§ 2 et 3) sont ceux de la conception, en français. Le code
 | impersonator_id | binary(16) | → `dp_user` ; facultatif |
 | site_id | binary(16) | → `dp_site` |
 
+### `dp_category`
+
+| Colonne | Type | Remarque |
+|---|---|---|
+| id | binary(16) |  |
+| created | datetime |  |
+| updated | datetime |  |
+| label | varchar(80) |  |
+| slug | varchar(80) | unique |
+| sort_order | int |  |
+| active | tinyint |  |
+| traces | json |  |
+| created_by_site_id | binary(16) | → `dp_site` ; facultatif |
+
 ### `dp_product`
 
 | Colonne | Type | Remarque |
@@ -568,30 +588,35 @@ Les noms ci-dessus (§ 2 et 3) sont ceux de la conception, en français. Le code
 | updated | datetime |  |
 | name | varchar(120) |  |
 | format | varchar(80) | facultatif |
-| category | varchar(20) |  |
+| category_id | binary(16) | → `dp_category` |
 | units_per_crate | int |  |
 | deposit | tinyint |  |
 | barcode | varchar(50) | facultatif |
 | color | varchar(7) | facultatif |
 | text_color | varchar(7) | facultatif |
 | abbreviation | varchar(4) | facultatif |
+| image | varchar(255) | facultatif |
 | active | tinyint |  |
 | version | int |  |
 | deleted_at | datetime | facultatif |
-| site_id | binary(16) | → `dp_site` ; facultatif |
+| created_by_site_id | binary(16) | → `dp_site` ; facultatif |
 
-### `dp_product_price`
+### `dp_site_product`
 
 | Colonne | Type | Remarque |
 |---|---|---|
 | id | binary(16) |  |
 | created | datetime |  |
 | updated | datetime |  |
-| purchase_price | int |  |
-| sale_price | int |  |
-| valid_from | datetime |  |
+| custom_name | varchar(120) | facultatif |
+| sale_price, purchase_price | int | par casier |
+| full_crates, empty_crates | int | cache du journal |
+| alert_threshold | int |  |
+| sort_order | int |  |
+| active | tinyint |  |
+| traces | json |  |
+| version | int |  |
 | product_id | binary(16) | → `dp_product` |
-| entered_by_id | binary(16) | → `dp_user` ; facultatif |
 | site_id | binary(16) | → `dp_site` |
 
 ### `dp_purchase_receipt`
@@ -634,7 +659,7 @@ Les noms ci-dessus (§ 2 et 3) sont ceux de la conception, en français. Le code
 | discrepancy | int | facultatif |
 | unit_purchase_price | int |  |
 | receipt_id | binary(16) | → `dp_purchase_receipt` |
-| product_id | binary(16) | → `dp_product` |
+| site_product_id | binary(16) | → `dp_site_product` |
 
 ### `dp_refresh_token`
 
@@ -685,7 +710,7 @@ Les noms ci-dessus (§ 2 et 3) sont ceux de la conception, en français. Le code
 | unit_purchase_price | int |  |
 | returned_empty | int |  |
 | sale_id | binary(16) | → `dp_sale` |
-| product_id | binary(16) | → `dp_product` |
+| site_product_id | binary(16) | → `dp_site_product` |
 
 ### `dp_scheduled_task`
 
@@ -732,19 +757,6 @@ Les noms ci-dessus (§ 2 et 3) sont ceux de la conception, en français. Le code
 | status | varchar(20) |  |
 | country_id | binary(16) | → `dp_country` ; facultatif |
 
-### `dp_stock`
-
-| Colonne | Type | Remarque |
-|---|---|---|
-| id | binary(16) |  |
-| created | datetime |  |
-| updated | datetime |  |
-| full_crates | int |  |
-| empty_crates | int |  |
-| alert_threshold | int |  |
-| product_id | binary(16) | → `dp_product` |
-| site_id | binary(16) | → `dp_site` |
-
 ### `dp_stock_count`
 
 | Colonne | Type | Remarque |
@@ -781,7 +793,7 @@ Les noms ci-dessus (§ 2 et 3) sont ceux de la conception, en français. Le code
 | discrepancy_value | int | facultatif |
 | reason | varchar(20) | facultatif |
 | stock_count_id | binary(16) | → `dp_stock_count` |
-| product_id | binary(16) | → `dp_product` |
+| site_product_id | binary(16) | → `dp_site_product` |
 
 ### `dp_stock_movement`
 
@@ -799,7 +811,7 @@ Les noms ci-dessus (§ 2 et 3) sont ceux de la conception, en français. Le code
 | video_url | varchar(255) | facultatif |
 | occurred_at | datetime |  |
 | received_at | datetime |  |
-| product_id | binary(16) | → `dp_product` |
+| site_product_id | binary(16) | → `dp_site_product` |
 | user_id | binary(16) | → `dp_user` ; facultatif |
 | device_id | binary(16) | → `dp_device` ; facultatif |
 | impersonator_id | binary(16) | → `dp_user` ; facultatif |
@@ -891,7 +903,7 @@ La PWA garde une copie locale dans **IndexedDB** (via `idb-keyval` et le cache p
 
 | Magasin IndexedDB | Contenu | Mise à jour |
 |---|---|---|
-| `referentiel` | dépôt, produits, prix courants, clients et leurs soldes, fournisseurs, utilisateurs de l'appareil (avec PIN haché) | téléchargé à la connexion, puis en **différentiel** (`?modifie_le[after]=<dernière synchro>`) |
+| `referentiel` | dépôt, catalogue du site (produits, prix, stock), catégories, clients et leurs soldes, fournisseurs, utilisateurs de l'appareil (avec PIN haché) | téléchargé à la connexion, puis en **différentiel** (`?modifie_le[after]=<dernière synchro>`) |
 | `stock` | pleins et vides par produit | recalculé localement : dernier stock serveur + opérations locales non envoyées |
 | `file_envoi` | opérations créées hors ligne (ventes, paiements, comptages, clôtures), dans l'ordre | vidée au retour du réseau |
 | `brouillons` | ticket ou inventaire en cours | survit à une fermeture de l'application |
@@ -942,9 +954,9 @@ Toute session d'impersonation (le jeton emprunté n'est jamais gardé dans le t�
 
 | Ressource API | Table | Particularité |
 |---|---|---|
-| `GET /produits`, `/clients`, `/prix_produits` | référentiel | filtre `modifie_le[after]` pour la synchro différentielle |
+| `GET /site_products`, `/categories`, `/clients`, `/suppliers` | référentiel | filtre `updated[after]` pour la synchro différentielle |
 | `POST /sync` | `operation_sync` puis tables d'opérations | opération personnalisée (State Processor) ; traite un lot dans l'ordre, une transaction par opération |
-| `GET /stocks` | `stock` | lecture seule ; magasinier : sans valeurs financières (groupes de sérialisation) |
+| `GET /site_products` | `dp_site_product` | lecture seule ; prix d'achat, stock et seuil jamais renvoyés au vendeur ni au magasinier |
 | `POST /ventes` | `vente` | utilisée en ligne ; même processeur que `/sync` |
 | `PATCH /inventaires/{id}/valider` | `inventaire` | gérant ou propriétaire uniquement |
 | `GET /rapports/ventes?periode=` | requêtes sur `ligne_vente`, `mouvement_stock` | ressource sans entité (State Provider) |

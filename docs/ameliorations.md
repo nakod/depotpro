@@ -15,7 +15,7 @@ Points relevés en revue, à corriger plus tard (pas urgents). Chaque point indi
 | 7 | « Approvisionnement » devient « Achats » : liste des achats, bouton « Nouvel achat » en haut à droite | À faire |
 | 8 | « Ventes » : liste des ventes, bouton « Nouvelle vente » (choix des produits, puis paiements) | À faire |
 | 9 | Maquettes des pages « Nouvelle vente » et « Nouvel achat » à partir de captures d'écran | Maquettes faites (`docs/template/`), à valider |
-| 10 | Catalogue simplifié : produit générique + catalogue par site (`dp_site_product`), prix et stock par site, catégories en table (`dp_category`) | Décidé le 4 décembre 2026, à faire |
+| 10 | Catalogue simplifié : produit générique + catalogue par site (`dp_site_product`), prix et stock par site, catégories en table (`dp_category`) | Fait (lot 1) ; fusion Super-admin à faire |
 | 11 | Vente et caisse : le caissier ouvre sa caisse avant de vendre ; le gérant (et plus) vend directement, sans caisse | Décidé le 4 décembre 2026, à faire |
 | 12 | Menu latéral simplifié : un mot par entrée, sans sections, réglages dans le menu profil | Décidé le 4 décembre 2026, à faire |
 | 13 | Personnes sur plusieurs sites : sites cochés à la création, « Tous les sites », numéro déjà connu, réaffectation | Décidé le 4 décembre 2026, à faire |
@@ -27,7 +27,7 @@ Points relevés en revue, à corriger plus tard (pas urgents). Chaque point indi
 | 19 | Inventaire : validation par le propriétaire seul dans un petit dépôt | À décider |
 | 20 | Consigne par produit (question terrain) | À vérifier sur le terrain |
 | 21 | Inventaire : stock attendu à l'heure du comptage, complet ou partiel, recomptage, zones | Proposé le 4 décembre 2026, maquettes faites |
-| 22 | **Implémentation des nouvelles interfaces** (`docs/template/`) : cahier de réalisation par lots, à suivre pour les points 4 à 21 | Lot 0 fait ; lots 1 à 12 à faire |
+| 22 | **Implémentation des nouvelles interfaces** (`docs/template/`) : cahier de réalisation par lots, à suivre pour les points 4 à 21 | Lots 0 et 1 faits ; lots 2 à 12 à faire |
 
 ---
 
@@ -932,6 +932,8 @@ Chaque lot : serveur, puis PWA, puis tests, puis documentation (`REGLES-METIERS.
 **Lot 0 — Socle** : § 22.3.
 
 **Lot 1 — Catalogue, catégories, nouveau produit** : point 10 et § 22.4. Ensuite seulement, vente, achat et inventaire passent sur `siteProduct`.
+
+**Fait (5 décembre 2026).** `dp_product` générique, `dp_category` (4 catégories installées par la migration), `dp_site_product` avec prix/stock/seuil et `traces` ; API `/categories` et `/site_products` (ajout d'un produit existant ou introuvable, catégorie réutilisée, 409 sur doublon) ; vente, achat, inventaire et casse utilisent `siteProduct` ; composant `NewProductDrawer` branché dans Paramètres → Catalogue et prix. Reste la fusion des produits/catégories par le Super-admin.
 
 **Lot 2 — Ventes** (points 8, 11 ; maquettes `ventes.html`, `nouvelle-vente.html`) :
 

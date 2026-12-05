@@ -8,8 +8,8 @@ Statut : **étapes 1, 2 et 3 réalisées ; étape 4 reportée. Tests des étapes
 |---|---|
 | Création des compagnies | Le **Super-admin** crée la compagnie, son premier site et le compte du propriétaire. Il ajoute aussi les sites suivants. Il n'y a pas d'inscription en libre-service. |
 | Rôles « tous les sites » | Deux rôles : **OWNER** (propriétaire) et **DIRECTOR** (directeur). |
-| Données partagées entre les sites | **Produits, fournisseurs et clients** au niveau de la compagnie. Le prix de la compagnie peut être remplacé par un prix propre au site. Le **stock** est tenu par site. |
-| Catalogue (4 décembre 2026, à réaliser) | **Produit générique** pour toute la plateforme ; chaque site l'ajoute à **son catalogue** (`dp_site_product`) avec **son prix**, son stock et un historique (`traces`). Un produit introuvable est créé par le site (générique + catalogue). `dp_product_price` et `dp_stock` disparaissent. Voir `ameliorations.md` § 10. |
+| Données partagées entre les sites | **Fournisseurs et clients** au niveau de la compagnie. Les **produits sont génériques** (plateforme) ; chaque site a **son catalogue** (`dp_site_product`) avec son prix, son stock et son seuil. |
+| Catalogue (fait au lot 1, 5 décembre 2026) | **Produit générique** (`dp_product`) pour toute la plateforme ; chaque site l'ajoute à **son catalogue** (`dp_site_product`) avec **son prix**, son stock, son seuil et un historique (`traces`). Un produit introuvable est créé par le site (générique + catalogue). `dp_product_price` et `dp_stock` ont disparu. Voir `ameliorations.md` § 10. |
 | Nommage | Tables, colonnes, classes, enums et routes d'API en **anglais**. Préfixe de table **`dp_`** conservé. L'interface reste en français. |
 | Données existantes | Aucune donnée réelle. On repart d'**une seule migration initiale** en anglais et la base de dev est recréée avec les données de démo, après sauvegarde. |
 
@@ -44,8 +44,8 @@ dp_company ──< dp_site
 
 | Donnée | Niveau |
 |---|---|
-| Produits (catalogue) | Aujourd'hui : compagnie, plus le catalogue commun de la plateforme. **Cible** : produit générique (plateforme) + catalogue par site (`dp_site_product`). |
-| Prix | Aujourd'hui : prix de la compagnie (`dp_product_price.site_id` NULL), remplaçable par site. **Cible** : prix par site uniquement, dans `dp_site_product`, historique dans `traces`. |
+| Produits (catalogue) | **Fait** : produit générique (plateforme) + catalogue par site (`dp_site_product`). |
+| Prix | **Fait** : prix par site uniquement, dans `dp_site_product`, historique dans `traces`. |
 | Fournisseurs | Compagnie : une seule fiche SOBEBRA. Les jours de livraison peuvent être précisés par site. |
 | Clients | Compagnie. Chaque écriture de compte (`dp_customer_ledger_entry`) porte le `site_id`. La dette et les casiers dus se voient au total et par site. |
 | Stock, mouvements, ventes, caisse, inventaires, réceptions, appareils | Site |
@@ -91,8 +91,8 @@ Le jeton de connexion porte le **contexte actif** : `company` et `site`. Le `sit
 | dp_depot | dp_site (+ dp_company) | dp_abonnement | dp_subscription |
 | dp_utilisateur | dp_user | dp_membership | dp_membership |
 | dp_pays | dp_country | dp_support_depot | dp_support_assignment |
-| dp_produit | dp_product | dp_prix_produit | dp_product_price |
-| dp_stock | dp_stock | dp_mouvement_stock | dp_stock_movement |
+| dp_produit | dp_product (+ dp_site_product) | dp_prix_produit | supprimé (prix dans dp_site_product) |
+| dp_stock | supprimé (stock dans dp_site_product) | dp_mouvement_stock | dp_stock_movement |
 | dp_vente | dp_sale | dp_ligne_vente | dp_sale_line |
 | dp_paiement | dp_payment | dp_session_caisse | dp_cash_session |
 | dp_client | dp_customer | dp_ecriture_client | dp_customer_ledger_entry |
