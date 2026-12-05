@@ -3,7 +3,6 @@
 namespace App\Dto;
 
 use App\Entity\Product;
-use App\Entity\SiteProduct;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -21,7 +20,9 @@ final class CrateReturnInput
     #[Groups(['customer:action'])]
     public ?Product $product = null;
 
-    public ?SiteProduct $siteProduct = null;
+    #[Groups(['customer:action'])]
+    #[Assert\Length(max: 255)]
+    public ?string $siteProduct = null;
 
     #[Groups(['customer:action'])]
     public ?\DateTimeImmutable $occurredAt = null;

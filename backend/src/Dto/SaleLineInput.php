@@ -3,16 +3,16 @@
 namespace App\Dto;
 
 use App\Entity\Product;
-use App\Entity\SiteProduct;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class SaleLineInput
 {
-    #[Assert\NotNull]
+    #[Assert\Expression('this.product !== null or this.siteProduct !== null', message: 'Choisissez un produit.')]
     public ?Product $product = null;
 
-    /** Fiche du catalogue du site (nouvelle API) ; `product` reste accepté. */
-    public ?SiteProduct $siteProduct = null;
+    /** IRI de la fiche du catalogue du site ; `product` reste accepté pour les anciens écrans. */
+    #[Assert\Length(max: 255)]
+    public ?string $siteProduct = null;
 
     #[Assert\Positive(message: 'La quantité doit être positive.')]
     public int $quantity = 0;

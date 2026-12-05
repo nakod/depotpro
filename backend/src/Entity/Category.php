@@ -64,12 +64,12 @@ class Category extends BaseEntity
 
     #[ORM\ManyToOne(targetEntity: Site::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
-    #[Groups(['category:read'])]
+    #[Groups(['admin:read'])]
     private ?Site $createdBySite = null;
 
     /** Journal des créations et modifications (jamais envoyé par l'appareil). */
     #[ORM\Column(type: Types::JSON)]
-    #[Groups(['category:read'])]
+    #[Groups(['admin:read'])]
     private array $traces = [];
 
     public function getLabel(): ?string

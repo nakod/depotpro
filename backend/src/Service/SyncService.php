@@ -26,6 +26,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Serializer\Exception\ExceptionInterface as SerializerException;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -203,6 +204,9 @@ class SyncService
 
     private function retour(array $payload): string
     {
+        if (empty($payload['product']) && empty($payload['siteProduct'])) {
+            throw new UnprocessableEntityHttpException('Choisissez le produit des casiers rendus.');
+        }
         $customer = $this->denormalizer->denormalize($payload['customer'] ?? null, Customer::class, 'json');
         unset($payload['customer']);
         $in = $this->entree($payload, CrateReturnInput::class);

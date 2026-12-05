@@ -14,6 +14,7 @@ use App\Repository\SiteProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Catalogue d'un site (point 10) : résolution produit générique → fiche du
@@ -33,17 +34,20 @@ class SiteProductService
     }
 
     /** Fiche du site pour un produit générique, ou erreur si le produit n'est pas au catalogue. */
-    public function resoudre(Site $site, ?Product $product = null, ?SiteProduct $siteProduct = null): SiteProduct
+    public function resoudre(Site $site, ?Product $product = null, ?string $siteProductIri = null): SiteProduct
     {
-        if (null !== $siteProduct) {
-            if (!$siteProduct->getSite()?->getId()->equals($site->getId())) {
-                throw new UnprocessableEntityHttpException('Produit absent du catalogue de ce site.');
-            }
-            if (!$siteProduct->isActive() || null === $siteProduct->getProduct() || $siteProduct->getProduct()?->isSupprime()) {
+        if (null !== $siteProductIri && '' !== trim($siteProductIri)) {
+            $id = basename($siteProductIri);
+            $fiche = Uuid::isValid($id) ? $this->catalogue->find(Uuid::fromString($id)) : null;
+            if (null === $fiche
+                || !$fiche->getSite()?->getId()->equals($site->getId())
+                || !$fiche->isActive()
+                || null === $fiche->getProduct()
+                || $fiche->getProduct()?->isSupprime()) {
                 throw new UnprocessableEntityHttpException('Produit absent du catalogue de ce site.');
             }
 
-            return $siteProduct;
+            return $fiche;
         }
         if (null === $product || $product->isSupprime()) {
             throw new UnprocessableEntityHttpException('Produit inconnu.');

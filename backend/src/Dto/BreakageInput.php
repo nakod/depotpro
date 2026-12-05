@@ -3,7 +3,6 @@
 namespace App\Dto;
 
 use App\Entity\Product;
-use App\Entity\SiteProduct;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class BreakageInput
@@ -12,10 +11,11 @@ final class BreakageInput
     #[Assert\Uuid]
     public ?string $id = null;
 
-    #[Assert\NotNull]
+    #[Assert\Expression('this.product !== null or this.siteProduct !== null', message: 'Choisissez un produit.')]
     public ?Product $product = null;
 
-    public ?SiteProduct $siteProduct = null;
+    #[Assert\Length(max: 255)]
+    public ?string $siteProduct = null;
 
     /** Casiers pleins cassés. */
     #[Assert\PositiveOrZero]

@@ -120,7 +120,7 @@ class Product extends BaseEntity implements SoftDeletableInterface
     /** Site qui a créé le produit (null = Super-admin). */
     #[ORM\ManyToOne(targetEntity: Site::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
-    #[Groups(['product:read'])]
+    #[Groups(['admin:read'])]
     private ?Site $createdBySite = null;
 
     public function getName(): ?string
