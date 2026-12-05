@@ -82,6 +82,7 @@ class ReceptionTest extends AppApiTestCase
         self::assertSame([275, 80], $this->stock('Castel'));
         self::assertSame(2, $this->compter('dp_supplier_payment'));
         self::assertSame(3, $this->compter('dp_supplier_ledger_entry'));
+        self::assertSame($achat['totalAmount'], (int) $this->em()->getConnection()->fetchOne("SELECT amount FROM dp_supplier_ledger_entry WHERE type = 'purchase'"));
         self::assertSame(0, (int) $this->em()->getConnection()->fetchOne('SELECT SUM(amount) FROM dp_supplier_ledger_entry'));
 
         $fournisseur = $gerant->request('GET', $this->iri('suppliers', $this->data->sobebra))->toArray();
@@ -109,6 +110,9 @@ class ReceptionTest extends AppApiTestCase
             'purchaseReceipt' => $achat['@id'],
         ]]);
         self::assertResponseStatusCodeSame(201, $paiement->getContent(false));
+        $paye = $paiement->toArray();
+        $ref = is_array($paye['purchaseReceipt'] ?? null) ? $paye['purchaseReceipt']['@id'] : ($paye['purchaseReceipt'] ?? null);
+        self::assertSame($achat['@id'], $ref);
         // Un second paiement ne peut pas dépasser le reste dû sur l'achat.
         $gerant->request('POST', '/api/supplier_payments', ['json' => [
             'supplier' => $this->iri('suppliers', $this->data->sobebra), 'mode' => 'cash', 'amount' => 40000,
@@ -149,6 +153,139 @@ class ReceptionTest extends AppApiTestCase
         $vu = $gerant->request('GET', '/api/suppliers')->toArray()['member'];
         $sobebra = array_values(array_filter($vu, static fn ($s) => 'SOBEBRA' === $s['name']))[0];
         self::assertSame(5 * 6450, $sobebra['balance']);
+    }
+
+    public function testPrixAchatDuMagasinierIgnore(): void
+    {
+        $mag = $this->login(TestData::MAGASINIER);
+        $r = $mag->request('POST', '/api/purchase_receipts', ['json' => [
+            'supplier' => $this->iri('suppliers', $this->data->sobebra),
+            'returnedEmpty' => 5,
+            'lines' => [['product' => $this->product('Castel'), 'quantity' => 5, 'purchasePrice' => 1]],
+        ]]);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame('counted', $r->toArray()['status']);
+        self::assertSame([265, 88], $this->stock('Castel'));
+
+        $this->login(TestData::GERANT)->request('POST', $r->toArray()['@id'].'/validate', ['json' => ['invoicedQuantities' => []]]);
+        self::assertResponseIsSuccessful();
+        $g = $this->login(TestData::GERANT)->request('GET', $r->toArray()['@id'])->toArray();
+        self::assertSame(5 * 6450, $g['totalAmount']);
+        self::assertSame(6450, $g['lines'][0]['unitPurchasePrice']);
+    }
+
+    public function testReglementTropPayeAnnuleToutAchat(): void
+    {
+        $gerant = $this->login(TestData::GERANT);
+        $gerant->request('POST', '/api/purchase_receipts', ['json' => [
+            'supplier' => $this->iri('suppliers', $this->data->sobebra),
+            'returnedEmpty' => 10,
+            'lines' => [['product' => $this->product('Castel'), 'quantity' => 10]],
+            'payments' => [['mode' => 'cash', 'amount' => 30000], ['mode' => 'mtn_momo', 'amount' => 40000]],
+        ]]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(0, $this->compter('dp_purchase_receipt'));
+        self::assertSame(0, $this->compter('dp_supplier_payment'));
+        self::assertSame(0, $this->compter('dp_supplier_ledger_entry'));
+        self::assertSame([265, 88], $this->stock('Castel'));
+    }
+
+    public function testReglesPaiementFournisseur(): void
+    {
+        $gerant = $this->login(TestData::GERANT);
+        $achat = $gerant->request('POST', '/api/purchase_receipts', ['json' => [
+            'supplier' => $this->iri('suppliers', $this->data->sobebra),
+            'returnedEmpty' => 10,
+            'lines' => [['product' => $this->product('Castel'), 'quantity' => 10]],
+        ]])->toArray();
+        $fournisseur = $this->iri('suppliers', $this->data->sobebra);
+
+        $gerant->request('POST', '/api/supplier_payments', ['json' => ['supplier' => $fournisseur, 'mode' => 'credit', 'amount' => 1000]]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(0, $this->compter('dp_cash_session'));
+        self::assertSame(0, $this->compter('dp_supplier_payment'));
+
+        $mag = $this->login(TestData::MAGASINIER);
+        $compte = $mag->request('POST', '/api/purchase_receipts', ['json' => [
+            'supplier' => $fournisseur, 'returnedEmpty' => 5, 'lines' => [['product' => $this->product('Castel'), 'quantity' => 5]],
+        ]])->toArray();
+        $gerant = $this->login(TestData::GERANT);
+        $gerant->request('POST', '/api/supplier_payments', ['json' => [
+            'supplier' => $fournisseur, 'purchaseReceipt' => $compte['@id'], 'mode' => 'cash', 'amount' => 1000,
+        ]]);
+        self::assertResponseStatusCodeSame(422);
+
+        $autre = (new \App\Entity\Company())->setName('Autre compagnie');
+        $fournisseurAutre = (new \App\Entity\Supplier())->setName('Autre fournisseur')->setCompany($autre);
+        $this->em()->persist($autre);
+        $this->em()->persist($fournisseurAutre);
+        $this->em()->flush();
+        $gerant->request('POST', '/api/supplier_payments', ['json' => [
+            'supplier' => $this->iri('suppliers', $fournisseurAutre), 'mode' => 'cash', 'amount' => 1000,
+        ]]);
+        self::assertResponseStatusCodeSame(422, $gerant->getResponse()->getContent(false));
+
+        $r = $gerant->request('POST', '/api/supplier_payments', ['json' => [
+            'supplier' => $fournisseur, 'purchaseReceipt' => $achat['@id'], 'mode' => 'cash', 'amount' => 1000,
+        ]]);
+        self::assertResponseStatusCodeSame(201, $r->getContent(false));
+        self::assertSame(0, $this->compter('dp_payment'));
+        self::assertSame(0, $this->compter('dp_cash_session'));
+    }
+
+    public function testSoldeFournisseurSepareParSite(): void
+    {
+        $a = $this->login(TestData::GERANT);
+        $a->request('POST', '/api/purchase_receipts', ['json' => [
+            'supplier' => $this->iri('suppliers', $this->data->sobebra), 'returnedEmpty' => 5,
+            'lines' => [['product' => $this->product('Castel'), 'quantity' => 5]],
+        ]]);
+        self::assertResponseStatusCodeSame(201);
+
+        $b = $this->login(TestData::GERANT_B, ['site' => $this->data->depotB->getId()->toRfc4122()]);
+        $b->request('POST', '/api/purchase_receipts', ['json' => [
+            'supplier' => $this->iri('suppliers', $this->data->sobebra), 'returnedEmpty' => 10,
+            'lines' => [['siteProduct' => $this->siteProduct('Castel', $this->data->depotB), 'quantity' => 10]],
+        ]]);
+        self::assertResponseStatusCodeSame(201, $b->getResponse()->getContent(false));
+
+        $lire = function (string $tel, string $site): int {
+            $client = $this->login($tel, ['site' => $site]);
+            $liste = $client->request('GET', '/api/suppliers')->toArray()['member'];
+
+            return array_values(array_filter($liste, static fn ($s) => 'SOBEBRA' === $s['name']))[0]['balance'];
+        };
+        $siteA = $this->data->depotA->getId()->toRfc4122();
+        $siteB = $this->data->depotB->getId()->toRfc4122();
+        self::assertSame(5 * 6450, $lire(TestData::GERANT, $siteA));
+        self::assertSame(10 * 6450, $lire(TestData::GERANT_B, $siteB));
+        $this->login(TestData::GERANT)->request('POST', '/api/supplier_payments', ['json' => [
+            'supplier' => $this->iri('suppliers', $this->data->sobebra), 'mode' => 'cash', 'amount' => 10000,
+        ]]);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(5 * 6450 - 10000, $lire(TestData::GERANT, $siteA));
+        self::assertSame(10 * 6450, $lire(TestData::GERANT_B, $siteB));
+    }
+
+    public function testAchatGerantHorsLigneParSync(): void
+    {
+        $gerant = $this->login(TestData::GERANT);
+        $operation = [
+            'id' => (string) \Symfony\Component\Uid\Uuid::v7(),
+            'type' => 'purchase.create',
+            'occurredAt' => (new \DateTimeImmutable('-1 hour'))->format(\DATE_ATOM),
+            'payload' => [
+                'id' => (string) \Symfony\Component\Uid\Uuid::v7(),
+                'supplier' => $this->iri('suppliers', $this->data->sobebra),
+                'returnedEmpty' => 5,
+                'lines' => [['product' => $this->product('Castel'), 'quantity' => 5, 'purchasePrice' => 6500]],
+            ],
+        ];
+        $r = $gerant->request('POST', '/api/sync', ['json' => ['operations' => [$operation]]])->toArray()['results'];
+        self::assertSame('applied', $r[0]['status'], json_encode($r));
+        self::assertSame(1, $this->compter('dp_purchase_receipt', "status = 'validated'"));
+        self::assertSame([270, 83], $this->stock('Castel'));
+        self::assertSame(1, $this->compter('dp_supplier_ledger_entry', "type = 'purchase'"));
     }
 
     public function testValidationReserveeAuGerant(): void

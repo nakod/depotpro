@@ -102,7 +102,7 @@ Ce document liste les règles **vérifiées par le code** (et couvertes par les 
 ## 8. Réception fournisseur
 
 - Le magasinier compte **à l'aveugle** : les quantités facturées, écarts et montants ne lui sont jamais renvoyés. Son `POST /purchase_receipts` crée un achat « compté ».
-- Le gérant peut saisir l'achat, les quantités facturées, les prix d'achat et les règlements en **une seule requête** : l'achat est validé immédiatement, dans la même transaction. Il peut aussi valider ensuite un achat compté par le magasinier.
+- Le gérant peut saisir l'achat, les quantités facturées, les prix d'achat et les règlements en **une seule requête** : l'achat est validé immédiatement, dans la même transaction. Il peut aussi valider ensuite un achat compté par le magasinier. Hors ligne, cette même opération passe par `/api/sync` avec le type `purchase.create`.
 - Le stock ne bouge qu'à la **validation** : pleins comptés +, vides rendus au chauffeur −.
 - Écart = compté − facturé ; alerte « écart de réception » s'il y en a un.
 - Montant = Σ facturé × prix d'achat courant ; consigne due = (casiers consignés reçus − vides rendus) × consigne.

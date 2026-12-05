@@ -6134,11 +6134,8 @@ export interface components {
          *     mode, avec référence mobile money ou virement facultative.
          */
         "SupplierPayment.SupplierPaymentInput": {
-            /**
-             * Format: iri-reference
-             * @example https://example.com/
-             */
-            supplier: string | null;
+            /** @description IRI du fournisseur (résolu par SupplierLedgerService : 422 si inconnu). */
+            supplier?: string | null;
             /**
              * Format: iri-reference
              * @example https://example.com/

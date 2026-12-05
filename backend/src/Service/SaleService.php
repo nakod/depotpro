@@ -243,8 +243,15 @@ class SaleService
                     $out['_references'][$p->mode->value] = $p->externalReference;
                 }
             }
-            if ($somme !== $total) {
+            if ($somme < $total) {
                 throw new UnprocessableEntityHttpException(\sprintf('La somme des paiements (%s) ne correspond pas au total (%s).', Base::fcfa($somme), Base::fcfa($total)));
+            }
+            $excedent = $somme - $total;
+            if ($excedent > 0) {
+                if (($out['cash'] ?? 0) < $excedent) {
+                    throw new UnprocessableEntityHttpException(\sprintf('La somme des paiements (%s) dépasse le total (%s) : seules les espèces peuvent dépasser.', Base::fcfa($somme), Base::fcfa($total)));
+                }
+                $out['cash'] -= $excedent;
             }
 
             return $out;

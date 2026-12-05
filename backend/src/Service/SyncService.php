@@ -153,6 +153,7 @@ class SyncService
             'payment.create' => $this->exiger('ROLE_SELLER', fn () => $this->operations->encaisser($this->entree($payload, PaymentInput::class))->getId()->toRfc4122()),
             'breakage.declare' => $this->exiger('ROLE_STOREKEEPER', fn () => $this->operations->casse($this->entree($payload, BreakageInput::class))->getId()->toRfc4122()),
             'receipt.count' => $this->exiger('ROLE_STOREKEEPER', fn () => $this->receptions->compter($this->entree($payload, PurchaseReceiptInput::class))->getId()->toRfc4122()),
+            'purchase.create' => $this->exiger('ROLE_MANAGER', fn () => $this->receptions->creerEtValider($this->entree($payload, PurchaseReceiptInput::class))->getId()->toRfc4122()),
             'stock_count.count' => $this->exiger('ROLE_STOREKEEPER', fn () => $this->inventaires->compter($this->entree($payload, StockCountInput::class))->getId()->toRfc4122()),
             'cash.open' => $this->exiger('ROLE_SELLER', function () use ($payload) {
                 $in = $this->entree($payload, CashOpenInput::class);

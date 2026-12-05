@@ -91,6 +91,7 @@ class ReportService
                 'bySite' => \count($sites) > 1 ? $this->parSite($sites, $debut, $fin) : [],
                 'todaySales' => $jourVentes,
                 'todayPaymentMethods' => $this->modes($sites, $debut, $fin),
+                'outsideCash' => $this->horsCaisse($sites, $debut, $fin),
                 'last7Days' => $evolution,
                 'totalFullCrates' => (int) $stock['fullCrates'],
                 'emptyAtSite' => (int) $stock['emptyCrates'],
@@ -220,19 +221,7 @@ class ReportService
                 ->andWhere('a.occurredAt >= :debut AND a.occurredAt < :fin')->setParameter('debut', $debut)->setParameter('fin', $fin)
                 ->getQuery()->getSingleScalarResult();
 
-            $horsCaisse = [];
-            foreach ($this->em->createQueryBuilder()
-                ->select("CONCAT(COALESCE(u.firstName, ''), ' ', u.name) AS seller, p.mode AS mode, SUM(p.amount) AS total")
-                ->from(Payment::class, 'p')->join('p.sale', 'v')->join('p.user', 'u')
-                ->andWhere('v.site = :site')->setParameter('site', $site->getId(), 'uuid')
-                ->andWhere('p.cashSession IS NULL')
-                ->andWhere('p.status = :valid')->setParameter('valid', PaymentStatus::VALID->value)
-                ->andWhere('p.mode != :credit')->setParameter('credit', \App\Enum\PaymentMethod::CREDIT->value)
-                ->andWhere('p.occurredAt >= :debut AND p.occurredAt < :fin')->setParameter('debut', $debut)->setParameter('fin', $fin)
-                ->groupBy('u.id, u.firstName, u.name, p.mode')->orderBy('total', 'DESC')
-                ->getQuery()->getArrayResult() as $r) {
-                $horsCaisse[] = ['seller' => trim($r['seller']), 'mode' => $r['mode'] instanceof \BackedEnum ? $r['mode']->value : (string) $r['mode'], 'amount' => (int) $r['total']];
-            }
+            $horsCaisse = $this->horsCaisse([$site], $debut, $fin);
 
             return [
                 'revenue' => $t['revenue'], 'sales' => $t['saleCount'], 'crates' => $t['crates'],
@@ -298,6 +287,26 @@ class ReportService
             ->groupBy('p.mode')->getQuery()->getArrayResult() as $r) {
             $mode = $r['mode'] instanceof \BackedEnum ? $r['mode']->value : (string) $r['mode'];
             $out[$mode] = (int) $r['total'];
+        }
+
+        return $out;
+    }
+
+    /** Encaissements sans caisse, par personne et par mode (ventes du gérant et plus). */
+    private function horsCaisse(array $sites, \DateTimeImmutable $debut, \DateTimeImmutable $fin): array
+    {
+        $out = [];
+        $qb = $this->em->createQueryBuilder()
+            ->select("CONCAT(COALESCE(u.firstName, ''), ' ', u.name) AS seller, p.mode AS mode, SUM(p.amount) AS total")
+            ->from(Payment::class, 'p')->join('p.sale', 'v')->join('p.user', 'u')
+            ->andWhere('v.site IN (:sites)')->setParameter('sites', $this->ids($sites))
+            ->andWhere('p.cashSession IS NULL')
+            ->andWhere('p.status = :valid')->setParameter('valid', PaymentStatus::VALID->value)
+            ->andWhere('p.mode != :credit')->setParameter('credit', \App\Enum\PaymentMethod::CREDIT->value)
+            ->andWhere('p.occurredAt >= :debut AND p.occurredAt < :fin')->setParameter('debut', $debut)->setParameter('fin', $fin)
+            ->groupBy('u.id, u.firstName, u.name, p.mode')->orderBy('total', 'DESC');
+        foreach ($qb->getQuery()->getArrayResult() as $r) {
+            $out[] = ['seller' => trim($r['seller']), 'mode' => $r['mode'] instanceof \BackedEnum ? $r['mode']->value : (string) $r['mode'], 'amount' => (int) $r['total']];
         }
 
         return $out;

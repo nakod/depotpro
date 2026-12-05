@@ -75,6 +75,14 @@ describe('PaymentRows', () => {
     expect(avecRef.valide).toBe(true);
   });
 
+  it('désactive « Le reste » quand plus rien ne manque', () => {
+    const plein = { variante: 'vente' as const, total: 10000, montants: { cash: '10000' }, onMontant: vi.fn(), credit: { comptoir: true, doit: 0, plafond: 0, peutDepasser: false, motif: '' } };
+    const { container, rerender } = render(<PaymentRows {...plein} />);
+    expect((container.querySelector('[data-rest]') as HTMLButtonElement).disabled).toBe(true);
+    rerender(<PaymentRows {...plein} montants={{ cash: '4000' }} />);
+    expect((container.querySelector('[data-rest]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it('bloque le crédit au-delà du plafond : caissier bloqué, gérant avec motif de 5 caractères', () => {
     const caissier = etatPaiement({ variante: 'vente', total: 10000, montants: { cash: '8000', credit: '2000' }, credit: { comptoir: false, doit: 9000, plafond: 10000, peutDepasser: false, motif: '' } });
     expect(caissier.creditAccepte).toBe(false);

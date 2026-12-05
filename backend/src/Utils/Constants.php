@@ -20,6 +20,7 @@ final class Constants
         'payment.create',
         'breakage.declare',
         'receipt.count',
+        'purchase.create',
         'stock_count.count',
         'cash.open',
         'cash.close',

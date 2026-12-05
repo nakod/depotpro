@@ -7,7 +7,7 @@ import type { TableauDeBord as TDB } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { useToast } from '@/components/Toast';
 import { Badge, Chargement, Dot, Erreur, Gauge, Head, Kpi, PayBadge } from '@/components/ui';
-import { fcfa, nb } from '@/lib/format';
+import { fcfa, MODES_PAIEMENT, nb } from '@/lib/format';
 import { Icon } from '@/theme/icons';
 import { AsyncButton } from '@/components/AsyncButton';
 
@@ -75,6 +75,14 @@ export function TableauDeBord({ consolide = false, company, siteConsulte, titre,
             <Kpi label="Emballages vides" icon="box" tone="t-amber" value={nb(data.emptyAtSite)} note={`+ ${nb(data.emptyAtCustomers)} chez les clients`} />
             <Kpi label="Créances clients" icon="users" tone="t-red" value={fcfa(data.receivables)} note={`${data.customersOverLimit} client(s) au-delà du plafond`} />
           </div>
+          {data.outsideCash?.length ? (
+            <section className="card">
+              <div className="card-h"><div><h2>Encaissé hors caisse</h2><p className="sub">Ventes du gérant et plus, sans caisse caissier</p></div></div>
+              <div className="rows">
+                {data.outsideCash.map((l) => <div className="row" key={`${l.seller}-${l.mode}`}><span>{l.seller} · {MODES_PAIEMENT[l.mode] ?? l.mode}</span><b>{fcfa(l.amount)}</b></div>)}
+              </div>
+            </section>
+          ) : null}
           {data.bySite.length > 0 ? (
             <section className="card">
               <div className="card-h"><div><h2>Par site · aujourd'hui</h2><p className="sub">{lectureSeule ? 'Consultation seule' : 'Entrez dans un site pour vendre, réceptionner, compter ou tenir la caisse'}</p></div></div>

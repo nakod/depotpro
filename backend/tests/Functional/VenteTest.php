@@ -224,6 +224,127 @@ class VenteTest extends AppApiTestCase
         self::assertSame(1, $parVendeur['totalItems']);
     }
 
+    public function testDirecteurEtProprietaireSansCaisse(): void
+    {
+        $directeur = (new \App\Entity\User())
+            ->setName('Directeur')->setPhone('+22997000008')->setRoles([])
+            ->setPassword(password_hash(TestData::CODE, \PASSWORD_BCRYPT, ['cost' => 4]))
+            ->setPinHash(password_hash(TestData::CODE, \PASSWORD_BCRYPT, ['cost' => 4]))
+            ->setShift(\App\Enum\Shift::EVENING);
+        $this->em()->persist($directeur);
+        $this->em()->persist(new \App\Entity\Membership($directeur, $this->data->company, \App\Enum\MemberRole::DIRECTOR, null));
+        $this->em()->flush();
+
+        $site = $this->data->depotA->getId()->toRfc4122();
+        foreach ([[TestData::PROPRIO, 'propriétaire'], ['+22997000008', 'directeur']] as [$tel, $role]) {
+            $client = $this->login($tel, ['site' => $site]);
+            $r = $client->request('POST', '/api/sales', ['json' => $this->venteMaquette(['paymentMethod' => 'cash'])]);
+            self::assertResponseStatusCodeSame(201, $role.': '.$r->getContent(false));
+            self::assertNull($r->toArray()['cashSession'], $role);
+        }
+        self::assertSame(2, $this->compter('dp_sale', 'cash_session_id IS NULL'));
+    }
+
+    public function testEncaissementEspecesCaisseObligatoirePourLeCaissier(): void
+    {
+        $gerant = $this->login(TestData::GERANT);
+        $gerant->request('POST', '/api/sales', ['json' => $this->venteMaquette([
+            'customer' => $this->iri('customers', $this->data->bonCoin), 'paymentMethod' => 'credit', 'crateMode' => 'on_account',
+        ])]);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame([108000, 3], $this->soldes($this->data->bonCoin));
+        self::assertContains('ROLE_MANAGER', $gerant->request('GET', '/api/me')->toArray()['roles']);
+
+        $vendeur = $this->login(TestData::VENDEUR);
+        $vendeur->request('POST', '/api/payments', ['json' => [
+            'customer' => $this->iri('customers', $this->data->bonCoin), 'mode' => 'cash', 'amount' => 10000,
+        ]]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('caisse', $vendeur->getResponse()->getContent(false));
+
+        $gerant = $this->login(TestData::GERANT);
+        $r = $gerant->request('POST', '/api/payments', ['json' => [
+            'customer' => $this->iri('customers', $this->data->bonCoin), 'mode' => 'cash', 'amount' => 10000,
+        ]]);
+        self::assertResponseStatusCodeSame(201, $r->getContent(false));
+        self::assertNull($r->toArray()['cashSession']);
+        self::assertSame(0, $this->compter('dp_cash_session'));
+        self::assertSame(0, $this->compter('dp_payment', 'cash_session_id IS NOT NULL'));
+        self::assertSame([98000, 3], $this->soldes($this->data->bonCoin));
+    }
+
+    public function testFiltresVenteCompletsEtCloisonnementCaissier(): void
+    {
+        $v1 = $this->login(TestData::VENDEUR, ['device' => TestData::CAISSE]);
+        $this->ouvrirCaisse($v1);
+        $s1 = $v1->request('POST', '/api/sales', ['json' => $this->venteMaquette([
+            'customer' => $this->iri('customers', $this->data->bonCoin), 'paymentMethod' => 'cash',
+        ])])->toArray();
+        self::assertResponseStatusCodeSame(201);
+
+        $v2 = $this->login(TestData::VENDEUR2);
+        $this->ouvrirCaisse($v2);
+        $s2 = $v2->request('POST', '/api/sales', ['json' => $this->venteMaquette(['paymentMethod' => 'cash'])])->toArray();
+        self::assertResponseStatusCodeSame(201);
+
+        $gerant = $this->login(TestData::GERANT);
+        self::assertSame(2, $gerant->request('GET', '/api/sales', ['query' => ['status' => 'valid']])->toArray()['totalItems']);
+        self::assertSame(1, $gerant->request('GET', '/api/sales', ['query' => ['customer' => $this->iri('customers', $this->data->bonCoin)]])->toArray()['totalItems']);
+        self::assertSame(1, $gerant->request('GET', '/api/sales', ['query' => ['number' => $s1['number']]])->toArray()['totalItems']);
+        self::assertSame(2, $gerant->request('GET', '/api/sales', ['query' => ['occurredAt' => ['after' => (new \DateTimeImmutable('-1 day'))->format(\DATE_ATOM)]]])->toArray()['totalItems']);
+        self::assertSame(0, $gerant->request('GET', '/api/sales', ['query' => ['paymentMethod' => 'mtn_momo']])->toArray()['totalItems']);
+        $parV1 = $gerant->request('GET', '/api/sales', ['query' => ['seller' => $this->iri('users', $this->data->users[TestData::VENDEUR])]])->toArray();
+        self::assertSame(1, $parV1['totalItems']);
+        self::assertSame($s1['number'], $parV1['member'][0]['number']);
+
+        // Un caissier ne voit que ses ventes, même avec un filtre large.
+        $vuesParV2 = $v2->request('GET', '/api/sales?paymentMethod=cash')->toArray();
+        self::assertSame(1, $vuesParV2['totalItems']);
+        self::assertSame($s2['number'], $vuesParV2['member'][0]['number']);
+
+        $gerant->request('POST', $s2['@id'].'/cancel', ['json' => ['reason' => 'Erreur de saisie']]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(1, $gerant->request('GET', '/api/sales', ['query' => ['status' => 'cancelled']])->toArray()['totalItems']);
+    }
+
+    public function testRapportHorsCaisseParPersonneEtMode(): void
+    {
+        $gerant = $this->login(TestData::GERANT);
+        $gerant->request('POST', '/api/sales', ['json' => $this->venteMaquette([
+            'payments' => [['mode' => 'cash', 'amount' => 50000], ['mode' => 'mtn_momo', 'amount' => 68800, 'externalReference' => 'MP-HORS-CAISSE']],
+        ])]);
+        self::assertResponseStatusCodeSame(201);
+        $resume = static::getContainer()->get(\App\Service\ReportService::class)->resumeJour($this->data->depotA, new \DateTimeImmutable('today'));
+        self::assertCount(2, $resume['outsideCash']);
+        $parMode = array_column($resume['outsideCash'], 'amount', 'mode');
+        self::assertSame(50000, $parMode['cash']);
+        self::assertSame(68800, $parMode['mtn_momo']);
+        self::assertSame('Test Kpadonou', $resume['outsideCash'][0]['seller']);
+
+        $tdb = static::getContainer()->get(\App\Service\ReportService::class)->tableauDeBord([$this->data->depotA], new \DateTimeImmutable('today'));
+        self::assertCount(2, $tdb['outsideCash']);
+        self::assertSame(50000, array_column($tdb['outsideCash'], 'amount', 'mode')['cash']);
+    }
+
+    public function testEspecesPeuventDepasserEtMonnaieNonEnregistree(): void
+    {
+        $vendeur = $this->login(TestData::VENDEUR);
+        $this->ouvrirCaisse($vendeur);
+        $r = $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette([
+            'payments' => [['mode' => 'cash', 'amount' => 130000]],
+        ])]);
+        self::assertResponseStatusCodeSame(201, $r->getContent(false));
+        self::assertSame(118800, $r->toArray()['total']);
+        $paiement = $vendeur->request('GET', '/api/payments/'.$r->toArray()['payments'][0]['id'])->toArray();
+        self::assertSame(118800, $paiement['amount']);
+        self::assertSame(118800, $vendeur->request('GET', '/api/cash_sessions/current')->toArray()['expectedCash']);
+
+        $vendeur->request('POST', '/api/sales', ['json' => $this->venteMaquette([
+            'payments' => [['mode' => 'mtn_momo', 'amount' => 130000, 'externalReference' => 'MP-OVER']],
+        ])]);
+        self::assertResponseStatusCodeSame(422);
+    }
+
     public function testTicketPdf(): void
     {
         $vendeur = $this->login(TestData::VENDEUR, ['device' => TestData::CAISSE]);

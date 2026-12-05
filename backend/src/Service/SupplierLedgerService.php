@@ -43,7 +43,14 @@ class SupplierLedgerService
     public function enregistrerPaiement(SupplierPaymentInput $in): SupplierPayment
     {
         $site = $this->context->requireDepot();
-        $supplier = $in->supplier;
+        $supplier = null;
+        if (null !== $in->supplier && '' !== trim($in->supplier)) {
+            try {
+                $supplier = $this->em->find(Supplier::class, \Symfony\Component\Uid\Uuid::fromString(basename(trim($in->supplier))));
+            } catch (\InvalidArgumentException) {
+                $supplier = null;
+            }
+        }
         if (null === $supplier || $supplier->isSupprime() || !$supplier->getCompany()?->getId()->equals($site->getCompany()?->getId())) {
             throw new UnprocessableEntityHttpException('Fournisseur inconnu dans cette compagnie.');
         }

@@ -13,8 +13,28 @@ import { StatCards } from '@/components/StatCards';
 import { useToast } from '@/components/Toast';
 import { dateHeure, fcfa } from '@/lib/format';
 
-function ecart(r: PurchaseReceipt): boolean {
+export function ecartAchat(r: PurchaseReceipt): boolean {
   return r.status === 'validated' && r.lines.some((l) => (l.discrepancy ?? 0) !== 0);
+}
+
+export type FiltreAchat = 'a_valider' | 'ecart' | 'valides' | 'tous';
+
+export const MESSAGE_ACHATS_A_VALIDER = 'Rien à valider. Tout est à jour.';
+
+export function achatDansFiltre(r: PurchaseReceipt, cle: FiltreAchat): boolean {
+  return cle === 'tous'
+    || (cle === 'a_valider' && r.status === 'counted')
+    || (cle === 'valides' && r.status === 'validated' && !ecartAchat(r))
+    || (cle === 'ecart' && ecartAchat(r));
+}
+
+export function compterAchats(achats: PurchaseReceipt[], cle: FiltreAchat) {
+  const liste = achats.filter((r) => achatDansFiltre(r, cle));
+  return {
+    n: liste.length,
+    total: liste.reduce((a, r) => a + (r.totalAmount ?? 0), 0),
+    crates: liste.reduce((a, r) => a + r.totalCountedCrates, 0),
+  };
 }
 
 export function Achats({ nouveau }: { nouveau: string }) {
@@ -22,7 +42,7 @@ export function Achats({ nouveau }: { nouveau: string }) {
   const gerant = hasRole('ROLE_MANAGER');
   const toast = useToast();
   const qc = useQueryClient();
-  const [filtre, setFiltre] = useState(gerant ? 'a_valider' : 'tous');
+  const [filtre, setFiltre] = useState<FiltreAchat>(gerant ? 'a_valider' : 'tous');
   const [q, setQ] = useState('');
   const [detail, setDetail] = useState<PurchaseReceipt | null>(null);
   const [facture, setFacture] = useState<Record<string, string>>({});
@@ -33,16 +53,11 @@ export function Achats({ nouveau }: { nouveau: string }) {
   const { data, isPending, error } = useQuery({ queryKey: ['achats'], queryFn: () => api<Hydra<PurchaseReceipt>>('/api/purchase_receipts', { query: { itemsPerPage: 100 } }) });
   const achats = data?.member ?? [];
   const montant = (r: PurchaseReceipt) => r.totalAmount ?? 0;
-  const filtreStatut = (r: PurchaseReceipt, cle: string) =>
-    cle === 'tous' || (cle === 'a_valider' && r.status === 'counted') || (cle === 'valides' && r.status === 'validated' && !ecart(r)) || (cle === 'ecart' && ecart(r));
   const liste = useMemo(
-    () => achats.filter((r) => filtreStatut(r, filtre) && (!q || `${r.number} ${r.supplier?.name ?? ''} ${r.deliveryNoteNumber ?? ''}`.toLowerCase().includes(q.toLowerCase()))),
+    () => achats.filter((r) => achatDansFiltre(r, filtre) && (!q || `${r.number} ${r.supplier?.name ?? ''} ${r.deliveryNoteNumber ?? ''}`.toLowerCase().includes(q.toLowerCase()))),
     [achats, filtre, q],
   );
-  const compte = (cle: string) => {
-    const l = achats.filter((r) => filtreStatut(r, cle));
-    return { n: l.length, total: l.reduce((a, r) => a + montant(r), 0), crates: l.reduce((a, r) => a + r.totalCountedCrates, 0) };
-  };
+  const compte = (cle: FiltreAchat) => compterAchats(achats, cle);
   const totaux = liste;
 
   const ouvrir = (r: PurchaseReceipt) => {
@@ -87,7 +102,7 @@ export function Achats({ nouveau }: { nouveau: string }) {
         titre="Achats"
         sousTitre="Achats et réceptions du site"
         action={gerant || hasRole('ROLE_STOREKEEPER') ? <Link className="btn pri" to={nouveau}>+ Nouvel achat</Link> : undefined}
-        stats={<StatCards actif={filtre} onChange={setFiltre} items={[
+        stats={<StatCards actif={filtre} onChange={(k) => setFiltre(k as FiltreAchat)} items={[
           { key: 'a_valider', label: 'À valider', count: compte('a_valider').n, value: gerant ? fcfa(compte('a_valider').total) : `${compte('a_valider').crates} casiers` },
           { key: 'ecart', label: 'Avec écart', count: compte('ecart').n, value: gerant ? fcfa(compte('ecart').total) : `${compte('ecart').crates} casiers` },
           { key: 'valides', label: 'Validés', count: compte('valides').n, value: gerant ? fcfa(compte('valides').total) : `${compte('valides').crates} casiers` },
@@ -100,14 +115,14 @@ export function Achats({ nouveau }: { nouveau: string }) {
           { titre: 'Casiers', num: true, rendu: (r) => r.totalCountedCrates },
           ...(gerant ? [{ titre: 'Montant', num: true, rendu: (r: PurchaseReceipt) => fcfa(montant(r)) }] : []),
           { titre: 'Saisi par', rendu: (r) => r.countedByName ?? '—' },
-          { titre: 'Statut', rendu: (r) => (r.status === 'validated' ? <span className={`badge ${ecart(r) ? 't-amber' : 't-green'}`}>{ecart(r) ? 'Validé avec écart' : 'Validé'}</span> : <span className="badge t-amber">À valider</span>) },
+          { titre: 'Statut', rendu: (r) => (r.status === 'validated' ? <span className={`badge ${ecartAchat(r) ? 't-amber' : 't-green'}`}>{ecartAchat(r) ? 'Validé avec écart' : 'Validé'}</span> : <span className="badge t-amber">À valider</span>) },
           ...(gerant ? [{ titre: '', rendu: (r: PurchaseReceipt) => (r.status === 'counted' ? <button type="button" className="btn sm pri" onClick={(e) => { e.stopPropagation(); ouvrir(r); }}>Valider</button> : null) }] : []),
         ]}
         lignes={liste}
         onLigne={ouvrir}
         chargement={isPending}
         erreur={error}
-        vide={filtre === 'a_valider' ? 'Rien à valider. Tout est à jour.' : 'Aucun achat ne correspond.'}
+        vide={filtre === 'a_valider' ? MESSAGE_ACHATS_A_VALIDER : 'Aucun achat ne correspond.'}
         pied={<tr><td colSpan={gerant ? 6 : 5}>{totaux.length} achat(s) · {totaux.reduce((a, r) => a + r.totalCountedCrates, 0)} casiers</td>{gerant ? <td className="num">{fcfa(totaux.reduce((a, r) => a + montant(r), 0))}</td> : null}</tr>}
       />
       {!gerant ? <div className="banner info">Vous ne voyez ni les montants ni les quantités facturées : le comptage est à l’aveugle.</div> : null}
@@ -123,7 +138,7 @@ export function Achats({ nouveau }: { nouveau: string }) {
               <div className="row"><span>Date</span><b>{dateHeure(detail.occurredAt)}</b></div>
               <div className="row"><span>N° du bon</span><b>{detail.deliveryNoteNumber || 'Sans n° de bon'}</b></div>
               <div className="row"><span>Compté par</span><b>{detail.countedByName ?? '—'}</b></div>
-              <div className="row"><span>Statut</span><b>{detail.status === 'validated' ? (ecart(detail) ? 'Validé avec écart' : 'Validé') : 'À valider'}</b></div>
+              <div className="row"><span>Statut</span><b>{detail.status === 'validated' ? (ecartAchat(detail) ? 'Validé avec écart' : 'Validé') : 'À valider'}</b></div>
               {detail.document?.contentUrl ? <div className="row"><span>Photo du bon</span><a href={detail.document.contentUrl} target="_blank" rel="noreferrer">Ouvrir</a></div> : null}
             </div>
             <div className="tbl-wrap">

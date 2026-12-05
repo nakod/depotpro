@@ -82,7 +82,26 @@ function Publique({ plateforme = false }: { plateforme?: boolean }) {
   return plateforme ? <AdminSignin /> : <Connexion />;
 }
 
-const gerantRoutes = [
+export const venteRoutes = [
+  { index: true, element: <Ventes nouveau="/vente/nouvelle" /> },
+  { path: 'nouvelle', element: <NouvelleVente liste="/vente" profil="seller" /> },
+  { path: 'caisse', element: <MaCaisse /> },
+  { path: 'clients', element: <SoldesClients /> },
+  { path: 'compte', element: <MonCompte /> },
+];
+
+export const magasinRoutes = [
+  { index: true, element: <Navigate to="/magasin/produits" replace /> },
+  { path: 'produits', element: <Stock /> },
+  { path: 'achats', element: <Achats nouveau="/magasin/achats/nouveau" /> },
+  { path: 'achats/nouveau', element: <NouvelAchat liste="/magasin/achats" profil="storekeeper" /> },
+  { path: 'inventaire', element: <StockCount /> },
+  { path: 'casse', element: <Casse /> },
+  { path: 'compte', element: <MonCompte /> },
+  ...redirectionsDe('/magasin').map((r) => ({ path: r.path, element: <Navigate to={r.to} replace /> })),
+];
+
+export const gerantRoutes = [
   { index: true, element: <TableauDeBord /> },
   { path: 'ventes', element: <Ventes nouveau="/gerant/ventes/nouvelle" /> },
   { path: 'ventes/nouvelle', element: <NouvelleVente liste="/gerant/ventes" profil="manager" /> },
@@ -136,27 +155,12 @@ const router = createBrowserRouter(
         {
           path: '/vente',
           element: <Espace role="ROLE_SELLER" profil="seller" />,
-          children: [
-            { index: true, element: <Ventes nouveau="/vente/nouvelle" /> },
-            { path: 'nouvelle', element: <NouvelleVente liste="/vente" profil="seller" /> },
-            { path: 'caisse', element: <MaCaisse /> },
-            { path: 'clients', element: <SoldesClients /> },
-            { path: 'compte', element: <MonCompte /> },
-          ],
+          children: venteRoutes,
         },
         {
           path: '/magasin',
           element: <Espace role="ROLE_STOREKEEPER" profil="storekeeper" />,
-          children: [
-            { index: true, element: <Navigate to="/magasin/produits" replace /> },
-            { path: 'produits', element: <Stock /> },
-            { path: 'achats', element: <Achats nouveau="/magasin/achats/nouveau" /> },
-            { path: 'achats/nouveau', element: <NouvelAchat liste="/magasin/achats" profil="storekeeper" /> },
-            { path: 'inventaire', element: <StockCount /> },
-            { path: 'casse', element: <Casse /> },
-            { path: 'compte', element: <MonCompte /> },
-            ...redirectionsDe('/magasin').map((r) => ({ path: r.path, element: <Navigate to={r.to} replace /> })),
-          ],
+          children: magasinRoutes,
         },
         { path: '/gerant', element: <Espace role="ROLE_MANAGER" profil="manager" />, children: gerantRoutes },
         {

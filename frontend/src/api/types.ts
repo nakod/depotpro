@@ -404,6 +404,7 @@ export interface TableauDeBord {
   bySite: { id: string; name: string; city: string | null; revenue: number; saleCount: number; crates: number; openCashSessions: number; lowStock: number; unreadAlerts: number }[];
   todaySales: { revenue: number; saleCount: number; crates: number };
   todayPaymentMethods: Record<string, number>;
+  outsideCash: { seller: string; mode: string; amount: number }[];
   last7Days: { date: string; revenue: number }[];
   totalFullCrates: number;
   emptyAtSite: number;

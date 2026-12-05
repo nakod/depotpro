@@ -72,7 +72,7 @@ Tout bouton qui envoie quelque chose au serveur est un `AsyncButton` (`src/compo
 
 - Le **service worker** met en cache l'application (jamais l'API) : elle s'ouvre sans réseau.
 - Le **référentiel** (produits, prix, stock, clients, fournisseurs) est téléchargé à la connexion puis toutes les 15 minutes, en différentiel (`updated[after]`), et gardé dans IndexedDB. Le cache porte l'identité du compte et du dépôt : un autre compte ne le relit jamais.
-- **Ventes, paiements, casses, comptages, ouverture / clôture de caisse** faits sans réseau partent dans la **file d'envoi** (UUID par opération, numéro de ticket tiré sur l'appareil `C1-000231`) ; envoi groupé à `/api/sync` au retour du réseau, à l'ouverture et toutes les minutes. Les opérations rejetées restent affichées.
+- **Ventes, paiements, casses, comptages, achats (comptage magasinier ou achat gérant), ouverture / clôture de caisse** faits sans réseau partent dans la **file d'envoi** (UUID par opération, numéro de ticket tiré sur l'appareil `C1-000231`) ; envoi groupé à `/api/sync` au retour du réseau, à l'ouverture et toutes les minutes. Les opérations rejetées restent affichées.
 - **Stock local** = stock serveur + opérations en attente (on ne vend pas « à l'aveugle »).
 - **Brouillons** (ticket, inventaire, réception) gardés dans IndexedDB.
 - **Connexion par code à 4 chiffres** (mot de passe pour l’équipe DépôtPro) ; premier accès et code réinitialisé : écran « Choisissez votre code » ; « Code oublié » prévient le responsable.

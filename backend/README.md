@@ -111,7 +111,7 @@ Toutes sous `/api`, JSON-LD (`application/ld+json`) ou JSON. Authentification : 
 | 11 | `GET /dashboard?date=&site=&company=` · `GET /reports/sales?period=week\|month\|quarter&site=&company=&format=csv` | gérant / directeur / Super-admin | Site actif par défaut ; OWNER / DIRECTOR : `site=all` ou un site, et « Tous les sites » par défaut sans site actif (`bySite` = chiffres du jour par site) ; Super-admin : `company` obligatoire, lecture seule |
 | 13 | `/admin/companies`, `/admin/sites`, `/admin/subscriptions`, `/admin/devices`, `/admin/sync`, `/admin/support_assignments`, `/countries`, `GET /audit_logs` | Super-admin / propriétaire | Abonnement **par compagnie** (`sitesAllowed` borne le nombre de sites) ; filtre d'isolation levé pour le Super-admin |
 
-Types acceptés par `/sync` : `sale.create`, `payment.create`, `breakage.declare`, `receipt.count`, `stock_count.count`, `cash.open`, `cash.close`, `customer.create`, `crate_return.create` (même charge que l'appel en ligne). Le paiement fournisseur et la validation d'achat du gérant restent en ligne.
+Types acceptés par `/sync` : `sale.create`, `payment.create`, `breakage.declare`, `receipt.count`, `purchase.create` (gérant : achat validé et réglé), `stock_count.count`, `cash.open`, `cash.close`, `customer.create`, `crate_return.create` (même charge que l'appel en ligne).
 
 Contrat pour le frontend : `php bin/console api:openapi:export --output=../frontend/openapi.json` (à relancer après chaque changement de ressource).
 

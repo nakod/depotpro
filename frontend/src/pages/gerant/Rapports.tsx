@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, telecharger } from '@/api/http';
-import type { RapportVentes } from '@/api/types';
+import type { RapportVentes, TableauDeBord } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { Chargement, Erreur, Gauge, Head, Kpi, Tabs } from '@/components/ui';
 import { date, fcfa, MODES_PAIEMENT, nb } from '@/lib/format';
@@ -19,6 +19,7 @@ export function Rapports() {
   const [period, setPeriode] = useState<'week' | 'month' | 'quarter'>('week');
   const [site, setDepot] = useState<string>('');
   const { data: r, isPending, error } = useQuery({ queryKey: ['rapport', period, site], queryFn: () => api<RapportVentes>('/api/reports/sales', { query: { period, site: site || undefined } }) });
+  const { data: jour } = useQuery({ queryKey: ['rapport-hors-caisse', site], queryFn: () => api<TableauDeBord>('/api/dashboard', { query: { site: site || undefined } }) });
   const max = Math.max(1, ...(r?.trend.map((e) => e.revenue) ?? [1]));
   const totalModes = Object.values(r?.paymentMethods ?? {}).reduce((a, b) => a + b, 0) || 1;
 
@@ -55,6 +56,14 @@ export function Rapports() {
             <Kpi label="Casiers vendus" icon="crate" tone="t-amber" value={nb(r.crates)} />
             <Kpi label="Pertes" icon="alert" tone="t-red" value={fcfa(r.losses.value)} note="Casse et écarts d'inventaire" />
           </div>
+          {jour?.outsideCash?.length ? (
+            <section className="card">
+              <div className="card-h"><div><h2>Encaissé hors caisse · aujourd'hui</h2><p className="sub">Ventes sans caisse du gérant et plus</p></div></div>
+              <div className="rows">
+                {jour.outsideCash.map((l) => <div className="row" key={`${l.seller}-${l.mode}`}><span>{l.seller} · {MODES_PAIEMENT[l.mode] ?? l.mode}</span><b>{fcfa(l.amount)}</b></div>)}
+              </div>
+            </section>
+          ) : null}
           <div className="split">
             <section className="card">
               <h2>Évolution du chiffre d'affaires</h2>

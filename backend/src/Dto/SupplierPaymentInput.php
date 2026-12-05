@@ -3,14 +3,14 @@
 namespace App\Dto;
 
 use App\Entity\PurchaseReceipt;
-use App\Entity\Supplier;
 use App\Enum\PaymentMethod;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class SupplierPaymentInput
 {
-    #[Assert\NotNull]
-    public ?Supplier $supplier = null;
+    /** IRI du fournisseur (résolu par SupplierLedgerService : 422 si inconnu). */
+    #[Assert\Length(max: 255)]
+    public ?string $supplier = null;
 
     public ?PurchaseReceipt $purchaseReceipt = null;
 

@@ -34,6 +34,41 @@ interface Draft {
 
 const VIDE: Draft = { panier: {}, clientId: '', returned: 0, crateMode: 'pay_deposit', pay: {}, refs: {} };
 
+/** Paiements non nuls du brouillon, un objet par mode (même forme que POST /api/sales). */
+export function paiementsSaisis(pay: Record<string, string>, refs: Record<string, string>) {
+  return Object.entries(pay)
+    .filter(([, v]) => parseInt(v || '0', 10) > 0)
+    .map(([mode, amount]) => ({ mode, amount: parseInt(amount, 10), externalReference: refs[mode] || undefined }));
+}
+
+/** Corps exact envoyé à POST /api/sales (et à la file hors ligne sale.create). */
+export function corpsVente({
+  id, client, lignes, d, gerant, motif,
+}: {
+  id: string;
+  client: Customer | undefined;
+  lignes: { produit: SiteProduct; quantity: number }[];
+  d: Draft;
+  gerant: boolean;
+  motif: string;
+}): Record<string, unknown> {
+  return {
+    id,
+    customer: client?.['@id'] ?? null,
+    lines: lignes.map((l) => ({ siteProduct: l.produit['@id'], quantity: l.quantity })),
+    returnedEmpty: d.returned,
+    crateMode: d.crateMode,
+    payments: paiementsSaisis(d.pay, d.refs),
+    exceedLimit: gerant && motif.trim().length >= 5,
+    overrideReason: motif || null,
+    occurredAt: new Date().toISOString(),
+  };
+}
+
+export function peutContinuerVente(nbLignes: number, caisseOk: boolean): boolean {
+  return nbLignes > 0 && caisseOk;
+}
+
 export function NouvelleVente({ liste, profil }: { liste: string; profil: 'seller' | 'manager' }) {
   const { me } = useAuth();
   const toast = useToast();
@@ -60,6 +95,7 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
   const { data: clients = [] } = useQuery({ queryKey: ['clients-vente'], queryFn: () => api<Hydra<Customer>>('/api/customers', { query: { itemsPerPage: 200 } }).then((r) => r.member) });
   const { data: caisse } = useQuery({ queryKey: ['caisse-courante'], queryFn: () => api<CashSession>('/api/cash_sessions/current'), retry: false, enabled: !gerant });
   const [reprise, setReprise] = useState(false);
+  const [charge, setCharge] = useState(false);
 
   useEffect(() => {
     void lire<Draft>(cle).then((x) => {
@@ -67,11 +103,12 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
         setD(x);
         setReprise(true);
       }
+      setCharge(true);
     });
   }, [cle]);
   useEffect(() => {
-    if (!reprise) void ecrire(cle, d);
-  }, [cle, d, reprise]);
+    if (charge) void ecrire(cle, d);
+  }, [cle, d, charge]);
 
   useEffect(() => {
     if (!categories.length) return;
@@ -124,17 +161,7 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
     if (!peutValider || envoi) return;
     setEnvoi(true);
     const id = uuidv7();
-    const body = {
-      id,
-      customer: client?.['@id'] ?? null,
-      lines: lignes.map((l) => ({ siteProduct: l.produit['@id'], quantity: l.quantity })),
-      returnedEmpty: d.returned,
-      crateMode: d.crateMode,
-      payments: Object.entries(d.pay).filter(([, v]) => parseInt(v || '0', 10) > 0).map(([mode, amount]) => ({ mode, amount: parseInt(amount, 10), externalReference: d.refs[mode] || undefined })),
-      exceedLimit: gerant && motif.trim().length >= 5,
-      overrideReason: motif || null,
-      occurredAt: new Date().toISOString(),
-    };
+    const body = corpsVente({ id, client, lignes, d, gerant, motif });
     const paye = Object.values(d.pay).reduce((a, v) => a + (parseInt(v || '0', 10) || 0), 0);
     try {
       let sale: Sale | null = null;
@@ -210,7 +237,7 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
         onVider={() => setD(VIDE)}
         actions={
           step === 1 ? (
-            <AsyncButton type="button" className="btn pri big" disabled={!lignes.length || !caisseOk} onClick={() => setStep(2)}>Continuer : paiement</AsyncButton>
+            <AsyncButton type="button" className="btn pri big" disabled={!peutContinuerVente(lignes.length, caisseOk)} onClick={() => setStep(2)}>Continuer : paiement</AsyncButton>
           ) : (
             <>
               <button type="button" className="btn big" onClick={() => setStep(1)}>Retour</button>

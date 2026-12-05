@@ -30,6 +30,58 @@ interface Draft {
 
 const VIDE: Draft = { fournisseur: '', bon: '', panier: {}, prix: {}, vides: 0 };
 
+/** Lignes d'achat : le magasinier n'envoie jamais de prix (prix de la fiche). */
+export function lignesAchat(
+  lignes: { produit: SiteProduct; quantity: number }[],
+  gerant: boolean,
+  prix: (produit: SiteProduct) => number,
+) {
+  return lignes.map((l) => ({
+    siteProduct: l.produit['@id'],
+    quantity: l.quantity,
+    ...(gerant ? { purchasePrice: prix(l.produit) } : {}),
+  }));
+}
+
+export function paiementsAchat(montants: Record<string, string>, refs: Record<string, string>) {
+  return Object.entries(montants)
+    .filter(([, v]) => parseInt(v || '0', 10) > 0)
+    .map(([mode, amount]) => ({ mode, amount: parseInt(amount, 10), externalReference: refs[mode] || undefined }));
+}
+
+/** Corps exact de POST /api/purchase_receipts (gérant) ou du comptage magasinier. */
+export function corpsAchat({
+  id, fournisseur, bon, vides, document, lignes, gerant, prix, montants, refs,
+}: {
+  id: string;
+  fournisseur: Supplier;
+  bon: string;
+  vides: number;
+  document: string | null;
+  lignes: { produit: SiteProduct; quantity: number }[];
+  gerant: boolean;
+  prix: (produit: SiteProduct) => number;
+  montants: Record<string, string>;
+  refs: Record<string, string>;
+}): Record<string, unknown> {
+  const body: Record<string, unknown> = {
+    id,
+    supplier: fournisseur['@id'],
+    deliveryNoteNumber: bon || null,
+    returnedEmpty: vides,
+    document,
+    lines: lignesAchat(lignes, gerant, prix),
+    occurredAt: new Date().toISOString(),
+  };
+  if (gerant) body.payments = paiementsAchat(montants, refs);
+
+  return body;
+}
+
+export function peutValiderAchat(nbLignes: number, fournisseur: string): boolean {
+  return nbLignes > 0 && fournisseur !== '';
+}
+
 export function NouvelAchat({ liste, profil }: { liste: string; profil: 'manager' | 'storekeeper' }) {
   const { me } = useAuth();
   const toast = useToast();
@@ -45,6 +97,7 @@ export function NouvelAchat({ liste, profil }: { liste: string; profil: 'manager
   const [refs, setRefs] = useState<Record<string, string>>({});
   const [envoi, setEnvoi] = useState(false);
   const [reprise, setReprise] = useState(false);
+  const [charge, setCharge] = useState(false);
   const [dernier, setDernier] = useState<{ number: string; total?: number } | null>(null);
 
   const { data: produits = [] } = useQuery({ queryKey: ['catalogue-achat'], queryFn: () => api<Hydra<SiteProduct>>('/api/site_products', { query: { itemsPerPage: 200, active: true } }).then((r) => r.member) });
@@ -57,11 +110,12 @@ export function NouvelAchat({ liste, profil }: { liste: string; profil: 'manager
         setD((v) => ({ ...v, ...x, prix: x.prix ?? {} }));
         setReprise(true);
       }
+      setCharge(true);
     });
   }, [cle]);
   useEffect(() => {
-    if (!reprise) void ecrire(cle, d);
-  }, [cle, d, reprise]);
+    if (charge) void ecrire(cle, d);
+  }, [cle, d, charge]);
   useEffect(() => {
     if (reprise) toast('Achat en cours repris (brouillon gardé sur l’appareil).');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,24 +159,13 @@ export function NouvelAchat({ liste, profil }: { liste: string; profil: 'manager
     } catch {
       toast('Photo non envoyée : le comptage continue sans elle.');
     }
-    const body: Record<string, unknown> = {
-      id,
-      supplier: fournisseur['@id'],
-      deliveryNoteNumber: d.bon || null,
-      returnedEmpty: d.vides,
-      document,
-      lines: lignes.map((l) => ({ siteProduct: l.produit['@id'], quantity: l.quantity, ...(gerant ? { purchasePrice: prixLigne(l.produit) } : {}) })),
-      occurredAt: new Date().toISOString(),
-    };
-    if (gerant) {
-      body.payments = Object.entries(montants).filter(([, v]) => parseInt(v || '0', 10) > 0).map(([mode, amount]) => ({ mode, amount: parseInt(amount, 10), externalReference: refs[mode] || undefined }));
-    }
+    const body = corpsAchat({ id, fournisseur, bon: d.bon, vides: d.vides, document, lignes, gerant, prix: prixLigne, montants, refs });
     try {
       let receipt: PurchaseReceipt | null = null;
       if (online) {
         receipt = await api<PurchaseReceipt>('/api/purchase_receipts', { method: 'POST', body });
       } else {
-        await enqueue('receipt.count', body);
+        await enqueue(gerant ? 'purchase.create' : 'receipt.count', body);
       }
       setDernier({ number: receipt?.number ?? '(envoyé au retour du réseau)', total: receipt?.totalAmount ?? total });
       setD(VIDE);
@@ -163,7 +206,7 @@ export function NouvelAchat({ liste, profil }: { liste: string; profil: 'manager
       total={gerant ? fcfa(total) : `${nb(lignes.reduce((a, l) => a + l.quantity, 0))} casiers`}
       onVider={() => setD(VIDE)}
       actions={step === 1 ? (
-        <AsyncButton type="button" className="btn pri big" disabled={!lignes.length || !fournisseur || envoi} onClick={() => (gerant ? setStep(2) : valider())}>
+        <AsyncButton type="button" className="btn pri big" disabled={!peutValiderAchat(lignes.length, d.fournisseur) || envoi} onClick={() => (gerant ? setStep(2) : valider())}>
           {gerant ? 'Continuer : règlement' : 'Envoyer au gérant'}
         </AsyncButton>
       ) : (

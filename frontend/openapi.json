@@ -29525,18 +29525,14 @@
             "SupplierPayment.SupplierPaymentInput": {
                 "type": "object",
                 "description": "Paiement d'un achat fournisseur (hors caisse du caissier) : une ligne par\nmode, avec r\u00e9f\u00e9rence mobile money ou virement facultative.",
-                "required": [
-                    "supplier",
-                    "mode"
-                ],
                 "properties": {
                     "supplier": {
+                        "maxLength": 255,
+                        "description": "IRI du fournisseur (r\u00e9solu par SupplierLedgerService : 422 si inconnu).",
                         "type": [
                             "string",
                             "null"
-                        ],
-                        "format": "iri-reference",
-                        "example": "https://example.com/"
+                        ]
                     },
                     "purchaseReceipt": {
                         "type": [
@@ -29580,7 +29576,10 @@
                         ],
                         "format": "date-time"
                     }
-                }
+                },
+                "required": [
+                    "mode"
+                ]
             },
             "SupplierPayment.jsonld-supplier_ledger.read_id": {
                 "allOf": [

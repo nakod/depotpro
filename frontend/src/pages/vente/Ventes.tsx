@@ -15,12 +15,12 @@ import { fcfa, MODES_PAIEMENT, time } from '@/lib/format';
 
 const STATUTS: Record<string, [string, string]> = { payee: ['Payée', 't-green'], credit: ['À crédit', 't-amber'], annulee: ['Annulée', 't-grey'] };
 
-function etat(s: Sale): 'payee' | 'credit' | 'annulee' {
+export function etatVente(s: Sale): 'payee' | 'credit' | 'annulee' {
   if (s.status === 'cancelled') return 'annulee';
   return (s.paymentMethod ?? '').split('+').includes('credit') ? 'credit' : 'payee';
 }
 
-function debutPeriode(periode: string): Date {
+export function debutPeriode(periode: string): Date {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
   if (periode === 'hier') d.setDate(d.getDate() - 1);
@@ -29,12 +29,29 @@ function debutPeriode(periode: string): Date {
   return d;
 }
 
+export type FiltreVente = 'toutes' | 'payee' | 'credit' | 'annulee';
+
+export function compteVentes(ventes: Sale[], cle: FiltreVente) {
+  const liste = ventes.filter((v) => (cle === 'toutes' ? etatVente(v) !== 'annulee' : etatVente(v) === cle));
+  return { n: liste.length, total: liste.reduce((a, v) => a + v.total, 0) };
+}
+
+export function filtrerVentes(ventes: Sale[], { filtre, q, depuis, vendeur }: { filtre: FiltreVente; q: string; depuis: number; vendeur: string }) {
+  return ventes.filter((v) => {
+    const okEtat = filtre === 'toutes' || etatVente(v) === filtre;
+    const okQ = !q || `${v.number} ${v.customerName}`.toLowerCase().includes(q.toLowerCase());
+    const okPeriode = new Date(v.occurredAt).getTime() >= depuis;
+    const okVendeur = !vendeur || v.sellerName === vendeur;
+    return okEtat && okQ && okPeriode && okVendeur;
+  });
+}
+
 export function Ventes({ nouveau }: { nouveau: string }) {
   const { hasRole } = useAuth();
   const gerant = hasRole('ROLE_MANAGER');
   const toast = useToast();
   const qc = useQueryClient();
-  const [filtre, setFiltre] = useState<'toutes' | 'payee' | 'credit' | 'annulee'>('toutes');
+  const [filtre, setFiltre] = useState<FiltreVente>('toutes');
   const [q, setQ] = useState('');
   const [periode, setPeriode] = useState('aujourdhui');
   const [vendeur, setVendeur] = useState('');
@@ -50,22 +67,12 @@ export function Ventes({ nouveau }: { nouveau: string }) {
   const vendeurs = [...new Set(ventes.map((v) => v.sellerName).filter(Boolean))] as string[];
   const depuis = debutPeriode(periode).getTime();
   const filtrees = useMemo(
-    () =>
-      ventes.filter((v) => {
-        const okEtat = filtre === 'toutes' || etat(v) === filtre;
-        const okQ = !q || `${v.number} ${v.customerName}`.toLowerCase().includes(q.toLowerCase());
-        const okPeriode = new Date(v.occurredAt).getTime() >= depuis;
-        const okVendeur = !vendeur || v.sellerName === vendeur;
-        return okEtat && okQ && okPeriode && okVendeur;
-      }),
+    () => filtrerVentes(ventes, { filtre, q, depuis, vendeur }),
     [ventes, filtre, q, vendeur, depuis],
   );
 
-  const compte = (cle: 'toutes' | 'payee' | 'credit' | 'annulee') => {
-    const liste = ventes.filter((v) => (cle === 'toutes' ? etat(v) !== 'annulee' : etat(v) === cle));
-    return { n: liste.length, total: liste.reduce((a, v) => a + v.total, 0) };
-  };
-  const totaux = filtrees.filter((v) => etat(v) !== 'annulee');
+  const compte = (cle: FiltreVente) => compteVentes(ventes, cle);
+  const totaux = filtrees.filter((v) => etatVente(v) !== 'annulee');
 
   const ouvrirCaisse = async () => {
     try {
@@ -126,8 +133,8 @@ export function Ventes({ nouveau }: { nouveau: string }) {
           { titre: 'Casiers', num: true, rendu: (v) => v.depositedCrates },
           { titre: 'Paiement', rendu: (v) => (v.paymentMethod ?? '').split('+').map((m) => MODES_PAIEMENT[m] ?? m).join(' + ') },
           ...(gerant ? [{ titre: 'Vendu par', rendu: (v: Sale) => v.sellerName ?? '—' }] : []),
-          { titre: 'Statut', rendu: (v) => <span className={`badge ${STATUTS[etat(v)]![1]}`}>{STATUTS[etat(v)]![0]}</span> },
-          { titre: 'Montant', num: true, rendu: (v) => <b style={etat(v) === 'annulee' ? { textDecoration: 'line-through', color: 'var(--muted)' } : undefined}>{fcfa(v.total)}</b> },
+          { titre: 'Statut', rendu: (v) => <span className={`badge ${STATUTS[etatVente(v)]![1]}`}>{STATUTS[etatVente(v)]![0]}</span> },
+          { titre: 'Montant', num: true, rendu: (v) => <b style={etatVente(v) === 'annulee' ? { textDecoration: 'line-through', color: 'var(--muted)' } : undefined}>{fcfa(v.total)}</b> },
         ]}
         lignes={filtrees}
         onLigne={setDetail}
@@ -158,7 +165,7 @@ export function Ventes({ nouveau }: { nouveau: string }) {
         footer={detail ? <>
           {detail.id ? <AsyncButton type="button" className="btn" onClick={() => ouvrirPdf(`/api/sales/${detail.id}/ticket.pdf`)}>Ticket PDF</AsyncButton> : null}
           <button type="button" className="btn" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Vente ${detail.number} — ${fcfa(detail.total)} — ${detail.customerName}`)}`, '_blank', 'noopener')}>WhatsApp</button>
-          {gerant && etat(detail) !== 'annulee' ? <AsyncButton type="button" className="btn danger" onClick={() => (annulation ? annuler(detail) : setAnnulation(true))}>{annulation ? 'Confirmer l’annulation' : 'Annuler la vente'}</AsyncButton> : null}
+          {gerant && etatVente(detail) !== 'annulee' ? <AsyncButton type="button" className="btn danger" onClick={() => (annulation ? annuler(detail) : setAnnulation(true))}>{annulation ? 'Confirmer l’annulation' : 'Annuler la vente'}</AsyncButton> : null}
         </> : undefined}>
         {detail ? (
           <>
@@ -167,7 +174,7 @@ export function Ventes({ nouveau }: { nouveau: string }) {
               <div className="row"><span>Client</span><b>{detail.customerName}</b></div>
               <div className="row"><span>Vendu par</span><b>{detail.sellerName ?? '—'}</b></div>
               <div className="row"><span>Paiement</span><b>{(detail.paymentMethod ?? '').split('+').map((m) => MODES_PAIEMENT[m] ?? m).join(' + ')}</b></div>
-              <div className="row"><span>Statut</span><b>{STATUTS[etat(detail)]![0]}</b></div>
+              <div className="row"><span>Statut</span><b>{STATUTS[etatVente(detail)]![0]}</b></div>
             </div>
             <div className="box">
               <div className="box-t"><b>Produits</b></div>

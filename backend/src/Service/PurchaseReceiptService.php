@@ -36,7 +36,7 @@ class PurchaseReceiptService
     ) {
     }
 
-    public function compter(PurchaseReceiptInput $in): PurchaseReceipt
+    public function compter(PurchaseReceiptInput $in, bool $avecPrixAchat = false): PurchaseReceipt
     {
         $site = $this->context->requireDepot();
         if (null !== $in->id && null !== $this->em->find(PurchaseReceipt::class, Uuid::fromString($in->id))) {
@@ -60,7 +60,7 @@ class PurchaseReceiptService
                 throw new UnprocessableEntityHttpException(\sprintf('%s est compté deux fois.', $fiche->getName()));
             }
             $vus[$id] = true;
-            $receipt->addLine(new PurchaseReceiptLine($fiche, (int) $l->quantity, $l->purchasePrice));
+            $receipt->addLine(new PurchaseReceiptLine($fiche, (int) $l->quantity, $avecPrixAchat ? $l->purchasePrice : null));
         }
         $receipt->setNumber($this->numbering->next($site, 'receipt', 'R'));
         $this->em->persist($receipt);
@@ -75,20 +75,21 @@ class PurchaseReceiptService
         if ([] !== $in->payments && null === $in->supplier) {
             throw new UnprocessableEntityHttpException('Renseignez le fournisseur pour enregistrer un règlement.');
         }
-        $receipt = $this->compter($in);
+        $receipt = $this->compter($in, true);
         $this->validate($receipt, [], $in->comment);
         foreach ($in->payments as $ligne) {
             if (null === $ligne->mode) {
                 throw new UnprocessableEntityHttpException('Mode de paiement manquant.');
             }
             $paiement = new \App\Dto\SupplierPaymentInput();
-            $paiement->supplier = $receipt->getSupplier();
+            $paiement->supplier = $receipt->getSupplier()?->getId()->toRfc4122();
             $paiement->purchaseReceipt = $receipt;
             $paiement->mode = $ligne->mode;
             $paiement->amount = $ligne->amount;
             $paiement->externalReference = $ligne->externalReference;
             $paiement->occurredAt = $receipt->getOccurredAt();
             $this->ledger->enregistrerPaiement($paiement);
+            $this->em->flush();
         }
         $this->em->flush();
 
