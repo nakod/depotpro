@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiProperty;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -18,10 +19,10 @@ class SaleLine extends BaseEntity
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Sale $sale = null;
 
-    #[ORM\ManyToOne(targetEntity: Product::class)]
+    #[ORM\ManyToOne(targetEntity: SiteProduct::class)]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['sale:read'])]
-    private ?Product $product = null;
+    private ?SiteProduct $siteProduct = null;
 
     #[ORM\Column(type: Types::INTEGER)]
     #[Groups(['sale:read'])]
@@ -40,10 +41,10 @@ class SaleLine extends BaseEntity
     #[Groups(['sale:read'])]
     private int $returnedEmpty = 0;
 
-    public function __construct(Product $product, int $quantity, int $unitPrice, int $unitPurchasePrice)
+    public function __construct(SiteProduct $siteProduct, int $quantity, int $unitPrice, int $unitPurchasePrice)
     {
         parent::__construct();
-        $this->product = $product;
+        $this->siteProduct = $siteProduct;
         $this->quantity = $quantity;
         $this->unitPrice = $unitPrice;
         $this->unitPurchasePrice = $unitPurchasePrice;
@@ -61,15 +62,23 @@ class SaleLine extends BaseEntity
         return $this;
     }
 
+    public function getSiteProduct(): ?SiteProduct
+    {
+        return $this->siteProduct;
+    }
+
+    /** Produit générique, pour les anciens écrans et les exports. */
+    #[ApiProperty(readableLink: false)]
+    #[Groups(['sale:read'])]
     public function getProduct(): ?Product
     {
-        return $this->product;
+        return $this->siteProduct?->getProduct();
     }
 
     #[Groups(['sale:read'])]
     public function getProductName(): ?string
     {
-        return $this->product?->getName();
+        return $this->siteProduct?->getName();
     }
 
     public function getQuantity(): int

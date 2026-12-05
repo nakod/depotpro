@@ -47,17 +47,20 @@ Ce document liste les règles **vérifiées par le code** (et couvertes par les 
 
 ## 3. Référentiel
 
-- **Produits, fournisseurs et clients** sont au niveau **compagnie** (partagés entre les sites) ; produits du catalogue commun de la plateforme (`company_id` NULL, gérés par le Super-admin) ou propres à une compagnie. Un même nom et un même format ne peuvent figurer deux fois dans un même catalogue (422).
-- **Prix au niveau compagnie et/ou site**, historisés : un changement crée une ligne `dp_product_price` (ancienne et nouvelle valeur au journal d'audit) ; le prix courant est le plus récent dont `validFrom` est passé. Le prix du site (`site_id` renseigné) remplace celui de la compagnie (`site_id` NULL).
-- Le **prix d'achat** et les marges ne sont jamais renvoyés au vendeur ni au magasinier.
-- Suppression **logique** (`deletedAt`) ; les listes masquent les fiches supprimées, sauf en synchro différentielle (`updated[after]`).
-- Verrou optimiste : la fiche renvoie `version` ; une modification avec une version dépassée répond 409.
+- **Catégories** : table `dp_category`, commune à toute la plateforme. Le **slug** (minuscules, sans accents, pluriel simple retiré) est **unique** ; créer une catégorie avec un libellé déjà connu (« bières », « Bière ») **réutilise** l'existante. Une catégorie retirée passe à `active = false` : elle disparaît des choix, ses produits restent rattachés. Création par le gérant et plus ; modification par le Super-admin.
+- **Produits génériques** : table `dp_product`, commune à la plateforme (nom, format, catégorie, unités par casier, consigné). Plus de `company_id` : un même nom + format (comparés sans casse ni accents) ne peut exister deux fois. Le Super-admin gère la fiche générique ; le site qui l'a créée ne modifie que ses propres réglages.
+- **Catalogue du site** : table `dp_site_product`, une fiche par site et produit (`UNIQUE(site_id, product_id)`), avec **prix de vente, prix d'achat, stock et seuil propres au site**. Ajouter un produit introuvable crée le produit générique **et** la fiche du site en une seule opération ; un produit générique déjà existant est réutilisé, sans doublon. Un doublon dans le catalogue du site répond **409**.
+- **Prix par site uniquement** : un changement de prix met à jour `dp_site_product` et ajoute une entrée dans `traces` (ancien → nouveau) et au journal d'audit. Vente, achat et inventaire **figent** le prix sur la ligne : les marges restent justes.
+- **Stock** : `full_crates` / `empty_crates` de `dp_site_product` sont un **cache** du journal `dp_stock_movement`, mis à jour par `StockService` seul, dans la même transaction ; `app:stock:rebuild` les recalcule.
+- **Lecture** : le prix d'achat, les marges, le stock, le seuil et les traces ne sont **jamais** renvoyés au vendeur ni au magasinier (`GET /api/site_products`). Les rapports consolidés regroupent par produit générique.
+- Suppression **logique** des produits génériques (`deleted_at`) ; une fiche du site se retire par `active = false`, jamais supprimée si elle a des mouvements.
+- Verrou optimiste : la fiche du site renvoie `version` ; une modification avec une version dépassée répond 409.
 - Chaque `dp_customer_ledger_entry` porte le `site_id` où l'opération a eu lieu ; la dette et les casiers dus du client se lisent au total (compagnie) et par site.
 
 ## 4. Stocks et comptes clients (journaux)
 
 - `dp_stock_movement` et `dp_customer_ledger_entry` sont en **ajout seul** ; aucune route ne les modifie ni ne les supprime.
-- `dp_stock` et les soldes de `dp_customer` sont des **caches** mis à jour dans la même transaction, sous verrou de ligne ; `app:stock:rebuild` les recalcule et signale tout écart (tâche nocturne).
+- Le stock de `dp_site_product` et les soldes de `dp_customer` sont des **caches** mis à jour dans la même transaction, sous verrou de ligne ; `app:stock:rebuild` les recalcule et signale tout écart (tâche nocturne).
 - Un produit non consigné (eau en pack) n'a jamais de mouvement de vides.
 - Écriture client : montant **+ = le client doit plus**, **− = il a payé** ; casiers **+ = dus**, **− = rendus**.
 - Plus ancienne dette : date de la plus ancienne écriture de dette non couverte par les paiements (premier entré, premier soldé). État : `credit_limit_exceeded` si solde > plafond, `retard` au-delà de 10 jours, sinon `a_jour`.
@@ -65,7 +68,7 @@ Ce document liste les règles **vérifiées par le code** (et couvertes par les 
 ## 5. Vente
 
 - Sous-total = Σ quantité × prix unitaire. Prix **figés** sur la ligne (vente et achat) : la marge reste juste si le prix change ensuite.
-- En ligne, le prix courant du serveur s'applique ; hors ligne, le prix affiché sur l'appareil est conservé.
+- En ligne, le prix courant de la fiche du site (`dp_site_product`) s'applique ; hors ligne, le prix affiché sur l'appareil est conservé. Un produit absent ou retiré du catalogue du site est refusé.
 - Casiers consignés sortis − vides rendus = **casiers manquants** :
   - « payer la consigne » : manquants × consigne du dépôt (3 600 FCFA par défaut) ajoutés au total ;
   - « au compte » : manquants inscrits en casiers dus par le client.

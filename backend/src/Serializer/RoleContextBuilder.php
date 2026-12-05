@@ -29,7 +29,7 @@ final class RoleContextBuilder implements SerializerContextBuilderInterface
         }
         $groups = (array) $context['groups'];
         if ($this->security->isGranted('ROLE_MANAGER') || $this->security->isGranted('ROLE_SUPER_ADMIN')) {
-            array_push($groups, 'price:purchase', 'receipt:manager', 'stock_count:manager');
+            array_push($groups, 'price:purchase', 'receipt:manager', 'stock_count:manager', 'site_product:manager');
         }
         if ($this->security->isGranted('ROLE_SUPER_ADMIN')) {
             $groups[] = 'admin:read';

@@ -21,6 +21,8 @@ class AdminTest extends AppApiTestCase
         self::assertResponseStatusCodeSame(201);
         self::assertSame('Porto-Novo Boissons', $r->toArray()['name']);
 
+        // L'essai autorise un site : le Super-admin passe l'abonnement à 2 sites avant d'ajouter.
+        $this->em()->getConnection()->executeStatement('UPDATE dp_subscription SET sites_allowed = 2 WHERE company_id = (SELECT id FROM dp_company WHERE name = ?)', ['Porto-Novo Boissons']);
         // Le Super-admin ajoute un site à la compagnie.
         $admin->request('POST', '/api/admin/sites', ['json' => [
             'name' => 'Dépôt Parakou', 'city' => 'Parakou', 'company' => $r->toArray()['@id'],
@@ -49,9 +51,10 @@ class AdminTest extends AppApiTestCase
         $dansLeSite = $this->clientAvec($entrer->toArray()['token']);
         $dansLeSite->request('POST', '/api/users', ['json' => ['name' => 'Gérant PN', 'phone' => '+22997111112', 'plainPassword' => '4711', 'role' => 'manager']]);
         self::assertResponseStatusCodeSame(201);
-        $produit = $dansLeSite->request('POST', '/api/products', ['json' => ['name' => 'Castel local', 'category' => 'beer']]);
-        self::assertResponseStatusCodeSame(201);
-        $dansLeSite->request('POST', '/api/product_prices', ['json' => ['product' => $produit->toArray()['@id'], 'purchasePrice' => 6400, 'salePrice' => 7100]]);
+        $dansLeSite->request('POST', '/api/site_products', ['json' => [
+            'newProduct' => ['name' => 'Castel local', 'format' => '65 cl · casier 12', 'category' => $this->iri('categories', $this->data->categories['beer'])],
+            'purchasePrice' => 6400, 'salePrice' => 7100,
+        ]]);
         self::assertResponseStatusCodeSame(201);
     }
 
@@ -83,12 +86,12 @@ class AdminTest extends AppApiTestCase
     public function testCatalogueCommunSansDoublon(): void
     {
         $admin = $this->login(TestData::ADMIN);
-        $admin->request('POST', '/api/products', ['json' => ['name' => 'Flag', 'format' => '65 cl · casier 12', 'category' => 'beer']]);
+        $admin->request('POST', '/api/products', ['json' => ['name' => 'Flag', 'format' => '65 cl · casier 12', 'category' => $this->iri('categories', $this->data->categories['beer'])]]);
         self::assertResponseStatusCodeSame(201);
-        $admin->request('POST', '/api/products', ['json' => ['name' => 'flag', 'format' => '65 cl · casier 12', 'category' => 'beer']]);
+        $admin->request('POST', '/api/products', ['json' => ['name' => 'flag', 'format' => '65 cl · casier 12', 'category' => $this->iri('categories', $this->data->categories['beer'])]]);
         self::assertResponseStatusCodeSame(422);
         // Même nom, autre format : accepté.
-        $admin->request('POST', '/api/products', ['json' => ['name' => 'Flag', 'format' => '33 cl · casier 24', 'category' => 'beer']]);
+        $admin->request('POST', '/api/products', ['json' => ['name' => 'Flag', 'format' => '33 cl · casier 24', 'category' => $this->iri('categories', $this->data->categories['beer'])]]);
         self::assertResponseStatusCodeSame(201);
     }
 
@@ -122,7 +125,7 @@ class AdminTest extends AppApiTestCase
         $admin->request('GET', '/api/admin/sync');
         self::assertResponseIsSuccessful();
 
-        $this->login(TestData::GERANT)->request('POST', '/api/product_prices', ['json' => ['product' => $this->product('Castel'), 'purchasePrice' => 6500, 'salePrice' => 7500]]);
+        $this->login(TestData::GERANT)->request('PATCH', $this->siteProduct('Castel'), ['json' => ['purchasePrice' => 6500, 'salePrice' => 7500], 'headers' => ['content-type' => 'application/merge-patch+json']]);
         $audit = $this->login(TestData::PROPRIO, ['site' => $this->data->depotA->getId()->toRfc4122()])->request('GET', '/api/audit_logs?action=price.update')->toArray()['member'];
         self::assertCount(1, $audit);
         self::assertEquals(['purchasePrice' => 6450, 'salePrice' => 7200], $audit[0]['oldValues']);

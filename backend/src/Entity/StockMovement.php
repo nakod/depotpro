@@ -14,6 +14,7 @@ use App\Dto\BreakageInput;
 use App\Enum\StockMovementType;
 use App\Repository\StockMovementRepository;
 use App\State\Processor\BreakageProcessor;
+use ApiPlatform\Metadata\ApiProperty;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -24,7 +25,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
  * stock.pleins = SUM(deltaPleins), stock.vides = SUM(deltaVides).
  */
 #[ORM\Table(name: 'dp_stock_movement')]
-#[ORM\Index(name: 'IDX_MVT_PRODUCT', columns: ['site_id', 'product_id'])]
+#[ORM\Index(name: 'IDX_MVT_PRODUCT', columns: ['site_id', 'site_product_id'])]
 #[ORM\Index(name: 'IDX_MVT_SOURCE', columns: ['source_type', 'source_id'])]
 #[ORM\Index(name: 'IDX_MVT_OCCURRED', columns: ['occurred_at'])]
 #[ORM\Entity(repositoryClass: StockMovementRepository::class)]
@@ -39,7 +40,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     normalizationContext: ['groups' => ['movement:read', 'operation:read', 'id']],
     order: ['occurredAt' => 'DESC'],
     parameters: [
-        'product' => new QueryParameter(filter: new IriFilter(), property: 'product'),
+        'siteProduct' => new QueryParameter(filter: new IriFilter(), property: 'siteProduct'),
         'type' => new QueryParameter(filter: new ExactFilter(), property: 'type'),
         'occurredAt' => new QueryParameter(filter: new DateFilter(), property: 'occurredAt'),
         'sourceId' => new QueryParameter(filter: new ExactFilter(), property: 'sourceId'),
@@ -49,10 +50,10 @@ class StockMovement extends BaseEntity implements OperationInterface
 {
     use OperationTrait;
 
-    #[ORM\ManyToOne(targetEntity: Product::class)]
+    #[ORM\ManyToOne(targetEntity: SiteProduct::class)]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['movement:read'])]
-    private ?Product $product = null;
+    private ?SiteProduct $siteProduct = null;
 
     #[ORM\Column(type: Types::STRING, length: 30, enumType: StockMovementType::class)]
     #[Groups(['movement:read'])]
@@ -83,25 +84,32 @@ class StockMovement extends BaseEntity implements OperationInterface
     #[Groups(['movement:read'])]
     private ?string $videoUrl = null;
 
-    public function __construct(Site $site, Product $product, StockMovementType $type, int $deltaFull, int $deltaEmpty)
+    public function __construct(Site $site, SiteProduct $siteProduct, StockMovementType $type, int $deltaFull, int $deltaEmpty)
     {
         parent::__construct();
         $this->site = $site;
-        $this->product = $product;
+        $this->siteProduct = $siteProduct;
         $this->type = $type;
         $this->deltaFull = $deltaFull;
         $this->deltaEmpty = $deltaEmpty;
     }
 
+    public function getSiteProduct(): ?SiteProduct
+    {
+        return $this->siteProduct;
+    }
+
+    #[ApiProperty(readableLink: false)]
+    #[Groups(['movement:read'])]
     public function getProduct(): ?Product
     {
-        return $this->product;
+        return $this->siteProduct?->getProduct();
     }
 
     #[Groups(['movement:read'])]
     public function getProductName(): ?string
     {
-        return $this->product?->getLabel();
+        return $this->siteProduct?->getName();
     }
 
     public function getType(): StockMovementType

@@ -14,14 +14,13 @@ use App\Entity\Site;
 use App\Entity\Supplier;
 use App\Entity\Membership;
 use App\Entity\StockMovement;
-use App\Entity\ProductPrice;
+use App\Entity\Category;
 use App\Entity\Product;
-use App\Entity\Stock;
+use App\Entity\SiteProduct;
 use App\Entity\SupportAssignment;
 use App\Entity\User;
 use App\Utils\CountryReference;
 use App\Enum\CompanyStatus;
-use App\Enum\ProductCategory;
 use App\Enum\Shift;
 use App\Enum\CrateMode;
 use App\Enum\PaymentMethod;
@@ -159,24 +158,33 @@ class AppFixtures extends Fixture
         $em->persist($sobebra);
         $em->flush();
 
-        // --- Produits (catalogue commun), prix et stock initial par dépôt ---
+        // --- Catégories communes et produits génériques, catalogue de chaque dépôt ---
+        $categories = [];
+        $ordreCat = 0;
+        foreach (['beer' => 'Bières', 'soft_drink' => 'Sans alcool', 'soda' => 'Sucreries', 'water' => 'Eau'] as $slug => $label) {
+            $c = $em->getRepository(Category::class)->findOneBy(['slug' => $slug]);
+            if (null === $c) {
+                $c = (new Category())->setLabel($label)->setSlug($slug)->setSortOrder((++$ordreCat) * 10);
+                $em->persist($c);
+            }
+            $categories[$slug] = $c;
+        }
         $produits = [];
         $ilYaUnMois = new \DateTimeImmutable('-30 days 06:00');
         foreach (self::PRODUITS as [$name, $format, $cat, $unites, $deposit, $c1, $c2, $ab, $pv, $pa, $fullCrates, $emptyCrates, $seuil]) {
-            $p = (new Product())->setName($name)->setFormat($format)->setCategory(ProductCategory::from($cat))->setUnitsPerCrate($unites)
-                ->setDeposit($deposit)->setColor($c1)->setTextColor($c2)->setAbbreviation($ab)->setCompany($sodebo);
+            $p = (new Product())->setName($name)->setFormat($format)->setCategory($categories[$cat])->setUnitsPerCrate($unites)
+                ->setDeposit($deposit)->setColor($c1)->setTextColor($c2)->setAbbreviation($ab);
             $em->persist($p);
             $produits[$name] = $p;
             foreach ([[$fifadji, 1.0], [$calavi, 0.4]] as [$d, $ratio]) {
-                $em->persist((new ProductPrice())->setProduct($p)->setSalePrice($pv)->setPurchasePrice($pa)->setValidFrom($ilYaUnMois)->setEnteredBy($gerant)->setCompany($sodebo)->setSite($d));
                 // Stock de départ : la maquette + ce que la semaine de ventes simulée va consommer.
                 $initPleins = (int) round(($fullCrates + 140) * $ratio);
                 $initVides = $deposit ? (int) round($emptyCrates * $ratio) : 0;
-                $stock = new Stock($d, $p);
-                $stock->setAlertThreshold((int) round($seuil * max($ratio, 0.5)));
-                $stock->overwrite($initPleins, $initVides);
-                $em->persist($stock);
-                $m = (new StockMovement($d, $p, StockMovementType::OPENING, $initPleins, $initVides))
+                $fiche = (new SiteProduct())->setSite($d)->setProduct($p)->setSalePrice($pv)->setPurchasePrice($pa)
+                    ->setAlertThreshold((int) round($seuil * max($ratio, 0.5)));
+                $fiche->overwrite($initPleins, $initVides);
+                $em->persist($fiche);
+                $m = (new StockMovement($d, $fiche, StockMovementType::OPENING, $initPleins, $initVides))
                     ->setLabel('Stock initial')->setOccurredAt($ilYaUnMois)->setReceivedAt($ilYaUnMois)->setUser($gerant);
                 $em->persist($m);
             }

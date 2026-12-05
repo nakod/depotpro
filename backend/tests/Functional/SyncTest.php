@@ -54,9 +54,9 @@ class SyncTest extends AppApiTestCase
 
     public function testDeuxAppareilsVendentLeDernierCasier(): void
     {
-        $this->em()->getConnection()->executeStatement('UPDATE dp_stock SET full_crates = 1 WHERE product_id = ? AND site_id = ?', [$this->data->produits['Malta Guinness']->getId()->toBinary(), $this->data->depotA->getId()->toBinary()]);
-        $this->em()->getConnection()->executeStatement("INSERT INTO dp_stock_movement (id, site_id, product_id, type, delta_full, delta_empty, occurred_at, received_at, created, updated) VALUES (?, ?, ?, 'stock_count', -95, 0, NOW(), NOW(), NOW(), NOW())",
-            [Uuid::v7()->toBinary(), $this->data->depotA->getId()->toBinary(), $this->data->produits['Malta Guinness']->getId()->toBinary()]);
+        $this->em()->getConnection()->executeStatement('UPDATE dp_site_product SET full_crates = 1 WHERE product_id = ? AND site_id = ?', [$this->data->produits['Malta Guinness']->getId()->toBinary(), $this->data->depotA->getId()->toBinary()]);
+        $this->em()->getConnection()->executeStatement("INSERT INTO dp_stock_movement (id, site_id, site_product_id, type, delta_full, delta_empty, occurred_at, received_at, created, updated) VALUES (?, ?, (SELECT id FROM dp_site_product WHERE site_id = ? AND product_id = ?), 'stock_count', -95, 0, NOW(), NOW(), NOW(), NOW())",
+            [Uuid::v7()->toBinary(), $this->data->depotA->getId()->toBinary(), $this->data->depotA->getId()->toBinary(), $this->data->produits['Malta Guinness']->getId()->toBinary()]);
 
         $a = $this->login(TestData::VENDEUR, ['device' => TestData::CAISSE]);
         $b = $this->login(TestData::VENDEUR2);

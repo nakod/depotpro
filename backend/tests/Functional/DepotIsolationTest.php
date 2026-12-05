@@ -29,15 +29,17 @@ class DepotIsolationTest extends AppApiTestCase
 
     public function testStocksEtCatalogue(): void
     {
-        $stocksA = $this->login(TestData::VENDEUR)->request('GET', '/api/stocks')->toArray();
-        $beaufort = array_values(array_filter($stocksA['member'], static fn ($s) => 'Beaufort' === $s['productName']))[0];
+        $stocksA = $this->login(TestData::GERANT)->request('GET', '/api/site_products')->toArray();
+        $beaufort = array_values(array_filter($stocksA['member'], static fn ($s) => 'Beaufort' === $s['name']))[0];
         self::assertSame(412, $beaufort['fullCrates']);
 
-        $stocksB = $this->login(TestData::VENDEUR_B)->request('GET', '/api/stocks')->toArray();
-        $beaufortB = array_values(array_filter($stocksB['member'], static fn ($s) => 'Beaufort' === $s['productName']))[0];
+        $stocksB = $this->login(TestData::GERANT_B)->request('GET', '/api/site_products')->toArray();
+        $beaufortB = array_values(array_filter($stocksB['member'], static fn ($s) => 'Beaufort' === $s['name']))[0];
         self::assertSame(50, $beaufortB['fullCrates']);
 
-        // Catalogue commun visible par les deux sites, avec le stock de chacun.
+        // Le vendeur voit son catalogue, sans prix d'achat ni stock ; le catalogue générique reste commun.
+        $catalogue = $this->login(TestData::VENDEUR_B)->request('GET', '/api/site_products')->toArray();
+        self::assertArrayNotHasKey('fullCrates', $catalogue['member'][0]);
         $produits = $this->login(TestData::VENDEUR_B)->request('GET', '/api/products')->toArray();
         self::assertCount(7, $produits['member']);
     }
@@ -105,7 +107,9 @@ class DepotIsolationTest extends AppApiTestCase
         $vendeur = $this->clientAvec($this->token('+22996111112', [], '4711'));
         $this->choisirCode($vendeur, '9753'); // code provisoire : à remplacer avant tout le reste
         self::assertSame([], $vendeur->request('GET', '/api/customers')->toArray()['member']);
-        self::assertSame([], $vendeur->request('GET', '/api/products')->toArray()['member']);
+        // Le catalogue générique est commun à la plateforme (point 10) ; le catalogue du site reste isolé.
+        self::assertCount(7, $vendeur->request('GET', '/api/products')->toArray()['member']);
+        self::assertSame([], $vendeur->request('GET', '/api/site_products')->toArray()['member']);
         self::assertSame(['Dépôt Cotonou Nord'], array_column($vendeur->request('GET', '/api/sites')->toArray()['member'], 'name'));
         $vendeur->request('GET', $this->iri('customers', $this->data->bonCoin));
         self::assertResponseStatusCodeSame(404);

@@ -9,13 +9,12 @@ use App\Entity\SaleLine;
 use App\Entity\StockMovement;
 use App\Entity\Payment;
 use App\Entity\CashSession;
-use App\Entity\Stock;
+use App\Entity\SiteProduct;
 use App\Entity\Sale;
 use App\Enum\CashSessionStatus;
 use App\Enum\PaymentStatus;
 use App\Enum\SaleStatus;
 use App\Enum\StockMovementType;
-use App\Repository\ProductPriceRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
@@ -29,7 +28,6 @@ class ReportService
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
-        private readonly ProductPriceRepository $prix,
     ) {
     }
 
@@ -49,7 +47,7 @@ class ReportService
                 $evolution[] = ['date' => $d->format('Y-m-d'), 'revenue' => $this->totauxVentes($sites, $d, $d->modify('+1 day'))['revenue']];
             }
 
-            $stock = $this->qb(Stock::class, 's', $sites)
+            $stock = $this->qb(SiteProduct::class, 's', $sites)
                 ->select('COALESCE(SUM(s.fullCrates),0) AS fullCrates, COALESCE(SUM(s.emptyCrates),0) AS emptyCrates')
                 ->getQuery()->getSingleResult();
             $clients = $this->em->createQueryBuilder()->from(Customer::class, 'c')
@@ -70,15 +68,15 @@ class ReportService
                 ->getQuery()->getResult();
 
             $niveaux = [];
-            foreach ($this->qb(Stock::class, 's', $sites)->addSelect('p')->join('s.product', 'p')->getQuery()->getResult() as $s) {
-                /* @var Stock $s */
+            foreach ($this->qb(SiteProduct::class, 's', $sites)->addSelect('p')->join('s.product', 'p')->getQuery()->getResult() as $s) {
+                /* @var SiteProduct $s */
                 $niveaux[] = [
-                    'product' => $s->getProduct()->getName(),
-                    'format' => $s->getProduct()->getFormat(),
-                    'color' => $s->getProduct()->getColor(),
-                    'textColor' => $s->getProduct()->getTextColor(),
-                    'abbreviation' => $s->getProduct()->getAbbreviation(),
-                    'site' => \count($sites) > 1 ? $s->getSite()->getName() : null,
+                    'product' => $s->getName(),
+                    'format' => $s->getFormat(),
+                    'color' => $s->getProduct()?->getColor(),
+                    'textColor' => $s->getProduct()?->getTextColor(),
+                    'abbreviation' => $s->getProduct()?->getAbbreviation(),
+                    'site' => \count($sites) > 1 ? $s->getSite()?->getName() : null,
                     'fullCrates' => $s->getFullCrates(),
                     'threshold' => $s->getAlertThreshold(),
                     'status' => $s->getStatus(),
@@ -141,7 +139,7 @@ class ReportService
             $parProduit = [];
             foreach ($this->lines($sites, $debut, $fin)
                 ->select('p.name AS product, p.format AS format, SUM(l.quantity) AS crates, SUM(l.quantity * l.unitPrice) AS revenue, SUM(l.quantity * (l.unitPrice - l.unitPurchasePrice)) AS margin')
-                ->join('l.product', 'p')->groupBy('p.id, p.name, p.format')->orderBy('revenue', 'DESC')
+                ->join('l.siteProduct', 'sp')->join('sp.product', 'p')->groupBy('p.id, p.name, p.format')->orderBy('revenue', 'DESC')
                 ->getQuery()->getArrayResult() as $r) {
                 $parProduit[] = ['product' => $r['product'], 'format' => $r['format'], 'crates' => (int) $r['crates'], 'revenue' => (int) $r['revenue'], 'margin' => (int) $r['margin']];
             }
@@ -160,20 +158,18 @@ class ReportService
 
             $pertes = [];
             $valeurPertes = 0;
-            $prixParDepot = [];
-            foreach ($this->qb(StockMovement::class, 'm', $sites)->addSelect('p')->join('m.product', 'p')
+            foreach ($this->qb(StockMovement::class, 'm', $sites)->addSelect('sp')->join('m.siteProduct', 'sp')->join('sp.product', 'p')
                 ->andWhere('m.type IN (:types)')->setParameter('types', [StockMovementType::BREAKAGE->value, StockMovementType::STOCK_COUNT->value])
                 ->andWhere('m.occurredAt >= :debut AND m.occurredAt < :fin')->setParameter('debut', $debut)->setParameter('fin', $fin)
                 ->andWhere('m.deltaFull < 0 OR m.deltaEmpty < 0')
                 ->orderBy('m.occurredAt', 'DESC')->getQuery()->getResult() as $m) {
                 /** @var StockMovement $m */
-                $depotId = $m->getSite()->getId()->toRfc4122();
-                $prixParDepot[$depotId] ??= $this->prix->findCourants($m->getSite());
-                $pa = ($prixParDepot[$depotId][$m->getProduct()->getId()->toRfc4122()] ?? null)?->getPurchasePrice() ?? 0;
+                $fiche = $m->getSiteProduct();
+                $pa = $fiche?->getPurchasePrice() ?? 0;
                 $value = min(0, $m->getDeltaFull()) * $pa + min(0, $m->getDeltaEmpty()) * $m->getSite()->getCrateDeposit();
                 $valeurPertes += -$value;
                 $pertes[] = [
-                    'date' => $m->getOccurredAt()?->format(\DATE_ATOM), 'type' => $m->getType()->value, 'product' => $m->getProduct()->getName(),
+                    'date' => $m->getOccurredAt()?->format(\DATE_ATOM), 'type' => $m->getType()->value, 'product' => $m->getSiteProduct()?->getName(),
                     'fullCrates' => $m->getDeltaFull(), 'emptyCrates' => $m->getDeltaEmpty(), 'value' => -$value, 'label' => $m->getLabel(),
                     'user' => $m->getUser()?->getFullName(),
                 ];
@@ -216,7 +212,7 @@ class ReportService
                 ->select('COALESCE(SUM(s.discrepancy),0)')
                 ->andWhere('s.closedAt >= :debut AND s.closedAt < :fin')->setParameter('debut', $debut)->setParameter('fin', $fin)
                 ->getQuery()->getSingleScalarResult();
-            $stock = $this->qb(Stock::class, 's', [$site])->select('COALESCE(SUM(s.emptyCrates),0)')->getQuery()->getSingleScalarResult();
+            $stock = $this->qb(SiteProduct::class, 's', [$site])->select('COALESCE(SUM(s.emptyCrates),0)')->getQuery()->getSingleScalarResult();
             $clients = $this->em->createQueryBuilder()->from(Customer::class, 'c')->select('COALESCE(SUM(CASE WHEN c.crateBalance > 0 THEN c.crateBalance ELSE 0 END),0)')
                 ->andWhere('c.company = :company')->setParameter('company', $site->getCompany()?->getId(), 'uuid')
                 ->getQuery()->getSingleScalarResult();
@@ -247,8 +243,8 @@ class ReportService
                 ->andWhere('s.status = :open')->setParameter('open', CashSessionStatus::OPEN->value)
                 ->getQuery()->getSingleScalarResult();
             $bas = 0;
-            foreach ($this->qb(Stock::class, 's', [$site])->getQuery()->getResult() as $stock) {
-                /* @var Stock $stock */
+            foreach ($this->qb(SiteProduct::class, 's', [$site])->getQuery()->getResult() as $stock) {
+                /* @var SiteProduct $stock */
                 $bas += 'ok' === $stock->getStatus() ? 0 : 1;
             }
             $alertes = (int) $this->qb(Alert::class, 'a', [$site])->select('COUNT(a.id)')

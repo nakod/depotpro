@@ -41,7 +41,7 @@ class SaleService
         private readonly CashService $caisse,
         private readonly StockService $stock,
         private readonly CustomerLedgerService $ledger,
-        private readonly PriceService $prix,
+        private readonly SiteProductService $catalogue,
         private readonly NumberingService $numbering,
         private readonly AlertService $alertes,
         private readonly AuditLogger $audit,
@@ -70,23 +70,19 @@ class SaleService
         $lignesConsignees = [];
         $videsExplicites = null;
         foreach ($in->lines as $l) {
-            $product = $l->product;
-            if (null === $product || $product->isSupprime() || (!$product->isShared() && !$product->getCompany()?->getId()->equals($site->getCompany()?->getId()))) {
-                throw new UnprocessableEntityHttpException('Produit inconnu dans cette compagnie.');
-            }
-            [$salePrice, $purchasePrice] = $this->prix->prixCourant($site, $product);
-            $unitPrice = ($horsLigne && null !== $l->unitPrice) ? $l->unitPrice : $salePrice;
+            $fiche = $this->catalogue->resoudre($site, $l->product, $l->siteProduct);
+            $unitPrice = ($horsLigne && null !== $l->unitPrice) ? $l->unitPrice : $fiche->getSalePrice();
             if ($unitPrice <= 0) {
-                throw new UnprocessableEntityHttpException(\sprintf('Aucun prix de vente défini pour %s.', $product->getName()));
+                throw new UnprocessableEntityHttpException(\sprintf('Aucun prix de vente défini pour %s.', $fiche->getName()));
             }
-            $line = new SaleLine($product, $l->quantity, $unitPrice, $purchasePrice);
+            $line = new SaleLine($fiche, $l->quantity, $unitPrice, $fiche->getPurchasePrice());
             if (null !== $l->returnedEmpty) {
                 $line->setReturnedEmpty($l->returnedEmpty);
                 $videsExplicites = ($videsExplicites ?? 0) + $l->returnedEmpty;
             }
             $sale->addLine($line);
             $subtotal += $line->getAmount();
-            if ($product->isDeposit()) {
+            if ($fiche->isDeposit()) {
                 $consignes += $l->quantity;
                 $lignesConsignees[] = $line;
             }
@@ -163,7 +159,7 @@ class SaleService
         $id = $sale->getId()->toRfc4122();
         $label = 'Vente '.$number.' — '.$sale->getCustomerName();
         foreach ($sale->getLines() as $line) {
-            $this->stock->mouvement($site, $line->getProduct(), StockMovementType::SALE, -$line->getQuantity(), $line->getReturnedEmpty(), Constants::SOURCE_VENTE, $id, $label, $occurredAt);
+            $this->stock->mouvement($site, $line->getSiteProduct(), StockMovementType::SALE, -$line->getQuantity(), $line->getReturnedEmpty(), Constants::SOURCE_VENTE, $id, $label, $occurredAt);
         }
         if (null !== $customer) {
             if ($credit > 0) {
@@ -254,7 +250,7 @@ class SaleService
         $site = $sale->getSite();
 
         foreach ($this->em->getRepository(StockMovement::class)->findBy(['sourceType' => Constants::SOURCE_VENTE, 'sourceId' => $id]) as $m) {
-            $this->stock->mouvement($site, $m->getProduct(), StockMovementType::CANCELLATION, -$m->getDeltaFull(), -$m->getDeltaEmpty(), Constants::SOURCE_VENTE, $id, $label);
+            $this->stock->mouvement($site, $m->getSiteProduct(), StockMovementType::CANCELLATION, -$m->getDeltaFull(), -$m->getDeltaEmpty(), Constants::SOURCE_VENTE, $id, $label);
         }
         foreach ($this->em->getRepository(CustomerLedgerEntry::class)->findBy(['sourceType' => Constants::SOURCE_VENTE, 'sourceId' => $id]) as $e) {
             $this->ledger->ecrire($e->getCustomer(), LedgerEntryType::CANCELLATION, -$e->getAmount(), -$e->getCrates(), Constants::SOURCE_VENTE, $id, $label);

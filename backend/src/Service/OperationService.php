@@ -7,9 +7,9 @@ use App\Dto\PaymentInput;
 use App\Dto\CrateReturnInput;
 use App\Entity\Customer;
 use App\Entity\SaleLine;
+use App\Entity\SiteProduct;
 use App\Entity\StockMovement;
 use App\Entity\Payment;
-use App\Entity\Product;
 use App\Enum\PaymentMethod;
 use App\Enum\LedgerEntryType;
 use App\Enum\StockMovementType;
@@ -34,6 +34,7 @@ class OperationService
         private readonly CustomerLedgerService $ledger,
         private readonly CashService $caisse,
         private readonly CashSessionRepository $sessions,
+        private readonly SiteProductService $catalogue,
     ) {
     }
 
@@ -75,14 +76,14 @@ class OperationService
     public function casse(BreakageInput $in): StockMovement
     {
         $site = $this->context->requireDepot();
-        $product = $this->produitDuDepot($in->product);
+        $fiche = $this->catalogue->resoudre($site, $in->product, $in->siteProduct);
         if (0 === $in->fullCrates && 0 === $in->emptyCrates) {
             throw new UnprocessableEntityHttpException('Indiquez le nombre de casiers cassés.');
         }
         if (null !== $in->id && null !== $this->em->find(StockMovement::class, Uuid::fromString($in->id))) {
             throw new ConflictHttpException('Cette casse a déjà été déclarée.');
         }
-        $mouvement = $this->stock->mouvement($site, $product, StockMovementType::BREAKAGE, -$in->fullCrates, -$in->emptyCrates,
+        $mouvement = $this->stock->mouvement($site, $fiche, StockMovementType::BREAKAGE, -$in->fullCrates, -$in->emptyCrates,
             Constants::SOURCE_CASSE, null, 'Casse : '.$in->reason, $in->occurredAt);
         if (null !== $in->id) {
             $mouvement->setId(Uuid::fromString($in->id));
@@ -97,12 +98,15 @@ class OperationService
     public function retourEmballages(Customer $customer, CrateReturnInput $in): Customer
     {
         $customer = $this->clientDuDepot($customer);
-        $product = null !== $in->product ? $this->produitDuDepot($in->product) : $this->produitConsigneDe($customer);
+        $site = $this->context->requireDepot();
+        $fiche = (null !== $in->product || null !== $in->siteProduct)
+            ? $this->catalogue->resoudre($site, $in->product, $in->siteProduct)
+            : $this->produitConsigneDe($customer, $site);
         $source = $in->id ?? Uuid::v7()->toRfc4122();
         $label = 'Retour de '.$in->crates.' casier(s) vides';
         $this->ledger->ecrire($customer, LedgerEntryType::CRATES_RETURN, 0, -$in->crates, Constants::SOURCE_RETOUR, $source, $label, $in->occurredAt);
-        if (null !== $product) {
-            $this->stock->mouvement($this->context->requireDepot(), $product, StockMovementType::CUSTOMER_RETURN, 0, $in->crates, Constants::SOURCE_RETOUR, $source, $label.' — '.$customer->getName(), $in->occurredAt);
+        if (null !== $fiche) {
+            $this->stock->mouvement($site, $fiche, StockMovementType::CUSTOMER_RETURN, 0, $in->crates, Constants::SOURCE_RETOUR, $source, $label.' — '.$customer->getName(), $in->occurredAt);
         }
         $this->em->flush();
 
@@ -119,30 +123,26 @@ class OperationService
         return $customer;
     }
 
-    public function produitDuDepot(?Product $product): Product
-    {
-        $site = $this->context->requireDepot();
-        if (null === $product || $product->isSupprime() || (!$product->isShared() && !$product->getCompany()?->getId()->equals($site->getCompany()?->getId()))) {
-            throw new UnprocessableEntityHttpException('Produit inconnu dans cette compagnie.');
-        }
-
-        return $product;
-    }
-
-    /** Produit consigné le plus acheté par le client (pour affecter des vides rendus). */
-    private function produitConsigneDe(Customer $customer): ?Product
+    /** Produit consigné le plus acheté par le client dans ce site (pour affecter des vides rendus). */
+    private function produitConsigneDe(Customer $customer, \App\Entity\Site $site): ?SiteProduct
     {
         $row = $this->em->createQueryBuilder()
-            ->select('IDENTITY(l.product) AS product, SUM(l.quantity) AS q')
-            ->from(SaleLine::class, 'l')->join('l.sale', 'v')->join('l.product', 'p')
+            ->select('IDENTITY(l.siteProduct) AS siteProduct, SUM(l.quantity) AS q')
+            ->from(SaleLine::class, 'l')->join('l.sale', 'v')->join('l.siteProduct', 'sp')->join('sp.product', 'p')
             ->where('v.customer = :c')->setParameter('c', $customer->getId(), 'uuid')
+            ->andWhere('v.site = :site')->setParameter('site', $site->getId(), 'uuid')
             ->andWhere('p.deposit = true')
-            ->groupBy('l.product')->orderBy('q', 'DESC')->setMaxResults(1)
+            ->groupBy('l.siteProduct')->orderBy('q', 'DESC')->setMaxResults(1)
             ->getQuery()->getOneOrNullResult();
         if (null !== $row) {
-            return $this->em->find(Product::class, Uuid::fromBinary($row['product']));
+            return $this->em->find(SiteProduct::class, Uuid::fromBinary($row['siteProduct']));
         }
 
-        return $this->em->getRepository(Product::class)->findOneBy(['deposit' => true, 'active' => true], ['name' => 'ASC']);
+        return $this->em->createQueryBuilder()
+            ->select('sp')->from(SiteProduct::class, 'sp')->join('sp.product', 'p')
+            ->andWhere('sp.site = :site')->setParameter('site', $site->getId(), 'uuid')
+            ->andWhere('sp.active = true')->andWhere('p.deposit = true')
+            ->orderBy('sp.sortOrder', 'ASC')->setMaxResults(1)
+            ->getQuery()->getOneOrNullResult();
     }
 }

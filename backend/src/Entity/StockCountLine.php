@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Enum\DiscrepancyReason;
+use ApiPlatform\Metadata\ApiProperty;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -15,10 +16,10 @@ class StockCountLine extends BaseEntity
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?StockCount $stockCount = null;
 
-    #[ORM\ManyToOne(targetEntity: Product::class)]
+    #[ORM\ManyToOne(targetEntity: SiteProduct::class)]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['stock_count:read'])]
-    private ?Product $product = null;
+    private ?SiteProduct $siteProduct = null;
 
     #[ORM\Column(type: Types::INTEGER)]
     #[Groups(['stock_count:read'])]
@@ -54,10 +55,10 @@ class StockCountLine extends BaseEntity
     #[Groups(['stock_count:read'])]
     private ?DiscrepancyReason $reason = null;
 
-    public function __construct(Product $product, int $countedFull, ?int $countedEmpty)
+    public function __construct(SiteProduct $siteProduct, int $countedFull, ?int $countedEmpty)
     {
         parent::__construct();
-        $this->product = $product;
+        $this->siteProduct = $siteProduct;
         $this->countedFull = $countedFull;
         $this->countedEmpty = $countedEmpty;
     }
@@ -74,15 +75,22 @@ class StockCountLine extends BaseEntity
         return $this;
     }
 
+    public function getSiteProduct(): ?SiteProduct
+    {
+        return $this->siteProduct;
+    }
+
+    #[ApiProperty(readableLink: false)]
+    #[Groups(['stock_count:read'])]
     public function getProduct(): ?Product
     {
-        return $this->product;
+        return $this->siteProduct?->getProduct();
     }
 
     #[Groups(['stock_count:read'])]
     public function getProductName(): ?string
     {
-        return $this->product?->getName();
+        return $this->siteProduct?->getName();
     }
 
     public function getCountedFull(): int

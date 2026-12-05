@@ -35,7 +35,7 @@ class StockTest extends AppApiTestCase
         self::assertResponseStatusCodeSame(405);
         $mag->request('DELETE', $id);
         self::assertResponseStatusCodeSame(405);
-        $this->login(TestData::GERANT)->request('PATCH', '/api/stocks/'.basename($this->stockIri()), ['json' => ['fullCrates' => 9999, 'alertThreshold' => 50], 'headers' => ['content-type' => 'application/merge-patch+json']]);
+        $this->login(TestData::GERANT)->request('PATCH', $this->siteProduct('Beaufort'), ['json' => ['alertThreshold' => 50], 'headers' => ['content-type' => 'application/merge-patch+json']]);
         self::assertResponseIsSuccessful();
         self::assertSame(412, $this->stock('Beaufort')[0]);
     }
@@ -57,7 +57,7 @@ class StockTest extends AppApiTestCase
         self::assertStringContainsString('Aucun écart', $tester->getDisplay());
 
         // Un cache faussé est détecté puis corrigé.
-        $this->em()->getConnection()->executeStatement('UPDATE dp_stock SET full_crates = 1 WHERE product_id = ?', [$this->data->produits['Guinness']->getId()->toBinary()]);
+        $this->em()->getConnection()->executeStatement('UPDATE dp_site_product SET full_crates = 1 WHERE site_id = ? AND product_id = ?', [$this->data->depotA->getId()->toBinary(), $this->data->produits['Guinness']->getId()->toBinary()]);
         self::assertSame(1, $tester->execute(['--check' => true]));
         self::assertSame(0, $tester->execute([]));
         self::assertSame(154, $this->stock('Guinness')[0]);
@@ -65,8 +65,6 @@ class StockTest extends AppApiTestCase
 
     private function stockIri(): string
     {
-        $stocks = $this->login(TestData::GERANT)->request('GET', '/api/stocks')->toArray();
-
-        return array_values(array_filter($stocks['member'], static fn ($s) => 'Beaufort' === $s['productName']))[0]['@id'];
+        return $this->siteProduct('Beaufort');
     }
 }

@@ -84,11 +84,22 @@ abstract class AppApiTestCase extends ApiTestCase
         return $this->iri('products', $this->data->produits[$name]);
     }
 
+    /** IRI de la fiche catalogue du produit pour un site (par défaut le dépôt A). */
+    protected function siteProduct(string $name, ?\App\Entity\Site $site = null): string
+    {
+        $row = $this->em()->getConnection()->fetchOne(
+            'SELECT id FROM dp_site_product WHERE site_id = ? AND product_id = ?',
+            [($site ?? $this->data->depotA)->getId()->toBinary(), $this->data->produits[$name]->getId()->toBinary()],
+        );
+
+        return '/api/site_products/'.\Symfony\Component\Uid\Uuid::fromBinary($row)->toRfc4122();
+    }
+
     /** Stock [pleins, vides] relu en base. */
     protected function stock(string $name, ?\App\Entity\Site $site = null): array
     {
         $row = $this->em()->getConnection()->fetchAssociative(
-            'SELECT full_crates, empty_crates FROM dp_stock WHERE site_id = ? AND product_id = ?',
+            'SELECT full_crates, empty_crates FROM dp_site_product WHERE site_id = ? AND product_id = ?',
             [($site ?? $this->data->depotA)->getId()->toBinary(), $this->data->produits[$name]->getId()->toBinary()],
         );
 

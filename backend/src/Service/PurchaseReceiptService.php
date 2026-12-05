@@ -28,9 +28,8 @@ class PurchaseReceiptService
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly SiteContext $context,
-        private readonly OperationService $operations,
         private readonly StockService $stock,
-        private readonly PriceService $prix,
+        private readonly SiteProductService $catalogue,
         private readonly NumberingService $numbering,
         private readonly AlertService $alertes,
     ) {
@@ -54,13 +53,13 @@ class PurchaseReceiptService
         $receipt->setOccurredAt($in->occurredAt);
         $vus = [];
         foreach ($in->lines as $l) {
-            $product = $this->operations->produitDuDepot($l->product);
-            $id = $product->getId()->toRfc4122();
+            $fiche = $this->catalogue->resoudre($site, $l->product, $l->siteProduct);
+            $id = $fiche->getId()->toRfc4122();
             if (isset($vus[$id])) {
-                throw new UnprocessableEntityHttpException(\sprintf('%s est compté deux fois.', $product->getName()));
+                throw new UnprocessableEntityHttpException(\sprintf('%s est compté deux fois.', $fiche->getName()));
             }
             $vus[$id] = true;
-            $receipt->addLine(new PurchaseReceiptLine($product, (int) $l->quantity));
+            $receipt->addLine(new PurchaseReceiptLine($fiche, (int) $l->quantity));
         }
         $receipt->setNumber($this->numbering->next($site, 'receipt', 'R'));
         $this->em->persist($receipt);
@@ -84,18 +83,18 @@ class PurchaseReceiptService
         $ecarts = [];
         $consignees = [];
         foreach ($receipt->getLines() as $line) {
-            $product = $line->getProduct();
-            $facturee = $invoicedQuantities[$product->getId()->toRfc4122()] ?? $line->getCountedQuantity();
+            $fiche = $line->getSiteProduct();
+            $facturee = $invoicedQuantities[$fiche->getId()->toRfc4122()] ?? $invoicedQuantities[$fiche->getProduct()->getId()->toRfc4122()] ?? $line->getCountedQuantity();
             if (!\is_int($facturee) || $facturee < 0) {
-                throw new UnprocessableEntityHttpException(\sprintf('Quantité facturée invalide pour %s.', $product->getName()));
+                throw new UnprocessableEntityHttpException(\sprintf('Quantité facturée invalide pour %s.', $fiche->getName()));
             }
-            [, $purchasePrice] = $this->prix->prixCourant($site, $product);
+            $purchasePrice = $fiche->getPurchasePrice();
             $line->setInvoicing($facturee, $purchasePrice);
             $marchandise += $facturee * $purchasePrice;
             if (0 !== $line->getDiscrepancy()) {
-                $ecarts[] = \sprintf('%s %+d', AlertService::product($product), $line->getDiscrepancy());
+                $ecarts[] = \sprintf('%s %+d', AlertService::product($fiche->getProduct()), $line->getDiscrepancy());
             }
-            if ($product->isDeposit()) {
+            if ($fiche->isDeposit()) {
                 $depositedCrates += $line->getCountedQuantity();
                 $consignees[] = $line;
             }
@@ -121,7 +120,7 @@ class PurchaseReceiptService
             $parLigne[spl_object_id($consignees[0])] += $reste;
         }
         foreach ($receipt->getLines() as $line) {
-            $this->stock->mouvement($site, $line->getProduct(), StockMovementType::RECEIPT, $line->getCountedQuantity(), -($parLigne[spl_object_id($line)] ?? 0),
+            $this->stock->mouvement($site, $line->getSiteProduct(), StockMovementType::RECEIPT, $line->getCountedQuantity(), -($parLigne[spl_object_id($line)] ?? 0),
                 Constants::SOURCE_RECEPTION, $id, $label, $receipt->getOccurredAt());
         }
 

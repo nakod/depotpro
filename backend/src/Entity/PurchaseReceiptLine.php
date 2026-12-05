@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiProperty;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -14,10 +15,10 @@ class PurchaseReceiptLine extends BaseEntity
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?PurchaseReceipt $receipt = null;
 
-    #[ORM\ManyToOne(targetEntity: Product::class)]
+    #[ORM\ManyToOne(targetEntity: SiteProduct::class)]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['receipt:read'])]
-    private ?Product $product = null;
+    private ?SiteProduct $siteProduct = null;
 
     /** Saisie à l'aveugle par le magasinier. */
     #[ORM\Column(type: Types::INTEGER)]
@@ -38,10 +39,10 @@ class PurchaseReceiptLine extends BaseEntity
     #[Groups(['receipt:manager'])]
     private int $unitPurchasePrice = 0;
 
-    public function __construct(Product $product, int $countedQuantity)
+    public function __construct(SiteProduct $siteProduct, int $countedQuantity)
     {
         parent::__construct();
-        $this->product = $product;
+        $this->siteProduct = $siteProduct;
         $this->countedQuantity = $countedQuantity;
     }
 
@@ -57,15 +58,22 @@ class PurchaseReceiptLine extends BaseEntity
         return $this;
     }
 
+    public function getSiteProduct(): ?SiteProduct
+    {
+        return $this->siteProduct;
+    }
+
+    #[ApiProperty(readableLink: false)]
+    #[Groups(['receipt:read'])]
     public function getProduct(): ?Product
     {
-        return $this->product;
+        return $this->siteProduct?->getProduct();
     }
 
     #[Groups(['receipt:read'])]
     public function getProductName(): ?string
     {
-        return $this->product?->getName();
+        return $this->siteProduct?->getName();
     }
 
     public function getCountedQuantity(): int

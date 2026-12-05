@@ -9,14 +9,13 @@ use App\Entity\Site;
 use App\Entity\Supplier;
 use App\Entity\Membership;
 use App\Entity\StockMovement;
-use App\Entity\ProductPrice;
+use App\Entity\Category;
 use App\Entity\Product;
-use App\Entity\Stock;
+use App\Entity\SiteProduct;
 use App\Entity\SupportAssignment;
 use App\Entity\Country;
 use App\Entity\User;
 use App\Utils\CountryReference;
-use App\Enum\ProductCategory;
 use App\Enum\Shift;
 use App\Enum\MemberRole;
 use App\Enum\CustomerType;
@@ -58,6 +57,8 @@ final class TestData
     public array $users = [];
     /** @var array<string, Produit> */
     public array $produits = [];
+    /** @var array<string, Category> */
+    public array $categories = [];
     public Customer $bonCoin;
     public Customer $palmier;
     public Customer $clientB;
@@ -130,6 +131,14 @@ final class TestData
         $d->sobebra = (new Supplier())->setName('SOBEBRA')->setCompany($d->company);
         $em->persist($d->sobebra);
 
+        $categories = [];
+        $ordre = 0;
+        foreach (['beer' => 'Bières', 'soft_drink' => 'Sans alcool', 'soda' => 'Sucreries', 'water' => 'Eau'] as $slug => $label) {
+            $c = (new Category())->setLabel($label)->setSlug($slug)->setSortOrder((++$ordre) * 10);
+            $em->persist($c);
+            $categories[$slug] = $c;
+            $d->categories[$slug] = $c;
+        }
         $hier = new \DateTimeImmutable('-1 day');
         foreach ([
             ['La Béninoise', '65 cl · casier 12', 'beer', true, 6600, 5900],
@@ -140,20 +149,18 @@ final class TestData
             ['Coca-Cola', '30 cl · casier 24', 'soda', true, 6000, 5300],
             ['Eau minérale', '1,5 L · pack 6', 'water', false, 2700, 2300],
         ] as [$name, $format, $cat, $deposit, $pv, $pa]) {
-            $p = (new Product())->setName($name)->setFormat($format)->setCategory(ProductCategory::from($cat))->setDeposit($deposit)->setCompany($d->company);
+            $p = (new Product())->setName($name)->setFormat($format)->setCategory($categories[$cat])->setDeposit($deposit);
             $em->persist($p);
             $d->produits[$name] = $p;
             foreach ([$d->depotA, $d->depotB] as $site) {
-                $em->persist((new ProductPrice())->setProduct($p)->setSalePrice($pv)->setPurchasePrice($pa)->setValidFrom($hier)->setCompany($d->company)->setSite($site));
                 [$fullCrates, $emptyCrates] = $site === $d->depotA ? self::STOCK[$name] : [50, 10];
                 if (!$deposit) {
                     $emptyCrates = 0;
                 }
-                $stock = new Stock($site, $p);
-                $stock->overwrite($fullCrates, $emptyCrates);
-                $stock->setAlertThreshold(20);
-                $em->persist($stock);
-                $em->persist((new StockMovement($site, $p, StockMovementType::OPENING, $fullCrates, $emptyCrates))->setOccurredAt($hier)->setReceivedAt($hier));
+                $fiche = (new SiteProduct())->setSite($site)->setProduct($p)->setSalePrice($pv)->setPurchasePrice($pa)->setAlertThreshold(20);
+                $fiche->overwrite($fullCrates, $emptyCrates);
+                $em->persist($fiche);
+                $em->persist((new StockMovement($site, $fiche, StockMovementType::OPENING, $fullCrates, $emptyCrates))->setOccurredAt($hier)->setReceivedAt($hier));
             }
         }
 

@@ -6,6 +6,7 @@ use ApiPlatform\Doctrine\Orm\Filter\BooleanFilter;
 use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
 use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
 use ApiPlatform\Doctrine\Orm\Filter\FreeTextQueryFilter;
+use ApiPlatform\Doctrine\Orm\Filter\IriFilter;
 use ApiPlatform\Doctrine\Orm\Filter\OrFilter;
 use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
 use ApiPlatform\Doctrine\Orm\Filter\SortFilter;
@@ -16,32 +17,31 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
-use App\Enum\ProductCategory;
 use App\Repository\ProductRepository;
 use App\State\Processor\ProductProcessor;
 use App\State\Processor\SoftDeleteProcessor;
-use App\State\Provider\ProductProvider;
+use ApiPlatform\Metadata\ApiProperty;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
- * Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
- * ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
- * (prix d'achat invisible pour vendeur et magasinier).
+ * Produit GÉNÉRIQUE, commun à toute la plateforme (point 10) : nom, format,
+ * catégorie, consigné ou non. Le prix, le stock et le nom propre au site vivent
+ * dans dp_site_product. Créé par le Super-admin ou par un site lors de l'ajout
+ * d'un produit introuvable.
  */
 #[ORM\Table(name: 'dp_product')]
 #[ORM\Index(name: 'IDX_PRODUCT_UPDATED', columns: ['updated'])]
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(provider: ProductProvider::class),
-        new Get(provider: ProductProvider::class),
-        new Post(security: "is_granted('ROLE_MANAGER') or is_granted('ROLE_SUPER_ADMIN')", processor: ProductProcessor::class),
-        new Patch(security: "is_granted('PRODUCT_EDIT', object)", processor: ProductProcessor::class),
-        new Delete(security: "is_granted('PRODUCT_EDIT', object)", processor: SoftDeleteProcessor::class),
+        new GetCollection(),
+        new Get(),
+        new Post(security: "is_granted('ROLE_SUPER_ADMIN')", processor: ProductProcessor::class),
+        new Patch(security: "is_granted('ROLE_SUPER_ADMIN')", processor: ProductProcessor::class),
+        new Delete(security: "is_granted('ROLE_SUPER_ADMIN')", processor: SoftDeleteProcessor::class),
     ],
     normalizationContext: ['groups' => ['product:read', 'reference:read', 'id', 'timestamps']],
     denormalizationContext: ['groups' => ['product:write', 'reference:write']],
@@ -50,17 +50,15 @@ use Symfony\Component\Validator\Constraints as Assert;
     parameters: [
         'q' => new QueryParameter(filter: new FreeTextQueryFilter(new OrFilter(new PartialSearchFilter())), properties: ['name', 'format', 'barcode', 'abbreviation']),
         'order[name]' => new QueryParameter(filter: new SortFilter(), property: 'name'),
-        'order[category]' => new QueryParameter(filter: new SortFilter(), property: 'category'),
-        'category' => new QueryParameter(filter: new ExactFilter(), property: 'category'),
+        'category' => new QueryParameter(filter: new IriFilter(), property: 'category'),
         'active' => new QueryParameter(filter: new BooleanFilter(), property: 'active'),
         'barcode' => new QueryParameter(filter: new ExactFilter(), property: 'barcode'),
         // Synchronisation différentielle : updated[after]=2026-12-01T10:00:00
         'updated' => new QueryParameter(filter: new DateFilter(), property: 'updated'),
     ],
 )]
-class Product extends BaseEntity implements CompanySharedInterface, SoftDeletableInterface
+class Product extends BaseEntity implements SoftDeletableInterface
 {
-    use CompanySharedTrait;
     use SoftDeletableTrait;
 
     #[ORM\Column(type: Types::STRING, length: 120)]
@@ -74,9 +72,12 @@ class Product extends BaseEntity implements CompanySharedInterface, SoftDeletabl
     #[Groups(['product:read', 'product:write', 'product:ref'])]
     private ?string $format = null;
 
-    #[ORM\Column(type: Types::STRING, length: 20, enumType: ProductCategory::class)]
+    #[ORM\ManyToOne(targetEntity: Category::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    #[ApiProperty(readableLink: false)]
     #[Groups(['product:read', 'product:write'])]
-    private ProductCategory $category = ProductCategory::BEER;
+    #[Assert\NotNull(message: 'La catégorie est obligatoire.')]
+    private ?Category $category = null;
 
     #[ORM\Column(type: Types::INTEGER)]
     #[Groups(['product:read', 'product:write'])]
@@ -108,33 +109,19 @@ class Product extends BaseEntity implements CompanySharedInterface, SoftDeletabl
     #[Assert\Length(max: 4)]
     private ?string $abbreviation = null;
 
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
+    #[Groups(['product:read', 'product:write'])]
+    private ?string $image = null;
+
     #[ORM\Column(type: Types::BOOLEAN)]
     #[Groups(['product:read', 'product:write'])]
     private bool $active = true;
 
-    // --- Valeurs du dépôt actif, renseignées par ProduitProvider (non persistées) ---
-
+    /** Site qui a créé le produit (null = Super-admin). */
+    #[ORM\ManyToOne(targetEntity: Site::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     #[Groups(['product:read'])]
-    public ?int $salePrice = null;
-
-    #[Groups(['price:purchase'])]
-    public ?int $purchasePrice = null;
-
-    #[Groups(['product:read'])]
-    public ?int $fullCrates = null;
-
-    #[Groups(['product:read'])]
-    public ?int $emptyCrates = null;
-
-    #[Groups(['product:read'])]
-    public ?int $alertThreshold = null;
-
-    /** Commun à la plateforme (catalogue proposé aux compagnies). */
-    #[Groups(['product:read'])]
-    public function isShared(): bool
-    {
-        return null === $this->company;
-    }
+    private ?Site $createdBySite = null;
 
     public function getName(): ?string
     {
@@ -160,16 +147,22 @@ class Product extends BaseEntity implements CompanySharedInterface, SoftDeletabl
         return $this;
     }
 
-    public function getCategory(): ProductCategory
+    public function getCategory(): ?Category
     {
         return $this->category;
     }
 
-    public function setCategory(ProductCategory $category): static
+    public function setCategory(?Category $category): static
     {
         $this->category = $category;
 
         return $this;
+    }
+
+    #[Groups(['product:read', 'product:ref'])]
+    public function getCategoryLabel(): ?string
+    {
+        return $this->category?->getLabel();
     }
 
     public function getUnitsPerCrate(): int
@@ -244,6 +237,18 @@ class Product extends BaseEntity implements CompanySharedInterface, SoftDeletabl
         return $this;
     }
 
+    public function getImage(): ?string
+    {
+        return $this->image;
+    }
+
+    public function setImage(?string $image): static
+    {
+        $this->image = $image;
+
+        return $this;
+    }
+
     public function isActive(): bool
     {
         return $this->active;
@@ -252,6 +257,18 @@ class Product extends BaseEntity implements CompanySharedInterface, SoftDeletabl
     public function setActive(bool $active): static
     {
         $this->active = $active;
+
+        return $this;
+    }
+
+    public function getCreatedBySite(): ?Site
+    {
+        return $this->createdBySite;
+    }
+
+    public function setCreatedBySite(?Site $createdBySite): static
+    {
+        $this->createdBySite = $createdBySite;
 
         return $this;
     }
