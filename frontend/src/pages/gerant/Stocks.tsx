@@ -26,12 +26,12 @@ export function Stocks() {
   const qc = useQueryClient();
   const [onglet, setOnglet] = useState<'plein' | 'emptyCrates' | 'mvts'>('plein');
   const [q, setQ] = useState('');
-  const { data, isPending } = useQuery({ queryKey: ['stocks'], queryFn: () => api<Hydra<Stock>>('/api/stocks') });
-  const stocks = (data?.member ?? []).filter((s) => s.productName.toLowerCase().includes(q.toLowerCase()));
-  const tot = (data?.member ?? []).reduce((a, s) => ({ pl: a.pl + s.fullCrates, vi: a.vi + s.emptyCrates, val: a.val + (s.purchaseValue ?? 0), bas: a.bas + (s.status !== 'ok' ? 1 : 0) }), { pl: 0, vi: 0, val: 0, bas: 0 });
+  const { data, isPending } = useQuery({ queryKey: ['stocks'], queryFn: () => api<Hydra<Stock>>('/api/site_products') });
+  const stocks = (data?.member ?? []).filter((s) => (s.productName ?? s.name).toLowerCase().includes(q.toLowerCase()));
+  const tot = (data?.member ?? []).reduce((a, s) => ({ pl: a.pl + (s.fullCrates ?? 0), vi: a.vi + (s.emptyCrates ?? 0), val: a.val + (s.purchaseValue ?? 0), bas: a.bas + (s.status && s.status !== 'ok' ? 1 : 0) }), { pl: 0, vi: 0, val: 0, bas: 0 });
 
   const threshold = async (s: Stock) => {
-    const v = window.prompt(`Seuil d'alerte pour ${s.productName} (casiers)`, String(s.alertThreshold));
+    const v = window.prompt(`Seuil d'alerte pour ${s.productName ?? s.name} (casiers)`, String(s.alertThreshold ?? 0));
     if (v === null) return;
     try {
       await api(s['@id'], { method: 'PATCH', body: { alertThreshold: Math.max(0, parseInt(v, 10) || 0) } });
@@ -85,12 +85,12 @@ export function Stocks() {
                 {stocks.map((s) =>
                   onglet === 'plein' ? (
                     <tr key={s.id}>
-                      <td><b>{s.productName}</b></td>
-                      <td className="num"><b>{nb(s.fullCrates)}</b></td>
-                      <td className="num">{s.alertThreshold}</td>
+                      <td><b>{s.productName ?? s.name}</b></td>
+                      <td className="num"><b>{nb(s.fullCrates ?? 0)}</b></td>
+                      <td className="num">{s.alertThreshold ?? 0}</td>
                       <td className="num">{fcfa(s.salePrice)}</td>
                       <td className="num">{fcfa(s.purchaseValue)}</td>
-                      <td><StatutStock status={s.status} /></td>
+                      <td><StatutStock status={s.status ?? 'ok'} /></td>
                       <td><AsyncButton type="button" className="btn sm" onClick={() => threshold(s)}>Seuil</AsyncButton></td>
                     </tr>
                   ) : (

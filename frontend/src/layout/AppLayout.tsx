@@ -46,7 +46,7 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
 
   const enDepot = !!me?.activeSite;
   const menu = navigationPour(profil, enDepot);
-  const ressources = hasRole('ROLE_SELLER') || hasRole('ROLE_STOREKEEPER') ? (['produits', 'clients', 'fournisseurs'] as const) : ([] as const);
+  const ressources = hasRole('ROLE_SELLER') || hasRole('ROLE_STOREKEEPER') ? (['produits', 'categories', 'clients', 'fournisseurs'] as const) : ([] as const);
   const { synchroLe } = useOfflineSync(enDepot && !impersonation, [...ressources]);
   const { ops, envoyer } = useFile(enDepot && !impersonation);
   const attente = ops.filter((o) => o.status === 'attente').length;

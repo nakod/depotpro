@@ -104,6 +104,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves the collection of Category resources.
+         * @description Retrieves the collection of Category resources.
+         */
+        get: operations["api_categories_get_collection"];
+        put?: never;
+        /**
+         * Creates a Category resource.
+         * @description Creates a Category resource.
+         */
+        post: operations["category_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves a Category resource.
+         * @description Retrieves a Category resource.
+         */
+        get: operations["api_categories_id_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Updates the Category resource.
+         * @description Updates the Category resource.
+         */
+        patch: operations["api_categories_id_patch"];
+        trace?: never;
+    };
     "/api/admin/companies": {
         parameters: {
             query?: never;
@@ -788,50 +836,6 @@ export interface paths {
         patch: operations["api_products_id_patch"];
         trace?: never;
     };
-    "/api/product_prices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Retrieves the collection of ProductPrice resources.
-         * @description Retrieves the collection of ProductPrice resources.
-         */
-        get: operations["api_product_prices_get_collection"];
-        put?: never;
-        /**
-         * Creates a ProductPrice resource.
-         * @description Creates a ProductPrice resource.
-         */
-        post: operations["api_product_prices_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/product_prices/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Retrieves a ProductPrice resource.
-         * @description Retrieves a ProductPrice resource.
-         */
-        get: operations["api_product_prices_id_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/purchase_receipts": {
         parameters: {
             query?: never;
@@ -1212,7 +1216,7 @@ export interface paths {
         patch: operations["api_sites_id_patch"];
         trace?: never;
     };
-    "/api/stocks": {
+    "/api/site_products": {
         parameters: {
             query?: never;
             header?: never;
@@ -1220,19 +1224,23 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Retrieves the collection of Stock resources.
-         * @description Retrieves the collection of Stock resources.
+         * Retrieves the collection of SiteProduct resources.
+         * @description Retrieves the collection of SiteProduct resources.
          */
-        get: operations["api_stocks_get_collection"];
+        get: operations["api_site_products_get_collection"];
         put?: never;
-        post?: never;
+        /**
+         * Creates a SiteProduct resource.
+         * @description Creates a SiteProduct resource.
+         */
+        post: operations["api_site_products_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/stocks/{id}": {
+    "/api/site_products/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1240,20 +1248,20 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Retrieves a Stock resource.
-         * @description Retrieves a Stock resource.
+         * Retrieves a SiteProduct resource.
+         * @description Retrieves a SiteProduct resource.
          */
-        get: operations["api_stocks_id_get"];
+        get: operations["api_site_products_id_get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         /**
-         * Updates the Stock resource.
-         * @description Updates the Stock resource.
+         * Updates the SiteProduct resource.
+         * @description Updates the SiteProduct resource.
          */
-        patch: operations["api_stocks_id_patch"];
+        patch: operations["api_site_products_id_patch"];
         trace?: never;
     };
     "/api/stock_counts": {
@@ -1917,6 +1925,78 @@ export interface components {
             readonly siteName?: string | null;
         };
         /**
+         * @description Catégorie de produit commune à toute la plateforme (point 10) : le slug
+         *     unique sert à repérer les doublons ; une catégorie retirée reste liée à ses
+         *     produits mais disparaît des choix (active = false).
+         */
+        "Category-category.read_id_timestamps": {
+            label: string;
+            /** @default  */
+            slug: string;
+            /** @default 0 */
+            sortOrder: number;
+            /** @default true */
+            active: boolean;
+            createdBySite?: components["schemas"]["Site-category.read_id_timestamps"] | null;
+            /** @description Journal des créations et modifications (jamais envoyé par l'appareil). */
+            traces?: unknown[];
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+            /** Format: date-time */
+            readonly created?: string;
+            /** Format: date-time */
+            readonly updated?: string;
+        };
+        /**
+         * @description Catégorie de produit commune à toute la plateforme (point 10) : le slug
+         *     unique sert à repérer les doublons ; une catégorie retirée reste liée à ses
+         *     produits mais disparaît des choix (active = false).
+         */
+        "Category.CategoryInput": {
+            label: string | null;
+            sortOrder?: number | null;
+            active?: boolean | null;
+        };
+        /**
+         * @description Catégorie de produit commune à toute la plateforme (point 10) : le slug
+         *     unique sert à repérer les doublons ; une catégorie retirée reste liée à ses
+         *     produits mais disparaît des choix (active = false).
+         */
+        "Category.CategoryPatchInput.jsonMergePatch": {
+            label?: string | null;
+            sortOrder?: number | null;
+            active?: boolean | null;
+        };
+        /**
+         * @description Catégorie de produit commune à toute la plateforme (point 10) : le slug
+         *     unique sert à repérer les doublons ; une catégorie retirée reste liée à ses
+         *     produits mais disparaît des choix (active = false).
+         */
+        "Category.jsonld-category.read_id_timestamps": components["schemas"]["HydraItemBaseSchema"] & {
+            label: string;
+            /** @default  */
+            slug: string;
+            /** @default 0 */
+            sortOrder: number;
+            /** @default true */
+            active: boolean;
+            createdBySite?: components["schemas"]["Site.jsonld-category.read_id_timestamps"] | null;
+            /** @description Journal des créations et modifications (jamais envoyé par l'appareil). */
+            traces?: unknown[];
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+            /** Format: date-time */
+            readonly created?: string;
+            /** Format: date-time */
+            readonly updated?: string;
+        };
+        /**
          * @description La société cliente, abonnée (plusieurs dépôts). Créée par le Super-admin
          *     avec son premier dépôt et le compte du propriétaire. Les membres ne voient
          *     que leurs compagnies (App\Doctrine\Extension\RestrictionExtension) ; le
@@ -2343,6 +2423,11 @@ export interface components {
              * @example https://example.com/
              */
             product: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            siteProduct?: string | null;
             /** @description Réception : casiers reçus comptés ; inventaire : pleins comptés. */
             quantity: number | null;
             /** @description Inventaire : vides comptés (null pour un produit non consigné). */
@@ -3589,6 +3674,19 @@ export interface components {
             /** @description Nom du site du rattachement ; NULL pour un rôle de compagnie (tous les sites). */
             readonly siteName?: string | null;
         };
+        NewProductInput: {
+            name: string | null;
+            format: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            category?: string | null;
+            /** @description Libellé d'une nouvelle catégorie (ou d'une catégorie existante écrite autrement). */
+            newCategory?: string | null;
+            /** @default true */
+            deposit: boolean;
+        };
         /**
          * @description Encaissement (d'une vente ou d'une créance). AJOUT SEUL : ni modification
          *     ni suppression ; l'annulation d'une vente passe ses paiements à « annulé ».
@@ -3760,50 +3858,20 @@ export interface components {
             id?: string | null;
         };
         /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product-movement.read_operation.read_id": {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product-price.read_id_timestamps": {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-            /** Format: date-time */
-            readonly created?: string;
-            /** Format: date-time */
-            readonly updated?: string;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
+         * @description Produit GÉNÉRIQUE, commun à toute la plateforme (point 10) : nom, format,
+         *     catégorie, consigné ou non. Le prix, le stock et le nom propre au site vivent
+         *     dans dp_site_product. Créé par le Super-admin ou par un site lors de l'ajout
+         *     d'un produit introuvable.
          */
         "Product-product.read_reference.read_id_timestamps": {
             name: string;
             /** @description « 65 cl · casier 12 » */
             format?: string | null;
             /**
-             * @default beer
-             * @enum {string}
+             * Format: iri-reference
+             * @example https://example.com/
              */
-            category: "beer" | "soft_drink" | "soda" | "water";
+            category: string;
             /** @default 12 */
             unitsPerCrate: number;
             /**
@@ -3816,12 +3884,11 @@ export interface components {
             color?: string | null;
             textColor?: string | null;
             abbreviation?: string | null;
+            image?: string | null;
             /** @default true */
             active: boolean;
-            salePrice?: number | null;
-            fullCrates?: number | null;
-            emptyCrates?: number | null;
-            alertThreshold?: number | null;
+            /** @description Site qui a créé le produit (null = Super-admin). */
+            createdBySite?: components["schemas"]["Site-product.read_reference.read_id_timestamps"] | null;
             /** @default 1 */
             version: number;
             /** Format: date-time */
@@ -3835,24 +3902,23 @@ export interface components {
             readonly created?: string;
             /** Format: date-time */
             readonly updated?: string;
-            /** @description Commun à la plateforme (catalogue proposé aux compagnies). */
-            readonly shared?: boolean;
+            readonly categoryLabel?: string | null;
         };
         /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
+         * @description Produit GÉNÉRIQUE, commun à toute la plateforme (point 10) : nom, format,
+         *     catégorie, consigné ou non. Le prix, le stock et le nom propre au site vivent
+         *     dans dp_site_product. Créé par le Super-admin ou par un site lors de l'ajout
+         *     d'un produit introuvable.
          */
         "Product-product.write_reference.write": {
             name: string;
             /** @description « 65 cl · casier 12 » */
             format?: string | null;
             /**
-             * @default beer
-             * @enum {string}
+             * Format: iri-reference
+             * @example https://example.com/
              */
-            category: "beer" | "soft_drink" | "soda" | "water";
+            category: string;
             /** @default 12 */
             unitsPerCrate: number;
             /**
@@ -3865,26 +3931,27 @@ export interface components {
             color?: string | null;
             textColor?: string | null;
             abbreviation?: string | null;
+            image?: string | null;
             /** @default true */
             active: boolean;
             /** @default 1 */
             version: number;
         };
         /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
+         * @description Produit GÉNÉRIQUE, commun à toute la plateforme (point 10) : nom, format,
+         *     catégorie, consigné ou non. Le prix, le stock et le nom propre au site vivent
+         *     dans dp_site_product. Créé par le Super-admin ou par un site lors de l'ajout
+         *     d'un produit introuvable.
          */
         "Product-product.write_reference.write.jsonMergePatch": {
             name?: string;
             /** @description « 65 cl · casier 12 » */
             format?: string | null;
             /**
-             * @default beer
-             * @enum {string}
+             * Format: iri-reference
+             * @example https://example.com/
              */
-            category: "beer" | "soft_drink" | "soda" | "water";
+            category?: string;
             /** @default 12 */
             unitsPerCrate: number;
             /**
@@ -3897,108 +3964,27 @@ export interface components {
             color?: string | null;
             textColor?: string | null;
             abbreviation?: string | null;
+            image?: string | null;
             /** @default true */
             active: boolean;
             /** @default 1 */
             version: number;
         };
         /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product-receipt.read_operation.read_id": {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product-sale.read_operation.read_id": {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product-stock.read_id": {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product-stock_count.read_operation.read_id": {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product.jsonld-movement.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product.jsonld-price.read_id_timestamps": components["schemas"]["HydraItemBaseSchema"] & {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-            /** Format: date-time */
-            readonly created?: string;
-            /** Format: date-time */
-            readonly updated?: string;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
+         * @description Produit GÉNÉRIQUE, commun à toute la plateforme (point 10) : nom, format,
+         *     catégorie, consigné ou non. Le prix, le stock et le nom propre au site vivent
+         *     dans dp_site_product. Créé par le Super-admin ou par un site lors de l'ajout
+         *     d'un produit introuvable.
          */
         "Product.jsonld-product.read_reference.read_id_timestamps": components["schemas"]["HydraItemBaseSchema"] & {
             name: string;
             /** @description « 65 cl · casier 12 » */
             format?: string | null;
             /**
-             * @default beer
-             * @enum {string}
+             * Format: iri-reference
+             * @example https://example.com/
              */
-            category: "beer" | "soft_drink" | "soda" | "water";
+            category: string;
             /** @default 12 */
             unitsPerCrate: number;
             /**
@@ -4011,12 +3997,11 @@ export interface components {
             color?: string | null;
             textColor?: string | null;
             abbreviation?: string | null;
+            image?: string | null;
             /** @default true */
             active: boolean;
-            salePrice?: number | null;
-            fullCrates?: number | null;
-            emptyCrates?: number | null;
-            alertThreshold?: number | null;
+            /** @description Site qui a créé le produit (null = Super-admin). */
+            createdBySite?: components["schemas"]["Site.jsonld-product.read_reference.read_id_timestamps"] | null;
             /** @default 1 */
             version: number;
             /** Format: date-time */
@@ -4030,128 +4015,7 @@ export interface components {
             readonly created?: string;
             /** Format: date-time */
             readonly updated?: string;
-            /** @description Commun à la plateforme (catalogue proposé aux compagnies). */
-            readonly shared?: boolean;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product.jsonld-receipt.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product.jsonld-sale.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product.jsonld-stock.read_id": components["schemas"]["HydraItemBaseSchema"] & {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Produit du catalogue : commun à la plateforme (dépôt nul, géré par le
-         *     Super-admin) ou propre à un dépôt. Les prix et le stock sont par dépôt :
-         *     ils sont ajoutés à la lecture par App\State\Provider\ProduitProvider
-         *     (prix d'achat invisible pour vendeur et magasinier).
-         */
-        "Product.jsonld-stock_count.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-        };
-        /**
-         * @description Historique des prix d'un produit dans un dépôt (ajout seul : un changement
-         *     de prix crée une ligne, l'ancienne n'est jamais modifiée). Le prix courant
-         *     est le plus récent dont valableDu est passé.
-         */
-        "ProductPrice-price.read_id_timestamps": {
-            product: components["schemas"]["Product-price.read_id_timestamps"];
-            /** @default 0 */
-            purchasePrice: number;
-            /** @default 0 */
-            salePrice: number;
-            /** Format: date-time */
-            validFrom?: string;
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-            /** Format: date-time */
-            readonly created?: string;
-            /** Format: date-time */
-            readonly updated?: string;
-            readonly enteredByName?: string | null;
-            readonly margin?: number;
-        };
-        /**
-         * @description Historique des prix d'un produit dans un dépôt (ajout seul : un changement
-         *     de prix crée une ligne, l'ancienne n'est jamais modifiée). Le prix courant
-         *     est le plus récent dont valableDu est passé.
-         */
-        "ProductPrice-price.write": {
-            /**
-             * Format: iri-reference
-             * @example https://example.com/
-             */
-            product: string;
-            /** @default 0 */
-            purchasePrice: number;
-            /** @default 0 */
-            salePrice: number;
-            /** Format: date-time */
-            validFrom?: string;
-        };
-        /**
-         * @description Historique des prix d'un produit dans un dépôt (ajout seul : un changement
-         *     de prix crée une ligne, l'ancienne n'est jamais modifiée). Le prix courant
-         *     est le plus récent dont valableDu est passé.
-         */
-        "ProductPrice.jsonld-price.read_id_timestamps": components["schemas"]["HydraItemBaseSchema"] & {
-            product: components["schemas"]["Product.jsonld-price.read_id_timestamps"];
-            /** @default 0 */
-            purchasePrice: number;
-            /** @default 0 */
-            salePrice: number;
-            /** Format: date-time */
-            validFrom?: string;
-            /**
-             * Format: uuid
-             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
-             */
-            id?: string | null;
-            /** Format: date-time */
-            readonly created?: string;
-            /** Format: date-time */
-            readonly updated?: string;
-            readonly enteredByName?: string | null;
-            readonly margin?: number;
+            readonly categoryLabel?: string | null;
         };
         /**
          * @description Réception fournisseur avec comptage à l'aveugle : le magasinier saisit ce
@@ -4291,7 +4155,7 @@ export interface components {
             readonly totalCountedCrates?: number;
         };
         "PurchaseReceiptLine-receipt.read_operation.read_id": {
-            product?: components["schemas"]["Product-receipt.read_operation.read_id"];
+            siteProduct?: components["schemas"]["SiteProduct-receipt.read_operation.read_id"];
             /**
              * @description Saisie à l'aveugle par le magasinier.
              * @default 0
@@ -4302,10 +4166,15 @@ export interface components {
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly product?: string | null;
             readonly productName?: string | null;
         };
         "PurchaseReceiptLine.jsonld-receipt.read_operation.read_id": {
-            product?: components["schemas"]["Product.jsonld-receipt.read_operation.read_id"];
+            siteProduct?: components["schemas"]["SiteProduct.jsonld-receipt.read_operation.read_id"];
             /**
              * @description Saisie à l'aveugle par le magasinier.
              * @default 0
@@ -4316,6 +4185,11 @@ export interface components {
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly product?: string | null;
             readonly productName?: string | null;
         };
         /**
@@ -4513,7 +4387,7 @@ export interface components {
             readonly sellerName?: string | null;
         };
         "SaleLine-sale.read_operation.read_id": {
-            product?: components["schemas"]["Product-sale.read_operation.read_id"];
+            siteProduct?: components["schemas"]["SiteProduct-sale.read_operation.read_id"];
             /** @default 0 */
             quantity: number;
             /** @default 0 */
@@ -4528,11 +4402,17 @@ export interface components {
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string;
+            /**
+             * Format: iri-reference
+             * @description Produit générique, pour les anciens écrans et les exports.
+             * @example https://example.com/
+             */
+            readonly product?: string | null;
             readonly productName?: string | null;
             readonly amount?: number;
         };
         "SaleLine.jsonld-sale.read_operation.read_id": {
-            product?: components["schemas"]["Product.jsonld-sale.read_operation.read_id"];
+            siteProduct?: components["schemas"]["SiteProduct.jsonld-sale.read_operation.read_id"];
             /** @default 0 */
             quantity: number;
             /** @default 0 */
@@ -4547,6 +4427,12 @@ export interface components {
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string;
+            /**
+             * Format: iri-reference
+             * @description Produit générique, pour les anciens écrans et les exports.
+             * @example https://example.com/
+             */
+            readonly product?: string | null;
             readonly productName?: string | null;
             readonly amount?: number;
         };
@@ -4556,6 +4442,12 @@ export interface components {
              * @example https://example.com/
              */
             product: string | null;
+            /**
+             * Format: iri-reference
+             * @description Fiche du catalogue du site (nouvelle API) ; `product` reste accepté.
+             * @example https://example.com/
+             */
+            siteProduct?: string | null;
             /** @default 0 */
             quantity: number;
             /**
@@ -4796,12 +4688,44 @@ export interface components {
          *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
          *     tous par /api/admin/sites (Lot 13).
          */
+        "Site-category.read_id_timestamps": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+            /** Format: date-time */
+            readonly created?: string;
+            /** Format: date-time */
+            readonly updated?: string;
+        };
+        /**
+         * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
+         *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
+         *     tous par /api/admin/sites (Lot 13).
+         */
         "Site-member.read_id": {
             /**
              * Format: uuid
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string | null;
+        };
+        /**
+         * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
+         *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
+         *     tous par /api/admin/sites (Lot 13).
+         */
+        "Site-product.read_reference.read_id_timestamps": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+            /** Format: date-time */
+            readonly created?: string;
+            /** Format: date-time */
+            readonly updated?: string;
         };
         /**
          * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
@@ -5165,12 +5089,44 @@ export interface components {
          *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
          *     tous par /api/admin/sites (Lot 13).
          */
+        "Site.jsonld-category.read_id_timestamps": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+            /** Format: date-time */
+            readonly created?: string;
+            /** Format: date-time */
+            readonly updated?: string;
+        };
+        /**
+         * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
+         *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
+         *     tous par /api/admin/sites (Lot 13).
+         */
         "Site.jsonld-member.read_id": components["schemas"]["HydraItemBaseSchema"] & {
             /**
              * Format: uuid
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string | null;
+        };
+        /**
+         * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
+         *     (App\Doctrine\Extension\DepotExtension) ; le Super-admin les administre
+         *     tous par /api/admin/sites (Lot 13).
+         */
+        "Site.jsonld-product.read_reference.read_id_timestamps": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+            /** Format: date-time */
+            readonly created?: string;
+            /** Format: date-time */
+            readonly updated?: string;
         };
         /**
          * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
@@ -5348,63 +5304,243 @@ export interface components {
             readonly countryIso?: string | null;
         };
         /**
-         * @description Stock plein et vide d'un produit dans un dépôt. CACHE de dp_mouvement_stock :
-         *     seul App\Service\StockService l'écrit (dans la transaction du mouvement) ;
-         *     l'API ne permet de modifier que le seuil d'alerte.
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
          */
-        "Stock-stock.read_id": {
-            product?: components["schemas"]["Product-stock.read_id"] | null;
-            /** @default 0 */
-            readonly fullCrates: number;
-            /** @default 0 */
-            readonly emptyCrates: number;
-            /** @default 0 */
-            alertThreshold: number;
-            salePrice?: number | null;
+        "SiteProduct-movement.read_operation.read_id": {
             /**
              * Format: uuid
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
-            id?: string;
+            id?: string | null;
+            /** @description Compatibilité avec les écrans qui lisent productName. */
             readonly productName?: string | null;
-            /** @description ok | bas | rupture_proche (maquette stocks.html). */
-            readonly status?: string;
-            /** Format: date-time */
-            readonly updatedAt?: string;
         };
         /**
-         * @description Stock plein et vide d'un produit dans un dépôt. CACHE de dp_mouvement_stock :
-         *     seul App\Service\StockService l'écrit (dans la transaction du mouvement) ;
-         *     l'API ne permet de modifier que le seuil d'alerte.
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
          */
-        "Stock-stock.write.jsonMergePatch": {
-            /** @default 0 */
-            alertThreshold: number;
-        };
-        /**
-         * @description Stock plein et vide d'un produit dans un dépôt. CACHE de dp_mouvement_stock :
-         *     seul App\Service\StockService l'écrit (dans la transaction du mouvement) ;
-         *     l'API ne permet de modifier que le seuil d'alerte.
-         */
-        "Stock.jsonld-stock.read_id": components["schemas"]["HydraItemBaseSchema"] & {
-            product?: components["schemas"]["Product.jsonld-stock.read_id"] | null;
-            /** @default 0 */
-            readonly fullCrates: number;
-            /** @default 0 */
-            readonly emptyCrates: number;
-            /** @default 0 */
-            alertThreshold: number;
-            salePrice?: number | null;
+        "SiteProduct-receipt.read_operation.read_id": {
             /**
              * Format: uuid
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
-            id?: string;
+            id?: string | null;
+        };
+        /**
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
+         */
+        "SiteProduct-sale.read_operation.read_id": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /**
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
+         */
+        "SiteProduct-site_product.read_id_timestamps": {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            product?: string;
+            /** @description Nom propre au site (« Castel petit »), facultatif. */
+            customName?: string | null;
+            /** @default 0 */
+            salePrice: number;
+            /** @default 0 */
+            sortOrder: number;
+            /** @default true */
+            active: boolean;
+            /** @default 1 */
+            readonly version: number;
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+            /** Format: date-time */
+            readonly created?: string;
+            /** Format: date-time */
+            readonly updated?: string;
+            readonly productId?: string | null;
+            readonly name?: string | null;
+            /** @description Compatibilité avec les écrans qui lisent productName. */
             readonly productName?: string | null;
-            /** @description ok | bas | rupture_proche (maquette stocks.html). */
-            readonly status?: string;
+            readonly format?: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly category?: string | null;
+            readonly categoryLabel?: string | null;
+            readonly deposit?: boolean;
+            readonly unitsPerCrate?: number;
+            readonly barcode?: string | null;
+            readonly color?: string | null;
+            readonly textColor?: string | null;
+            readonly abbreviation?: string | null;
             /** Format: date-time */
             readonly updatedAt?: string;
+        };
+        /**
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
+         */
+        "SiteProduct-stock_count.read_operation.read_id": {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /**
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
+         */
+        "SiteProduct.SiteProductInput": {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            product?: string | null;
+            newProduct?: components["schemas"]["NewProductInput"] | null;
+            /** @default 0 */
+            salePrice: number;
+            /** @default 0 */
+            purchasePrice: number;
+            /** @default 0 */
+            alertThreshold: number;
+            customName?: string | null;
+            /** @default 0 */
+            sortOrder: number;
+            /** @default true */
+            active: boolean;
+        };
+        /**
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
+         */
+        "SiteProduct.SiteProductPatchInput.jsonMergePatch": {
+            salePrice?: number | null;
+            purchasePrice?: number | null;
+            alertThreshold?: number | null;
+            customName?: string | null;
+            sortOrder?: number | null;
+            active?: boolean | null;
+            /** @description Version connue de l'appareil (verrou optimiste). */
+            version?: number | null;
+        };
+        /**
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
+         */
+        "SiteProduct.jsonld-movement.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+            /** @description Compatibilité avec les écrans qui lisent productName. */
+            readonly productName?: string | null;
+        };
+        /**
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
+         */
+        "SiteProduct.jsonld-receipt.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /**
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
+         */
+        "SiteProduct.jsonld-sale.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+        };
+        /**
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
+         */
+        "SiteProduct.jsonld-site_product.read_id_timestamps": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            product?: string;
+            /** @description Nom propre au site (« Castel petit »), facultatif. */
+            customName?: string | null;
+            /** @default 0 */
+            salePrice: number;
+            /** @default 0 */
+            sortOrder: number;
+            /** @default true */
+            active: boolean;
+            /** @default 1 */
+            readonly version: number;
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
+            /** Format: date-time */
+            readonly created?: string;
+            /** Format: date-time */
+            readonly updated?: string;
+            readonly productId?: string | null;
+            readonly name?: string | null;
+            /** @description Compatibilité avec les écrans qui lisent productName. */
+            readonly productName?: string | null;
+            readonly format?: string | null;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly category?: string | null;
+            readonly categoryLabel?: string | null;
+            readonly deposit?: boolean;
+            readonly unitsPerCrate?: number;
+            readonly barcode?: string | null;
+            readonly color?: string | null;
+            readonly textColor?: string | null;
+            readonly abbreviation?: string | null;
+            /** Format: date-time */
+            readonly updatedAt?: string;
+        };
+        /**
+         * @description Catalogue d'un site (point 10) : un produit générique, son prix de vente et
+         *     d'achat, son stock (cache du journal) et ses réglages. Le stock n'est écrit
+         *     que par StockService ; les réglages sont tracés dans `traces`.
+         */
+        "SiteProduct.jsonld-stock_count.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
+            /**
+             * Format: uuid
+             * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
+             */
+            id?: string | null;
         };
         /**
          * @description Inventaire : comptage pleins + vides. En mode aveugle, les quantités
@@ -5510,7 +5646,7 @@ export interface components {
             readonly validatedByName?: string | null;
         };
         "StockCountLine-stock_count.read_operation.read_id": {
-            product?: components["schemas"]["Product-stock_count.read_operation.read_id"];
+            siteProduct?: components["schemas"]["SiteProduct-stock_count.read_operation.read_id"];
             /** @default 0 */
             countedFull: number;
             countedEmpty?: number | null;
@@ -5521,10 +5657,15 @@ export interface components {
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly product?: string | null;
             readonly productName?: string | null;
         };
         "StockCountLine.jsonld-stock_count.read_operation.read_id": {
-            product?: components["schemas"]["Product.jsonld-stock_count.read_operation.read_id"];
+            siteProduct?: components["schemas"]["SiteProduct.jsonld-stock_count.read_operation.read_id"];
             /** @default 0 */
             countedFull: number;
             countedEmpty?: number | null;
@@ -5535,6 +5676,11 @@ export interface components {
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly product?: string | null;
             readonly productName?: string | null;
         };
         /**
@@ -5543,7 +5689,7 @@ export interface components {
          *     stock.pleins = SUM(deltaPleins), stock.vides = SUM(deltaVides).
          */
         "StockMovement-movement.read_operation.read_id": {
-            product?: components["schemas"]["Product-movement.read_operation.read_id"];
+            siteProduct?: components["schemas"]["SiteProduct-movement.read_operation.read_id"];
             /** @enum {string} */
             type?: "sale" | "receipt" | "customer_return" | "supplier_return" | "breakage" | "stock_count" | "cancellation" | "opening";
             /** @default 0 */
@@ -5572,6 +5718,11 @@ export interface components {
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly product?: string | null;
             readonly productName?: string | null;
             readonly userName?: string | null;
         };
@@ -5592,6 +5743,11 @@ export interface components {
              */
             product: string | null;
             /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            siteProduct?: string | null;
+            /**
              * @description Casiers pleins cassés.
              * @default 0
              */
@@ -5611,7 +5767,7 @@ export interface components {
          *     stock.pleins = SUM(deltaPleins), stock.vides = SUM(deltaVides).
          */
         "StockMovement.jsonld-movement.read_operation.read_id": components["schemas"]["HydraItemBaseSchema"] & {
-            product?: components["schemas"]["Product.jsonld-movement.read_operation.read_id"];
+            siteProduct?: components["schemas"]["SiteProduct.jsonld-movement.read_operation.read_id"];
             /** @enum {string} */
             type?: "sale" | "receipt" | "customer_return" | "supplier_return" | "breakage" | "stock_count" | "cancellation" | "opening";
             /** @default 0 */
@@ -5640,6 +5796,11 @@ export interface components {
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
              */
             id?: string;
+            /**
+             * Format: iri-reference
+             * @example https://example.com/
+             */
+            readonly product?: string | null;
             readonly productName?: string | null;
             readonly userName?: string | null;
         };
@@ -7103,6 +7264,235 @@ export interface operations {
                     "application/ld+json": components["schemas"]["Error.jsonld"];
                     "application/problem+json": components["schemas"]["Error"];
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_categories_get_collection: {
+        parameters: {
+            query?: {
+                /** @description The collection page number */
+                page?: number;
+                /** @description The number of items per page */
+                itemsPerPage?: number;
+                /** @description Category active */
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Category collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchema"] & {
+                        member: components["schemas"]["Category.jsonld-category.read_id_timestamps"][];
+                    };
+                    "application/json": components["schemas"]["Category-category.read_id_timestamps"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    category_create: {
+        parameters: {
+            query?: {
+                /** @description Category active */
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new Category resource */
+        requestBody: {
+            content: {
+                "application/ld+json": components["schemas"]["Category.CategoryInput"];
+                "application/json": components["schemas"]["Category.CategoryInput"];
+            };
+        };
+        responses: {
+            /** @description Category resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Category.jsonld-category.read_id_timestamps"];
+                    "application/json": components["schemas"]["Category-category.read_id_timestamps"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    api_categories_id_get: {
+        parameters: {
+            query?: {
+                /** @description Category active */
+                active?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description Category identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Category resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Category.jsonld-category.read_id_timestamps"];
+                    "application/json": components["schemas"]["Category-category.read_id_timestamps"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_categories_id_patch: {
+        parameters: {
+            query?: {
+                /** @description Category active */
+                active?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description Category identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The updated Category resource */
+        requestBody: {
+            content: {
+                "application/merge-patch+json": components["schemas"]["Category.CategoryPatchInput.jsonMergePatch"];
+            };
+        };
+        responses: {
+            /** @description Category resource updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Category.jsonld-category.read_id_timestamps"];
+                    "application/json": components["schemas"]["Category-category.read_id_timestamps"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
                 };
             };
         };
@@ -9510,8 +9900,6 @@ export interface operations {
                 q?: string;
                 /** @description Product order[name] */
                 "order[name]"?: "asc" | "desc" | "ASC" | "DESC";
-                /** @description Product order[category] */
-                "order[category]"?: "asc" | "desc" | "ASC" | "DESC";
                 /** @description Product category */
                 category?: string;
                 /** @description Product category */
@@ -9569,8 +9957,6 @@ export interface operations {
                 q?: string;
                 /** @description Product order[name] */
                 "order[name]"?: "asc" | "desc" | "ASC" | "DESC";
-                /** @description Product order[category] */
-                "order[category]"?: "asc" | "desc" | "ASC" | "DESC";
                 /** @description Product category */
                 category?: string;
                 /** @description Product category */
@@ -9654,8 +10040,6 @@ export interface operations {
                 q?: string;
                 /** @description Product order[name] */
                 "order[name]"?: "asc" | "desc" | "ASC" | "DESC";
-                /** @description Product order[category] */
-                "order[category]"?: "asc" | "desc" | "ASC" | "DESC";
                 /** @description Product category */
                 category?: string;
                 /** @description Product category */
@@ -9725,8 +10109,6 @@ export interface operations {
                 q?: string;
                 /** @description Product order[name] */
                 "order[name]"?: "asc" | "desc" | "ASC" | "DESC";
-                /** @description Product order[category] */
-                "order[category]"?: "asc" | "desc" | "ASC" | "DESC";
                 /** @description Product category */
                 category?: string;
                 /** @description Product category */
@@ -9793,8 +10175,6 @@ export interface operations {
                 q?: string;
                 /** @description Product order[name] */
                 "order[name]"?: "asc" | "desc" | "ASC" | "DESC";
-                /** @description Product order[category] */
-                "order[category]"?: "asc" | "desc" | "ASC" | "DESC";
                 /** @description Product category */
                 category?: string;
                 /** @description Product category */
@@ -9880,189 +10260,6 @@ export interface operations {
                     "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
                     "application/problem+json": components["schemas"]["ConstraintViolation"];
                     "application/json": components["schemas"]["ConstraintViolation"];
-                };
-            };
-        };
-    };
-    api_product_prices_get_collection: {
-        parameters: {
-            query?: {
-                /** @description The collection page number */
-                page?: number;
-                /** @description The number of items per page */
-                itemsPerPage?: number;
-                /** @description ProductPrice product */
-                product?: string;
-                /** @description ProductPrice product */
-                "product[]"?: string[];
-                /** @description ProductPrice updated */
-                "updated[after]"?: string;
-                /** @description ProductPrice updated */
-                "updated[before]"?: string;
-                /** @description ProductPrice updated */
-                "updated[strictly_after]"?: string;
-                /** @description ProductPrice updated */
-                "updated[strictly_before]"?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description ProductPrice collection */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchema"] & {
-                        member: components["schemas"]["ProductPrice.jsonld-price.read_id_timestamps"][];
-                    };
-                    "application/json": components["schemas"]["ProductPrice-price.read_id_timestamps"][];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/ld+json": components["schemas"]["Error.jsonld"];
-                    "application/problem+json": components["schemas"]["Error"];
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    api_product_prices_post: {
-        parameters: {
-            query?: {
-                /** @description ProductPrice product */
-                product?: string;
-                /** @description ProductPrice product */
-                "product[]"?: string[];
-                /** @description ProductPrice updated */
-                "updated[after]"?: string;
-                /** @description ProductPrice updated */
-                "updated[before]"?: string;
-                /** @description ProductPrice updated */
-                "updated[strictly_after]"?: string;
-                /** @description ProductPrice updated */
-                "updated[strictly_before]"?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description The new ProductPrice resource */
-        requestBody: {
-            content: {
-                "application/ld+json": components["schemas"]["ProductPrice-price.write"];
-                "application/json": components["schemas"]["ProductPrice-price.write"];
-            };
-        };
-        responses: {
-            /** @description ProductPrice resource created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/ld+json": components["schemas"]["ProductPrice.jsonld-price.read_id_timestamps"];
-                    "application/json": components["schemas"]["ProductPrice-price.read_id_timestamps"];
-                };
-            };
-            /** @description Invalid input */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/ld+json": components["schemas"]["Error.jsonld"];
-                    "application/problem+json": components["schemas"]["Error"];
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/ld+json": components["schemas"]["Error.jsonld"];
-                    "application/problem+json": components["schemas"]["Error"];
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description An error occurred */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
-                    "application/problem+json": components["schemas"]["ConstraintViolation"];
-                    "application/json": components["schemas"]["ConstraintViolation"];
-                };
-            };
-        };
-    };
-    api_product_prices_id_get: {
-        parameters: {
-            query?: {
-                /** @description ProductPrice product */
-                product?: string;
-                /** @description ProductPrice product */
-                "product[]"?: string[];
-                /** @description ProductPrice updated */
-                "updated[after]"?: string;
-                /** @description ProductPrice updated */
-                "updated[before]"?: string;
-                /** @description ProductPrice updated */
-                "updated[strictly_after]"?: string;
-                /** @description ProductPrice updated */
-                "updated[strictly_before]"?: string;
-            };
-            header?: never;
-            path: {
-                /** @description ProductPrice identifier */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description ProductPrice resource */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/ld+json": components["schemas"]["ProductPrice.jsonld-price.read_id_timestamps"];
-                    "application/json": components["schemas"]["ProductPrice-price.read_id_timestamps"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/ld+json": components["schemas"]["Error.jsonld"];
-                    "application/problem+json": components["schemas"]["Error"];
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/ld+json": components["schemas"]["Error.jsonld"];
-                    "application/problem+json": components["schemas"]["Error"];
-                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -11512,20 +11709,28 @@ export interface operations {
             };
         };
     };
-    api_stocks_get_collection: {
+    api_site_products_get_collection: {
         parameters: {
             query?: {
-                /** @description Stock product */
-                product?: string;
-                /** @description Stock product */
-                "product[]"?: string[];
-                /** @description Stock updated */
+                /** @description The collection page number */
+                page?: number;
+                /** @description The number of items per page */
+                itemsPerPage?: number;
+                /** @description SiteProduct q */
+                q?: string;
+                /** @description SiteProduct category */
+                category?: string;
+                /** @description SiteProduct category */
+                "category[]"?: string[];
+                /** @description SiteProduct active */
+                active?: boolean;
+                /** @description SiteProduct updated */
                 "updated[after]"?: string;
-                /** @description Stock updated */
+                /** @description SiteProduct updated */
                 "updated[before]"?: string;
-                /** @description Stock updated */
+                /** @description SiteProduct updated */
                 "updated[strictly_after]"?: string;
-                /** @description Stock updated */
+                /** @description SiteProduct updated */
                 "updated[strictly_before]"?: string;
             };
             header?: never;
@@ -11534,16 +11739,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Stock collection */
+            /** @description SiteProduct collection */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchemaNoPagination"] & {
-                        member: components["schemas"]["Stock.jsonld-stock.read_id"][];
+                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchema"] & {
+                        member: components["schemas"]["SiteProduct.jsonld-site_product.read_id_timestamps"][];
                     };
-                    "application/json": components["schemas"]["Stock-stock.read_id"][];
+                    "application/json": components["schemas"]["SiteProduct-site_product.read_id_timestamps"][];
                 };
             };
             /** @description Forbidden */
@@ -11559,39 +11764,120 @@ export interface operations {
             };
         };
     };
-    api_stocks_id_get: {
+    api_site_products_post: {
         parameters: {
             query?: {
-                /** @description Stock product */
-                product?: string;
-                /** @description Stock product */
-                "product[]"?: string[];
-                /** @description Stock updated */
+                /** @description SiteProduct q */
+                q?: string;
+                /** @description SiteProduct category */
+                category?: string;
+                /** @description SiteProduct category */
+                "category[]"?: string[];
+                /** @description SiteProduct active */
+                active?: boolean;
+                /** @description SiteProduct updated */
                 "updated[after]"?: string;
-                /** @description Stock updated */
+                /** @description SiteProduct updated */
                 "updated[before]"?: string;
-                /** @description Stock updated */
+                /** @description SiteProduct updated */
                 "updated[strictly_after]"?: string;
-                /** @description Stock updated */
+                /** @description SiteProduct updated */
+                "updated[strictly_before]"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new SiteProduct resource */
+        requestBody: {
+            content: {
+                "application/ld+json": components["schemas"]["SiteProduct.SiteProductInput"];
+                "application/json": components["schemas"]["SiteProduct.SiteProductInput"];
+            };
+        };
+        responses: {
+            /** @description SiteProduct resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["SiteProduct.jsonld-site_product.read_id_timestamps"];
+                    "application/json": components["schemas"]["SiteProduct-site_product.read_id_timestamps"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    api_site_products_id_get: {
+        parameters: {
+            query?: {
+                /** @description SiteProduct q */
+                q?: string;
+                /** @description SiteProduct category */
+                category?: string;
+                /** @description SiteProduct category */
+                "category[]"?: string[];
+                /** @description SiteProduct active */
+                active?: boolean;
+                /** @description SiteProduct updated */
+                "updated[after]"?: string;
+                /** @description SiteProduct updated */
+                "updated[before]"?: string;
+                /** @description SiteProduct updated */
+                "updated[strictly_after]"?: string;
+                /** @description SiteProduct updated */
                 "updated[strictly_before]"?: string;
             };
             header?: never;
             path: {
-                /** @description Stock identifier */
+                /** @description SiteProduct identifier */
                 id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Stock resource */
+            /** @description SiteProduct resource */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/ld+json": components["schemas"]["Stock.jsonld-stock.read_id"];
-                    "application/json": components["schemas"]["Stock-stock.read_id"];
+                    "application/ld+json": components["schemas"]["SiteProduct.jsonld-site_product.read_id_timestamps"];
+                    "application/json": components["schemas"]["SiteProduct-site_product.read_id_timestamps"];
                 };
             };
             /** @description Forbidden */
@@ -11618,44 +11904,48 @@ export interface operations {
             };
         };
     };
-    api_stocks_id_patch: {
+    api_site_products_id_patch: {
         parameters: {
             query?: {
-                /** @description Stock product */
-                product?: string;
-                /** @description Stock product */
-                "product[]"?: string[];
-                /** @description Stock updated */
+                /** @description SiteProduct q */
+                q?: string;
+                /** @description SiteProduct category */
+                category?: string;
+                /** @description SiteProduct category */
+                "category[]"?: string[];
+                /** @description SiteProduct active */
+                active?: boolean;
+                /** @description SiteProduct updated */
                 "updated[after]"?: string;
-                /** @description Stock updated */
+                /** @description SiteProduct updated */
                 "updated[before]"?: string;
-                /** @description Stock updated */
+                /** @description SiteProduct updated */
                 "updated[strictly_after]"?: string;
-                /** @description Stock updated */
+                /** @description SiteProduct updated */
                 "updated[strictly_before]"?: string;
             };
             header?: never;
             path: {
-                /** @description Stock identifier */
+                /** @description SiteProduct identifier */
                 id: string;
             };
             cookie?: never;
         };
-        /** @description The updated Stock resource */
+        /** @description The updated SiteProduct resource */
         requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["Stock-stock.write.jsonMergePatch"];
+                "application/merge-patch+json": components["schemas"]["SiteProduct.SiteProductPatchInput.jsonMergePatch"];
             };
         };
         responses: {
-            /** @description Stock resource updated */
+            /** @description SiteProduct resource updated */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/ld+json": components["schemas"]["Stock.jsonld-stock.read_id"];
-                    "application/json": components["schemas"]["Stock-stock.read_id"];
+                    "application/ld+json": components["schemas"]["SiteProduct.jsonld-site_product.read_id_timestamps"];
+                    "application/json": components["schemas"]["SiteProduct-site_product.read_id_timestamps"];
                 };
             };
             /** @description Invalid input */
@@ -11934,10 +12224,10 @@ export interface operations {
     breakage_declare: {
         parameters: {
             query?: {
-                /** @description StockMovement product */
-                product?: string;
-                /** @description StockMovement product */
-                "product[]"?: string[];
+                /** @description StockMovement siteProduct */
+                siteProduct?: string;
+                /** @description StockMovement siteProduct */
+                "siteProduct[]"?: string[];
                 /** @description StockMovement type */
                 type?: string;
                 /** @description StockMovement type */
@@ -12019,10 +12309,10 @@ export interface operations {
                 page?: number;
                 /** @description The number of items per page */
                 itemsPerPage?: number;
-                /** @description StockMovement product */
-                product?: string;
-                /** @description StockMovement product */
-                "product[]"?: string[];
+                /** @description StockMovement siteProduct */
+                siteProduct?: string;
+                /** @description StockMovement siteProduct */
+                "siteProduct[]"?: string[];
                 /** @description StockMovement type */
                 type?: string;
                 /** @description StockMovement type */
@@ -12074,10 +12364,10 @@ export interface operations {
     api_stock_movements_id_get: {
         parameters: {
             query?: {
-                /** @description StockMovement product */
-                product?: string;
-                /** @description StockMovement product */
-                "product[]"?: string[];
+                /** @description StockMovement siteProduct */
+                siteProduct?: string;
+                /** @description StockMovement siteProduct */
+                "siteProduct[]"?: string[];
                 /** @description StockMovement type */
                 type?: string;
                 /** @description StockMovement type */

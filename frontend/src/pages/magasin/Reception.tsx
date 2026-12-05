@@ -73,7 +73,7 @@ export function PurchaseReceipt() {
         returnedEmpty: b.emptyCrates,
         comment: b.comment || null,
         document,
-        lines: lines.map((l) => ({ product: produits.find((p) => p.id === l.id)!['@id'], quantity: l.q })),
+        lines: lines.map((l) => ({ siteProduct: produits.find((p) => p.id === l.id)!['@id'], quantity: l.q })),
         occurredAt: new Date().toISOString(),
       };
       if (online) {

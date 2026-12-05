@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, ouvrirPdf } from '@/api/http';
 import { ApiError } from '@/api/errors';
-import type { Customer, Product, Sale as VenteApi } from '@/api/types';
+import type { Customer, Sale as VenteApi, SiteProduct } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { prochainTicket } from '@/auth/device';
 import { useToast } from '@/components/Toast';
@@ -86,7 +86,7 @@ export function Sale() {
   const lines = Object.entries(b.panier)
     .filter(([, q]) => q > 0)
     .map(([id, q]) => ({ product: parId.get(id), quantity: q }))
-    .filter((l): l is { product: Product; quantity: number } => !!l.product);
+    .filter((l): l is { product: SiteProduct; quantity: number } => !!l.product);
   const t = totauxVente(
     lines.map((l) => ({ produitId: l.product.id, quantity: l.quantity, unitPrice: l.product.salePrice ?? 0, deposit: l.product.deposit })),
     b.returned,
@@ -122,7 +122,7 @@ export function Sale() {
       id,
       number,
       customer: customer ? customer['@id'] : null,
-      lines: lines.map((l) => ({ product: l.product['@id'], quantity: l.quantity, unitPrice: l.product.salePrice })),
+      lines: lines.map((l) => ({ siteProduct: l.product['@id'], quantity: l.quantity, unitPrice: l.product.salePrice })),
       returnedEmpty: t.returnedEmpty,
       crateMode: b.modeEmb,
       paymentMethod: b.pay,
@@ -203,7 +203,7 @@ export function Sale() {
                 <Dot color={p.color} textColor={p.textColor} abbreviation={p.abbreviation} />
                 <b>{p.name}</b>
                 <span>
-                  {p.format} · {nb(p.fullCrates)} en stock
+                  {p.format}{p.fullCrates !== undefined ? ` · ${nb(p.fullCrates)} en stock` : ''}
                 </span>
                 <strong>{fcfa(p.salePrice)}</strong>
               </button>

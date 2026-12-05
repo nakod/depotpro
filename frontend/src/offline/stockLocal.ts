@@ -16,18 +16,18 @@ export function deltasEnAttente(ops: OperationLocale[]): Map<string, { fullCrate
   for (const op of ops) {
     if (op.status !== 'attente') continue;
     if (op.type === 'sale.create') {
-      const lines = (op.payload.lines as { product: string; quantity: number; returnedEmpty?: number }[]) ?? [];
-      lines.forEach((l) => ajouter(l.product, -l.quantity, l.returnedEmpty ?? 0));
+      const lines = (op.payload.lines as { product?: string; siteProduct?: string; quantity: number; returnedEmpty?: number }[]) ?? [];
+      lines.forEach((l) => ajouter(l.siteProduct ?? l.product, -l.quantity, l.returnedEmpty ?? 0));
     } else if (op.type === 'breakage.declare') {
-      ajouter(op.payload.product, -Number(op.payload.fullCrates ?? 0), -Number(op.payload.emptyCrates ?? 0));
-    } else if (op.type === 'crate_return.create' && op.payload.product) {
-      ajouter(op.payload.product, 0, Number(op.payload.crates ?? 0));
+      ajouter(op.payload.siteProduct ?? op.payload.product, -Number(op.payload.fullCrates ?? 0), -Number(op.payload.emptyCrates ?? 0));
+    } else if (op.type === 'crate_return.create' && (op.payload.siteProduct || op.payload.product)) {
+      ajouter(op.payload.siteProduct ?? op.payload.product, 0, Number(op.payload.crates ?? 0));
     }
   }
   return d;
 }
 
-export function appliquerDeltas<T extends { id: string; fullCrates: number | null; emptyCrates: number | null }>(produits: T[], ops: OperationLocale[]): T[] {
+export function appliquerDeltas<T extends { id: string; fullCrates?: number | null; emptyCrates?: number | null }>(produits: T[], ops: OperationLocale[]): T[] {
   const d = deltasEnAttente(ops);
   if (d.size === 0) return produits;
   return produits.map((p) => {

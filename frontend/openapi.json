@@ -1071,6 +1071,481 @@
                 ]
             }
         },
+        "/api/categories": {
+            "get": {
+                "operationId": "api_categories_get_collection",
+                "tags": [
+                    "Category"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Category collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "Category.jsonld-category.read_id_timestamps collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Category.jsonld-category.read_id_timestamps"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Category-category.read_id_timestamps"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves the collection of Category resources.",
+                "description": "Retrieves the collection of Category resources.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The collection page number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "itemsPerPage",
+                        "in": "query",
+                        "description": "The number of items per page",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 30,
+                            "minimum": 0,
+                            "maximum": 200
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "description": "Category active",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "category_create",
+                "tags": [
+                    "Category"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Category resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Category.jsonld-category.read_id_timestamps"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Category-category.read_id_timestamps"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Creates a Category resource.",
+                "description": "Creates a Category resource.",
+                "parameters": [
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "description": "Category active",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new Category resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Category.CategoryInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Category.CategoryInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/categories/{id}": {
+            "get": {
+                "operationId": "api_categories_id_get",
+                "tags": [
+                    "Category"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Category resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Category.jsonld-category.read_id_timestamps"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Category-category.read_id_timestamps"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves a Category resource.",
+                "description": "Retrieves a Category resource.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Category identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "description": "Category active",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            },
+            "patch": {
+                "operationId": "api_categories_id_patch",
+                "tags": [
+                    "Category"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Category resource updated",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Category.jsonld-category.read_id_timestamps"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Category-category.read_id_timestamps"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Updates the Category resource.",
+                "description": "Updates the Category resource.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Category identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "description": "Category active",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ],
+                "requestBody": {
+                    "description": "The updated Category resource",
+                    "content": {
+                        "application/merge-patch+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Category.CategoryPatchInput.jsonMergePatch"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/admin/companies": {
             "get": {
                 "operationId": "admin_companies",
@@ -7198,24 +7673,6 @@
                         "explode": true
                     },
                     {
-                        "name": "order[category]",
-                        "in": "query",
-                        "description": "Product order[category]",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "enum": [
-                                "asc",
-                                "desc",
-                                "ASC",
-                                "DESC"
-                            ]
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
                         "name": "category",
                         "in": "query",
                         "description": "Product category",
@@ -7440,24 +7897,6 @@
                         "name": "order[name]",
                         "in": "query",
                         "description": "Product order[name]",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "enum": [
-                                "asc",
-                                "desc",
-                                "ASC",
-                                "DESC"
-                            ]
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "order[category]",
-                        "in": "query",
-                        "description": "Product order[category]",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -7720,24 +8159,6 @@
                         "explode": true
                     },
                     {
-                        "name": "order[category]",
-                        "in": "query",
-                        "description": "Product order[category]",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "enum": [
-                                "asc",
-                                "desc",
-                                "ASC",
-                                "DESC"
-                            ]
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
                         "name": "category",
                         "in": "query",
                         "description": "Product category",
@@ -7940,24 +8361,6 @@
                         "name": "order[name]",
                         "in": "query",
                         "description": "Product order[name]",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "enum": [
-                                "asc",
-                                "desc",
-                                "ASC",
-                                "DESC"
-                            ]
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "order[category]",
-                        "in": "query",
-                        "description": "Product order[category]",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -8245,24 +8648,6 @@
                         "explode": true
                     },
                     {
-                        "name": "order[category]",
-                        "in": "query",
-                        "description": "Product order[category]",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "enum": [
-                                "asc",
-                                "desc",
-                                "ASC",
-                                "DESC"
-                            ]
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
                         "name": "category",
                         "in": "query",
                         "description": "Product category",
@@ -8392,535 +8777,6 @@
                     },
                     "required": true
                 }
-            }
-        },
-        "/api/product_prices": {
-            "get": {
-                "operationId": "api_product_prices_get_collection",
-                "tags": [
-                    "ProductPrice"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "ProductPrice collection",
-                        "content": {
-                            "application/ld+json": {
-                                "schema": {
-                                    "type": "object",
-                                    "description": "ProductPrice.jsonld-price.read_id_timestamps collection.",
-                                    "allOf": [
-                                        {
-                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
-                                        },
-                                        {
-                                            "type": "object",
-                                            "required": [
-                                                "member"
-                                            ],
-                                            "properties": {
-                                                "member": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "$ref": "#/components/schemas/ProductPrice.jsonld-price.read_id_timestamps"
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    ]
-                                }
-                            },
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/ProductPrice-price.read_id_timestamps"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "content": {
-                            "application/ld+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error.jsonld"
-                                }
-                            },
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            },
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            }
-                        },
-                        "links": {}
-                    }
-                },
-                "summary": "Retrieves the collection of ProductPrice resources.",
-                "description": "Retrieves the collection of ProductPrice resources.",
-                "parameters": [
-                    {
-                        "name": "page",
-                        "in": "query",
-                        "description": "The collection page number",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "integer",
-                            "default": 1,
-                            "minimum": 1
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "itemsPerPage",
-                        "in": "query",
-                        "description": "The number of items per page",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "integer",
-                            "default": 30,
-                            "minimum": 0,
-                            "maximum": 200
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "product",
-                        "in": "query",
-                        "description": "ProductPrice product",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "product[]",
-                        "in": "query",
-                        "description": "ProductPrice product",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            }
-                        },
-                        "style": "deepObject",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[after]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[before]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[strictly_after]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[strictly_before]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    }
-                ]
-            },
-            "post": {
-                "operationId": "api_product_prices_post",
-                "tags": [
-                    "ProductPrice"
-                ],
-                "responses": {
-                    "201": {
-                        "description": "ProductPrice resource created",
-                        "content": {
-                            "application/ld+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProductPrice.jsonld-price.read_id_timestamps"
-                                }
-                            },
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProductPrice-price.read_id_timestamps"
-                                }
-                            }
-                        },
-                        "links": {}
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "content": {
-                            "application/ld+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error.jsonld"
-                                }
-                            },
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            },
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            }
-                        },
-                        "links": {}
-                    },
-                    "422": {
-                        "description": "An error occurred",
-                        "content": {
-                            "application/ld+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
-                                }
-                            },
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ConstraintViolation"
-                                }
-                            },
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ConstraintViolation"
-                                }
-                            }
-                        },
-                        "links": {}
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "content": {
-                            "application/ld+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error.jsonld"
-                                }
-                            },
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            },
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            }
-                        },
-                        "links": {}
-                    }
-                },
-                "summary": "Creates a ProductPrice resource.",
-                "description": "Creates a ProductPrice resource.",
-                "parameters": [
-                    {
-                        "name": "product",
-                        "in": "query",
-                        "description": "ProductPrice product",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "product[]",
-                        "in": "query",
-                        "description": "ProductPrice product",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            }
-                        },
-                        "style": "deepObject",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[after]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[before]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[strictly_after]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[strictly_before]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    }
-                ],
-                "requestBody": {
-                    "description": "The new ProductPrice resource",
-                    "content": {
-                        "application/ld+json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ProductPrice-price.write"
-                            }
-                        },
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ProductPrice-price.write"
-                            }
-                        }
-                    },
-                    "required": true
-                }
-            }
-        },
-        "/api/product_prices/{id}": {
-            "get": {
-                "operationId": "api_product_prices_id_get",
-                "tags": [
-                    "ProductPrice"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "ProductPrice resource",
-                        "content": {
-                            "application/ld+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProductPrice.jsonld-price.read_id_timestamps"
-                                }
-                            },
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProductPrice-price.read_id_timestamps"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "content": {
-                            "application/ld+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error.jsonld"
-                                }
-                            },
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            },
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            }
-                        },
-                        "links": {}
-                    },
-                    "404": {
-                        "description": "Not found",
-                        "content": {
-                            "application/ld+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error.jsonld"
-                                }
-                            },
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            },
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Error"
-                                }
-                            }
-                        },
-                        "links": {}
-                    }
-                },
-                "summary": "Retrieves a ProductPrice resource.",
-                "description": "Retrieves a ProductPrice resource.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "ProductPrice identifier",
-                        "required": true,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string"
-                        },
-                        "style": "simple",
-                        "explode": false
-                    },
-                    {
-                        "name": "product",
-                        "in": "query",
-                        "description": "ProductPrice product",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "product[]",
-                        "in": "query",
-                        "description": "ProductPrice product",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            }
-                        },
-                        "style": "deepObject",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[after]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[before]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[strictly_after]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    },
-                    {
-                        "name": "updated[strictly_before]",
-                        "in": "query",
-                        "description": "ProductPrice updated",
-                        "required": false,
-                        "deprecated": false,
-                        "schema": {
-                            "type": "string",
-                            "format": "date"
-                        },
-                        "style": "form",
-                        "explode": true
-                    }
-                ]
             }
         },
         "/api/purchase_receipts": {
@@ -12815,23 +12671,23 @@
                 }
             }
         },
-        "/api/stocks": {
+        "/api/site_products": {
             "get": {
-                "operationId": "api_stocks_get_collection",
+                "operationId": "api_site_products_get_collection",
                 "tags": [
-                    "Stock"
+                    "SiteProduct"
                 ],
                 "responses": {
                     "200": {
-                        "description": "Stock collection",
+                        "description": "SiteProduct collection",
                         "content": {
                             "application/ld+json": {
                                 "schema": {
                                     "type": "object",
-                                    "description": "Stock.jsonld-stock.read_id collection.",
+                                    "description": "SiteProduct.jsonld-site_product.read_id_timestamps collection.",
                                     "allOf": [
                                         {
-                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
                                         },
                                         {
                                             "type": "object",
@@ -12842,7 +12698,7 @@
                                                 "member": {
                                                     "type": "array",
                                                     "items": {
-                                                        "$ref": "#/components/schemas/Stock.jsonld-stock.read_id"
+                                                        "$ref": "#/components/schemas/SiteProduct.jsonld-site_product.read_id_timestamps"
                                                     }
                                                 }
                                             }
@@ -12854,7 +12710,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "$ref": "#/components/schemas/Stock-stock.read_id"
+                                        "$ref": "#/components/schemas/SiteProduct-site_product.read_id_timestamps"
                                     }
                                 }
                             }
@@ -12882,13 +12738,42 @@
                         "links": {}
                     }
                 },
-                "summary": "Retrieves the collection of Stock resources.",
-                "description": "Retrieves the collection of Stock resources.",
+                "summary": "Retrieves the collection of SiteProduct resources.",
+                "description": "Retrieves the collection of SiteProduct resources.",
                 "parameters": [
                     {
-                        "name": "product",
+                        "name": "page",
                         "in": "query",
-                        "description": "Stock product",
+                        "description": "The collection page number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "itemsPerPage",
+                        "in": "query",
+                        "description": "The number of items per page",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 30,
+                            "minimum": 0,
+                            "maximum": 200
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "SiteProduct q",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -12898,9 +12783,21 @@
                         "explode": true
                     },
                     {
-                        "name": "product[]",
+                        "name": "category",
                         "in": "query",
-                        "description": "Stock product",
+                        "description": "SiteProduct category",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "category[]",
+                        "in": "query",
+                        "description": "SiteProduct category",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -12913,9 +12810,21 @@
                         "explode": true
                     },
                     {
+                        "name": "active",
+                        "in": "query",
+                        "description": "SiteProduct active",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
                         "name": "updated[after]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -12928,7 +12837,7 @@
                     {
                         "name": "updated[before]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -12941,7 +12850,7 @@
                     {
                         "name": "updated[strictly_after]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -12954,7 +12863,7 @@
                     {
                         "name": "updated[strictly_before]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -12965,26 +12874,236 @@
                         "explode": true
                     }
                 ]
-            }
-        },
-        "/api/stocks/{id}": {
-            "get": {
-                "operationId": "api_stocks_id_get",
+            },
+            "post": {
+                "operationId": "api_site_products_post",
                 "tags": [
-                    "Stock"
+                    "SiteProduct"
                 ],
                 "responses": {
-                    "200": {
-                        "description": "Stock resource",
+                    "201": {
+                        "description": "SiteProduct resource created",
                         "content": {
                             "application/ld+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Stock.jsonld-stock.read_id"
+                                    "$ref": "#/components/schemas/SiteProduct.jsonld-site_product.read_id_timestamps"
                                 }
                             },
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Stock-stock.read_id"
+                                    "$ref": "#/components/schemas/SiteProduct-site_product.read_id_timestamps"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Creates a SiteProduct resource.",
+                "description": "Creates a SiteProduct resource.",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "SiteProduct q",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "description": "SiteProduct category",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "category[]",
+                        "in": "query",
+                        "description": "SiteProduct category",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    },
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "description": "SiteProduct active",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "updated[after]",
+                        "in": "query",
+                        "description": "SiteProduct updated",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "updated[before]",
+                        "in": "query",
+                        "description": "SiteProduct updated",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "updated[strictly_after]",
+                        "in": "query",
+                        "description": "SiteProduct updated",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "updated[strictly_before]",
+                        "in": "query",
+                        "description": "SiteProduct updated",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new SiteProduct resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SiteProduct.SiteProductInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SiteProduct.SiteProductInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/site_products/{id}": {
+            "get": {
+                "operationId": "api_site_products_id_get",
+                "tags": [
+                    "SiteProduct"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "SiteProduct resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SiteProduct.jsonld-site_product.read_id_timestamps"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SiteProduct-site_product.read_id_timestamps"
                                 }
                             }
                         }
@@ -13032,13 +13151,13 @@
                         "links": {}
                     }
                 },
-                "summary": "Retrieves a Stock resource.",
-                "description": "Retrieves a Stock resource.",
+                "summary": "Retrieves a SiteProduct resource.",
+                "description": "Retrieves a SiteProduct resource.",
                 "parameters": [
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "Stock identifier",
+                        "description": "SiteProduct identifier",
                         "required": true,
                         "deprecated": false,
                         "schema": {
@@ -13048,9 +13167,9 @@
                         "explode": false
                     },
                     {
-                        "name": "product",
+                        "name": "q",
                         "in": "query",
-                        "description": "Stock product",
+                        "description": "SiteProduct q",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13060,9 +13179,21 @@
                         "explode": true
                     },
                     {
-                        "name": "product[]",
+                        "name": "category",
                         "in": "query",
-                        "description": "Stock product",
+                        "description": "SiteProduct category",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "category[]",
+                        "in": "query",
+                        "description": "SiteProduct category",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13075,9 +13206,21 @@
                         "explode": true
                     },
                     {
+                        "name": "active",
+                        "in": "query",
+                        "description": "SiteProduct active",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
                         "name": "updated[after]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13090,7 +13233,7 @@
                     {
                         "name": "updated[before]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13103,7 +13246,7 @@
                     {
                         "name": "updated[strictly_after]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13116,7 +13259,7 @@
                     {
                         "name": "updated[strictly_before]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13129,22 +13272,22 @@
                 ]
             },
             "patch": {
-                "operationId": "api_stocks_id_patch",
+                "operationId": "api_site_products_id_patch",
                 "tags": [
-                    "Stock"
+                    "SiteProduct"
                 ],
                 "responses": {
                     "200": {
-                        "description": "Stock resource updated",
+                        "description": "SiteProduct resource updated",
                         "content": {
                             "application/ld+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Stock.jsonld-stock.read_id"
+                                    "$ref": "#/components/schemas/SiteProduct.jsonld-site_product.read_id_timestamps"
                                 }
                             },
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Stock-stock.read_id"
+                                    "$ref": "#/components/schemas/SiteProduct-site_product.read_id_timestamps"
                                 }
                             }
                         },
@@ -13235,13 +13378,13 @@
                         "links": {}
                     }
                 },
-                "summary": "Updates the Stock resource.",
-                "description": "Updates the Stock resource.",
+                "summary": "Updates the SiteProduct resource.",
+                "description": "Updates the SiteProduct resource.",
                 "parameters": [
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "Stock identifier",
+                        "description": "SiteProduct identifier",
                         "required": true,
                         "deprecated": false,
                         "schema": {
@@ -13251,9 +13394,9 @@
                         "explode": false
                     },
                     {
-                        "name": "product",
+                        "name": "q",
                         "in": "query",
-                        "description": "Stock product",
+                        "description": "SiteProduct q",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13263,9 +13406,21 @@
                         "explode": true
                     },
                     {
-                        "name": "product[]",
+                        "name": "category",
                         "in": "query",
-                        "description": "Stock product",
+                        "description": "SiteProduct category",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "category[]",
+                        "in": "query",
+                        "description": "SiteProduct category",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13278,9 +13433,21 @@
                         "explode": true
                     },
                     {
+                        "name": "active",
+                        "in": "query",
+                        "description": "SiteProduct active",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
                         "name": "updated[after]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13293,7 +13460,7 @@
                     {
                         "name": "updated[before]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13306,7 +13473,7 @@
                     {
                         "name": "updated[strictly_after]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13319,7 +13486,7 @@
                     {
                         "name": "updated[strictly_before]",
                         "in": "query",
-                        "description": "Stock updated",
+                        "description": "SiteProduct updated",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13331,11 +13498,11 @@
                     }
                 ],
                 "requestBody": {
-                    "description": "The updated Stock resource",
+                    "description": "The updated SiteProduct resource",
                     "content": {
                         "application/merge-patch+json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Stock-stock.write.jsonMergePatch"
+                                "$ref": "#/components/schemas/SiteProduct.SiteProductPatchInput.jsonMergePatch"
                             }
                         }
                     },
@@ -13955,9 +14122,9 @@
                 "description": "Creates a StockMovement resource.",
                 "parameters": [
                     {
-                        "name": "product",
+                        "name": "siteProduct",
                         "in": "query",
-                        "description": "StockMovement product",
+                        "description": "StockMovement siteProduct",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -13967,9 +14134,9 @@
                         "explode": true
                     },
                     {
-                        "name": "product[]",
+                        "name": "siteProduct[]",
                         "in": "query",
-                        "description": "StockMovement product",
+                        "description": "StockMovement siteProduct",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -14206,9 +14373,9 @@
                         "explode": true
                     },
                     {
-                        "name": "product",
+                        "name": "siteProduct",
                         "in": "query",
-                        "description": "StockMovement product",
+                        "description": "StockMovement siteProduct",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -14218,9 +14385,9 @@
                         "explode": true
                     },
                     {
-                        "name": "product[]",
+                        "name": "siteProduct[]",
                         "in": "query",
-                        "description": "StockMovement product",
+                        "description": "StockMovement siteProduct",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -14422,9 +14589,9 @@
                         "explode": false
                     },
                     {
-                        "name": "product",
+                        "name": "siteProduct",
                         "in": "query",
-                        "description": "StockMovement product",
+                        "description": "StockMovement siteProduct",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -14434,9 +14601,9 @@
                         "explode": true
                     },
                     {
-                        "name": "product[]",
+                        "name": "siteProduct[]",
                         "in": "query",
-                        "description": "StockMovement product",
+                        "description": "StockMovement siteProduct",
                         "required": false,
                         "deprecated": false,
                         "schema": {
@@ -18641,6 +18808,184 @@
                 ],
                 "description": "Journal d'audit (mod\u00e8le AuditLog d'auto-moto) : qui a fait quoi, avec\nl'ancienne et la nouvelle valeur, et l'intervenant r\u00e9el en impersonation.\nLecture : propri\u00e9taire = son d\u00e9p\u00f4t (filtre d\u00e9p\u00f4t) ; Super-admin = tout."
             },
+            "Category-category.read_id_timestamps": {
+                "type": "object",
+                "description": "Cat\u00e9gorie de produit commune \u00e0 toute la plateforme (point 10) : le slug\nunique sert \u00e0 rep\u00e9rer les doublons ; une cat\u00e9gorie retir\u00e9e reste li\u00e9e \u00e0 ses\nproduits mais dispara\u00eet des choix (active = false).",
+                "required": [
+                    "label"
+                ],
+                "properties": {
+                    "label": {
+                        "maxLength": 80,
+                        "type": "string"
+                    },
+                    "slug": {
+                        "default": "",
+                        "type": "string"
+                    },
+                    "sortOrder": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "active": {
+                        "default": true,
+                        "type": "boolean"
+                    },
+                    "createdBySite": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Site-category.read_id_timestamps"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "traces": {
+                        "description": "Journal des cr\u00e9ations et modifications (jamais envoy\u00e9 par l'appareil).",
+                        "type": "array",
+                        "items": {}
+                    },
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "created": {
+                        "readOnly": true,
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated": {
+                        "readOnly": true,
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "Category.CategoryInput": {
+                "type": "object",
+                "description": "Cat\u00e9gorie de produit commune \u00e0 toute la plateforme (point 10) : le slug\nunique sert \u00e0 rep\u00e9rer les doublons ; une cat\u00e9gorie retir\u00e9e reste li\u00e9e \u00e0 ses\nproduits mais dispara\u00eet des choix (active = false).",
+                "required": [
+                    "label"
+                ],
+                "properties": {
+                    "label": {
+                        "maxLength": 80,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sortOrder": {
+                        "minimum": 0,
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "active": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Category.CategoryPatchInput.jsonMergePatch": {
+                "type": "object",
+                "description": "Cat\u00e9gorie de produit commune \u00e0 toute la plateforme (point 10) : le slug\nunique sert \u00e0 rep\u00e9rer les doublons ; une cat\u00e9gorie retir\u00e9e reste li\u00e9e \u00e0 ses\nproduits mais dispara\u00eet des choix (active = false).",
+                "properties": {
+                    "label": {
+                        "maxLength": 80,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sortOrder": {
+                        "minimum": 0,
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "active": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "Category.jsonld-category.read_id_timestamps": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "label"
+                        ],
+                        "properties": {
+                            "label": {
+                                "maxLength": 80,
+                                "type": "string"
+                            },
+                            "slug": {
+                                "default": "",
+                                "type": "string"
+                            },
+                            "sortOrder": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "active": {
+                                "default": true,
+                                "type": "boolean"
+                            },
+                            "createdBySite": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Site.jsonld-category.read_id_timestamps"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "traces": {
+                                "description": "Journal des cr\u00e9ations et modifications (jamais envoy\u00e9 par l'appareil).",
+                                "type": "array",
+                                "items": {}
+                            },
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            },
+                            "created": {
+                                "readOnly": true,
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "updated": {
+                                "readOnly": true,
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Cat\u00e9gorie de produit commune \u00e0 toute la plateforme (point 10) : le slug\nunique sert \u00e0 rep\u00e9rer les doublons ; une cat\u00e9gorie retir\u00e9e reste li\u00e9e \u00e0 ses\nproduits mais dispara\u00eet des choix (active = false)."
+            },
             "Company-company.owner.write.jsonMergePatch": {
                 "type": "object",
                 "description": "La soci\u00e9t\u00e9 cliente, abonn\u00e9e (plusieurs d\u00e9p\u00f4ts). Cr\u00e9\u00e9e par le Super-admin\navec son premier d\u00e9p\u00f4t et le compte du propri\u00e9taire. Les membres ne voient\nque leurs compagnies (App\\Doctrine\\Extension\\RestrictionExtension) ; le\nSuper-admin les administre toutes par /api/admin/companies.",
@@ -19744,6 +20089,14 @@
                 ],
                 "properties": {
                     "product": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
+                    },
+                    "siteProduct": {
                         "type": [
                             "string",
                             "null"
@@ -22387,6 +22740,49 @@
                 ],
                 "description": "Rattachement d'un utilisateur \u00e0 une compagnie, avec ou sans site :\n - site_id NULL : r\u00f4le de compagnie (OWNER, DIRECTOR), valable sur tous les sites ;\n - site_id renseign\u00e9 : r\u00f4le de site (MANAGER, SELLER, STOREKEEPER), ce site\n   appartient \u00e0 la compagnie."
             },
+            "NewProductInput": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "format"
+                ],
+                "properties": {
+                    "name": {
+                        "maxLength": 120,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "format": {
+                        "maxLength": 80,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "category": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
+                    },
+                    "newCategory": {
+                        "maxLength": 80,
+                        "description": "Libell\u00e9 d'une nouvelle cat\u00e9gorie (ou d'une cat\u00e9gorie existante \u00e9crite autrement).",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "deposit": {
+                        "default": true,
+                        "type": "boolean"
+                    }
+                }
+            },
             "Payment-payment.read_operation.read_id": {
                 "type": "object",
                 "description": "Encaissement (d'une vente ou d'une cr\u00e9ance). AJOUT SEUL : ni modification\nni suppression ; l'annulation d'une vente passe ses paiements \u00e0 \u00ab annul\u00e9 \u00bb.",
@@ -22844,49 +23240,12 @@
                 ],
                 "description": "Encaissement (d'une vente ou d'une cr\u00e9ance). AJOUT SEUL : ni modification\nni suppression ; l'annulation d'une vente passe ses paiements \u00e0 \u00ab annul\u00e9 \u00bb."
             },
-            "Product-movement.read_operation.read_id": {
-                "type": "object",
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier).",
-                "properties": {
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    }
-                }
-            },
-            "Product-price.read_id_timestamps": {
-                "type": "object",
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier).",
-                "properties": {
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    },
-                    "created": {
-                        "readOnly": true,
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "updated": {
-                        "readOnly": true,
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                }
-            },
             "Product-product.read_reference.read_id_timestamps": {
                 "type": "object",
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier).",
+                "description": "Produit G\u00c9N\u00c9RIQUE, commun \u00e0 toute la plateforme (point 10) : nom, format,\ncat\u00e9gorie, consign\u00e9 ou non. Le prix, le stock et le nom propre au site vivent\ndans dp_site_product. Cr\u00e9\u00e9 par le Super-admin ou par un site lors de l'ajout\nd'un produit introuvable.",
                 "required": [
-                    "name"
+                    "name",
+                    "category"
                 ],
                 "properties": {
                     "name": {
@@ -22901,14 +23260,9 @@
                         ]
                     },
                     "category": {
-                        "default": "beer",
                         "type": "string",
-                        "enum": [
-                            "beer",
-                            "soft_drink",
-                            "soda",
-                            "water"
-                        ]
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "unitsPerCrate": {
                         "minimum": 0,
@@ -22949,32 +23303,25 @@
                             "null"
                         ]
                     },
+                    "image": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "active": {
                         "default": true,
                         "type": "boolean"
                     },
-                    "salePrice": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
-                    "fullCrates": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
-                    "emptyCrates": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
-                    "alertThreshold": {
-                        "type": [
-                            "integer",
-                            "null"
+                    "createdBySite": {
+                        "description": "Site qui a cr\u00e9\u00e9 le produit (null = Super-admin).",
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/Site-product.read_reference.read_id_timestamps"
+                            },
+                            {
+                                "type": "null"
+                            }
                         ]
                     },
                     "version": {
@@ -23007,18 +23354,21 @@
                         "type": "string",
                         "format": "date-time"
                     },
-                    "shared": {
+                    "categoryLabel": {
                         "readOnly": true,
-                        "description": "Commun \u00e0 la plateforme (catalogue propos\u00e9 aux compagnies).",
-                        "type": "boolean"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             },
             "Product-product.write_reference.write": {
                 "type": "object",
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier).",
+                "description": "Produit G\u00c9N\u00c9RIQUE, commun \u00e0 toute la plateforme (point 10) : nom, format,\ncat\u00e9gorie, consign\u00e9 ou non. Le prix, le stock et le nom propre au site vivent\ndans dp_site_product. Cr\u00e9\u00e9 par le Super-admin ou par un site lors de l'ajout\nd'un produit introuvable.",
                 "required": [
-                    "name"
+                    "name",
+                    "category"
                 ],
                 "properties": {
                     "name": {
@@ -23033,14 +23383,9 @@
                         ]
                     },
                     "category": {
-                        "default": "beer",
                         "type": "string",
-                        "enum": [
-                            "beer",
-                            "soft_drink",
-                            "soda",
-                            "water"
-                        ]
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "unitsPerCrate": {
                         "minimum": 0,
@@ -23076,6 +23421,12 @@
                     },
                     "abbreviation": {
                         "maxLength": 4,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "image": {
                         "type": [
                             "string",
                             "null"
@@ -23093,7 +23444,7 @@
             },
             "Product-product.write_reference.write.jsonMergePatch": {
                 "type": "object",
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier).",
+                "description": "Produit G\u00c9N\u00c9RIQUE, commun \u00e0 toute la plateforme (point 10) : nom, format,\ncat\u00e9gorie, consign\u00e9 ou non. Le prix, le stock et le nom propre au site vivent\ndans dp_site_product. Cr\u00e9\u00e9 par le Super-admin ou par un site lors de l'ajout\nd'un produit introuvable.",
                 "properties": {
                     "name": {
                         "maxLength": 120,
@@ -23107,14 +23458,9 @@
                         ]
                     },
                     "category": {
-                        "default": "beer",
                         "type": "string",
-                        "enum": [
-                            "beer",
-                            "soft_drink",
-                            "soda",
-                            "water"
-                        ]
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "unitsPerCrate": {
                         "minimum": 0,
@@ -23155,6 +23501,12 @@
                             "null"
                         ]
                     },
+                    "image": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "active": {
                         "default": true,
                         "type": "boolean"
@@ -23165,114 +23517,6 @@
                     }
                 }
             },
-            "Product-receipt.read_operation.read_id": {
-                "type": "object",
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier).",
-                "properties": {
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    }
-                }
-            },
-            "Product-sale.read_operation.read_id": {
-                "type": "object",
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier).",
-                "properties": {
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    }
-                }
-            },
-            "Product-stock.read_id": {
-                "type": "object",
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier).",
-                "properties": {
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    }
-                }
-            },
-            "Product-stock_count.read_operation.read_id": {
-                "type": "object",
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier).",
-                "properties": {
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    }
-                }
-            },
-            "Product.jsonld-movement.read_operation.read_id": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
-                            }
-                        }
-                    }
-                ],
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier)."
-            },
-            "Product.jsonld-price.read_id_timestamps": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
-                            },
-                            "created": {
-                                "readOnly": true,
-                                "type": "string",
-                                "format": "date-time"
-                            },
-                            "updated": {
-                                "readOnly": true,
-                                "type": "string",
-                                "format": "date-time"
-                            }
-                        }
-                    }
-                ],
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier)."
-            },
             "Product.jsonld-product.read_reference.read_id_timestamps": {
                 "allOf": [
                     {
@@ -23281,7 +23525,8 @@
                     {
                         "type": "object",
                         "required": [
-                            "name"
+                            "name",
+                            "category"
                         ],
                         "properties": {
                             "name": {
@@ -23296,14 +23541,9 @@
                                 ]
                             },
                             "category": {
-                                "default": "beer",
                                 "type": "string",
-                                "enum": [
-                                    "beer",
-                                    "soft_drink",
-                                    "soda",
-                                    "water"
-                                ]
+                                "format": "iri-reference",
+                                "example": "https://example.com/"
                             },
                             "unitsPerCrate": {
                                 "minimum": 0,
@@ -23344,32 +23584,25 @@
                                     "null"
                                 ]
                             },
+                            "image": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
                             "active": {
                                 "default": true,
                                 "type": "boolean"
                             },
-                            "salePrice": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
-                            },
-                            "fullCrates": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
-                            },
-                            "emptyCrates": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
-                            },
-                            "alertThreshold": {
-                                "type": [
-                                    "integer",
-                                    "null"
+                            "createdBySite": {
+                                "description": "Site qui a cr\u00e9\u00e9 le produit (null = Super-admin).",
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/components/schemas/Site.jsonld-product.read_reference.read_id_timestamps"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
                                 ]
                             },
                             "version": {
@@ -23402,247 +23635,17 @@
                                 "type": "string",
                                 "format": "date-time"
                             },
-                            "shared": {
-                                "readOnly": true,
-                                "description": "Commun \u00e0 la plateforme (catalogue propos\u00e9 aux compagnies).",
-                                "type": "boolean"
-                            }
-                        }
-                    }
-                ],
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier)."
-            },
-            "Product.jsonld-receipt.read_operation.read_id": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
-                            }
-                        }
-                    }
-                ],
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier)."
-            },
-            "Product.jsonld-sale.read_operation.read_id": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
-                            }
-                        }
-                    }
-                ],
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier)."
-            },
-            "Product.jsonld-stock.read_id": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
-                            }
-                        }
-                    }
-                ],
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier)."
-            },
-            "Product.jsonld-stock_count.read_operation.read_id": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
-                            }
-                        }
-                    }
-                ],
-                "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier)."
-            },
-            "ProductPrice-price.read_id_timestamps": {
-                "type": "object",
-                "description": "Historique des prix d'un produit dans un d\u00e9p\u00f4t (ajout seul : un changement\nde prix cr\u00e9e une ligne, l'ancienne n'est jamais modifi\u00e9e). Le prix courant\nest le plus r\u00e9cent dont valableDu est pass\u00e9.",
-                "required": [
-                    "product"
-                ],
-                "properties": {
-                    "product": {
-                        "$ref": "#/components/schemas/Product-price.read_id_timestamps"
-                    },
-                    "purchasePrice": {
-                        "minimum": 0,
-                        "default": 0,
-                        "type": "integer"
-                    },
-                    "salePrice": {
-                        "minimum": 0,
-                        "exclusiveMinimum": 0,
-                        "default": 0,
-                        "type": "integer"
-                    },
-                    "validFrom": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "id": {
-                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "uuid"
-                    },
-                    "created": {
-                        "readOnly": true,
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "updated": {
-                        "readOnly": true,
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "enteredByName": {
-                        "readOnly": true,
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "margin": {
-                        "readOnly": true,
-                        "type": "integer"
-                    }
-                }
-            },
-            "ProductPrice-price.write": {
-                "type": "object",
-                "description": "Historique des prix d'un produit dans un d\u00e9p\u00f4t (ajout seul : un changement\nde prix cr\u00e9e une ligne, l'ancienne n'est jamais modifi\u00e9e). Le prix courant\nest le plus r\u00e9cent dont valableDu est pass\u00e9.",
-                "required": [
-                    "product"
-                ],
-                "properties": {
-                    "product": {
-                        "type": "string",
-                        "format": "iri-reference",
-                        "example": "https://example.com/"
-                    },
-                    "purchasePrice": {
-                        "minimum": 0,
-                        "default": 0,
-                        "type": "integer"
-                    },
-                    "salePrice": {
-                        "minimum": 0,
-                        "exclusiveMinimum": 0,
-                        "default": 0,
-                        "type": "integer"
-                    },
-                    "validFrom": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                }
-            },
-            "ProductPrice.jsonld-price.read_id_timestamps": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/HydraItemBaseSchema"
-                    },
-                    {
-                        "type": "object",
-                        "required": [
-                            "product"
-                        ],
-                        "properties": {
-                            "product": {
-                                "$ref": "#/components/schemas/Product.jsonld-price.read_id_timestamps"
-                            },
-                            "purchasePrice": {
-                                "minimum": 0,
-                                "default": 0,
-                                "type": "integer"
-                            },
-                            "salePrice": {
-                                "minimum": 0,
-                                "exclusiveMinimum": 0,
-                                "default": 0,
-                                "type": "integer"
-                            },
-                            "validFrom": {
-                                "type": "string",
-                                "format": "date-time"
-                            },
-                            "id": {
-                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uuid"
-                            },
-                            "created": {
-                                "readOnly": true,
-                                "type": "string",
-                                "format": "date-time"
-                            },
-                            "updated": {
-                                "readOnly": true,
-                                "type": "string",
-                                "format": "date-time"
-                            },
-                            "enteredByName": {
+                            "categoryLabel": {
                                 "readOnly": true,
                                 "type": [
                                     "string",
                                     "null"
                                 ]
-                            },
-                            "margin": {
-                                "readOnly": true,
-                                "type": "integer"
                             }
                         }
                     }
                 ],
-                "description": "Historique des prix d'un produit dans un d\u00e9p\u00f4t (ajout seul : un changement\nde prix cr\u00e9e une ligne, l'ancienne n'est jamais modifi\u00e9e). Le prix courant\nest le plus r\u00e9cent dont valableDu est pass\u00e9."
+                "description": "Produit G\u00c9N\u00c9RIQUE, commun \u00e0 toute la plateforme (point 10) : nom, format,\ncat\u00e9gorie, consign\u00e9 ou non. Le prix, le stock et le nom propre au site vivent\ndans dp_site_product. Cr\u00e9\u00e9 par le Super-admin ou par un site lors de l'ajout\nd'un produit introuvable."
             },
             "PurchaseReceipt-receipt.read_operation.read_id": {
                 "type": "object",
@@ -24017,8 +24020,8 @@
             "PurchaseReceiptLine-receipt.read_operation.read_id": {
                 "type": "object",
                 "properties": {
-                    "product": {
-                        "$ref": "#/components/schemas/Product-receipt.read_operation.read_id"
+                    "siteProduct": {
+                        "$ref": "#/components/schemas/SiteProduct-receipt.read_operation.read_id"
                     },
                     "countedQuantity": {
                         "description": "Saisie \u00e0 l'aveugle par le magasinier.",
@@ -24029,6 +24032,15 @@
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
                         "type": "string",
                         "format": "uuid"
+                    },
+                    "product": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "productName": {
                         "readOnly": true,
@@ -24042,8 +24054,8 @@
             "PurchaseReceiptLine.jsonld-receipt.read_operation.read_id": {
                 "type": "object",
                 "properties": {
-                    "product": {
-                        "$ref": "#/components/schemas/Product.jsonld-receipt.read_operation.read_id"
+                    "siteProduct": {
+                        "$ref": "#/components/schemas/SiteProduct.jsonld-receipt.read_operation.read_id"
                     },
                     "countedQuantity": {
                         "description": "Saisie \u00e0 l'aveugle par le magasinier.",
@@ -24054,6 +24066,15 @@
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
                         "type": "string",
                         "format": "uuid"
+                    },
+                    "product": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "productName": {
                         "readOnly": true,
@@ -24562,8 +24583,8 @@
             "SaleLine-sale.read_operation.read_id": {
                 "type": "object",
                 "properties": {
-                    "product": {
-                        "$ref": "#/components/schemas/Product-sale.read_operation.read_id"
+                    "siteProduct": {
+                        "$ref": "#/components/schemas/SiteProduct-sale.read_operation.read_id"
                     },
                     "quantity": {
                         "default": 0,
@@ -24582,6 +24603,16 @@
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
                         "type": "string",
                         "format": "uuid"
+                    },
+                    "product": {
+                        "readOnly": true,
+                        "description": "Produit g\u00e9n\u00e9rique, pour les anciens \u00e9crans et les exports.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "productName": {
                         "readOnly": true,
@@ -24599,8 +24630,8 @@
             "SaleLine.jsonld-sale.read_operation.read_id": {
                 "type": "object",
                 "properties": {
-                    "product": {
-                        "$ref": "#/components/schemas/Product.jsonld-sale.read_operation.read_id"
+                    "siteProduct": {
+                        "$ref": "#/components/schemas/SiteProduct.jsonld-sale.read_operation.read_id"
                     },
                     "quantity": {
                         "default": 0,
@@ -24619,6 +24650,16 @@
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
                         "type": "string",
                         "format": "uuid"
+                    },
+                    "product": {
+                        "readOnly": true,
+                        "description": "Produit g\u00e9n\u00e9rique, pour les anciens \u00e9crans et les exports.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "productName": {
                         "readOnly": true,
@@ -24640,6 +24681,15 @@
                 ],
                 "properties": {
                     "product": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
+                    },
+                    "siteProduct": {
+                        "description": "Fiche du catalogue du site (nouvelle API) ; `product` reste accept\u00e9.",
                         "type": [
                             "string",
                             "null"
@@ -25208,6 +25258,30 @@
                 ],
                 "description": "Session de caisse d'un vendeur : fond, attendus par mode (calcul\u00e9s par le\nserveur), compt\u00e9, \u00e9cart. Aucune vente ni paiement dans une session ferm\u00e9e.\nUn vendeur ne voit que ses sessions (App\\Doctrine\\Extension\\VendeurExtension)."
             },
+            "Site-category.read_id_timestamps": {
+                "type": "object",
+                "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13).",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "created": {
+                        "readOnly": true,
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated": {
+                        "readOnly": true,
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
             "Site-member.read_id": {
                 "type": "object",
                 "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13).",
@@ -25219,6 +25293,30 @@
                             "null"
                         ],
                         "format": "uuid"
+                    }
+                }
+            },
+            "Site-product.read_reference.read_id_timestamps": {
+                "type": "object",
+                "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13).",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "created": {
+                        "readOnly": true,
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated": {
+                        "readOnly": true,
+                        "type": "string",
+                        "format": "date-time"
                     }
                 }
             },
@@ -25816,6 +25914,37 @@
                     "name"
                 ]
             },
+            "Site.jsonld-category.read_id_timestamps": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            },
+                            "created": {
+                                "readOnly": true,
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "updated": {
+                                "readOnly": true,
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                ],
+                "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13)."
+            },
             "Site.jsonld-member.read_id": {
                 "allOf": [
                     {
@@ -25831,6 +25960,37 @@
                                     "null"
                                 ],
                                 "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13)."
+            },
+            "Site.jsonld-product.read_reference.read_id_timestamps": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            },
+                            "created": {
+                                "readOnly": true,
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "updated": {
+                                "readOnly": true,
+                                "type": "string",
+                                "format": "date-time"
                             }
                         }
                     }
@@ -26193,57 +26353,187 @@
                 ],
                 "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13)."
             },
-            "Stock-stock.read_id": {
+            "SiteProduct-movement.read_operation.read_id": {
                 "type": "object",
-                "description": "Stock plein et vide d'un produit dans un d\u00e9p\u00f4t. CACHE de dp_mouvement_stock :\nseul App\\Service\\StockService l'\u00e9crit (dans la transaction du mouvement) ;\nl'API ne permet de modifier que le seuil d'alerte.",
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`.",
                 "properties": {
-                    "product": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/components/schemas/Product-stock.read_id"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ]
-                    },
-                    "fullCrates": {
-                        "readOnly": true,
-                        "default": 0,
-                        "type": "integer"
-                    },
-                    "emptyCrates": {
-                        "readOnly": true,
-                        "default": 0,
-                        "type": "integer"
-                    },
-                    "alertThreshold": {
-                        "minimum": 0,
-                        "default": 0,
-                        "type": "integer"
-                    },
-                    "salePrice": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
                     "id": {
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "format": "uuid"
                     },
                     "productName": {
+                        "readOnly": true,
+                        "description": "Compatibilit\u00e9 avec les \u00e9crans qui lisent productName.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "SiteProduct-receipt.read_operation.read_id": {
+                "type": "object",
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`.",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                }
+            },
+            "SiteProduct-sale.read_operation.read_id": {
+                "type": "object",
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`.",
+                "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                }
+            },
+            "SiteProduct-site_product.read_id_timestamps": {
+                "type": "object",
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`.",
+                "properties": {
+                    "product": {
+                        "type": "string",
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
+                    },
+                    "customName": {
+                        "description": "Nom propre au site (\u00ab Castel petit \u00bb), facultatif.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "salePrice": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "sortOrder": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "active": {
+                        "default": true,
+                        "type": "boolean"
+                    },
+                    "version": {
+                        "readOnly": true,
+                        "default": 1,
+                        "type": "integer"
+                    },
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "created": {
+                        "readOnly": true,
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated": {
+                        "readOnly": true,
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "productId": {
                         "readOnly": true,
                         "type": [
                             "string",
                             "null"
                         ]
                     },
-                    "status": {
+                    "name": {
                         "readOnly": true,
-                        "description": "ok | bas | rupture_proche (maquette stocks.html).",
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "productName": {
+                        "readOnly": true,
+                        "description": "Compatibilit\u00e9 avec les \u00e9crans qui lisent productName.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "format": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "category": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
+                    },
+                    "categoryLabel": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "deposit": {
+                        "readOnly": true,
+                        "type": "boolean"
+                    },
+                    "unitsPerCrate": {
+                        "readOnly": true,
+                        "type": "integer"
+                    },
+                    "barcode": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "color": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "textColor": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "abbreviation": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "updatedAt": {
                         "readOnly": true,
@@ -26252,18 +26542,201 @@
                     }
                 }
             },
-            "Stock-stock.write.jsonMergePatch": {
+            "SiteProduct-stock_count.read_operation.read_id": {
                 "type": "object",
-                "description": "Stock plein et vide d'un produit dans un d\u00e9p\u00f4t. CACHE de dp_mouvement_stock :\nseul App\\Service\\StockService l'\u00e9crit (dans la transaction du mouvement) ;\nl'API ne permet de modifier que le seuil d'alerte.",
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`.",
                 "properties": {
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                }
+            },
+            "SiteProduct.SiteProductInput": {
+                "type": "object",
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`.",
+                "properties": {
+                    "product": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
+                    },
+                    "newProduct": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/NewProductInput"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "salePrice": {
+                        "minimum": 0,
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "purchasePrice": {
+                        "minimum": 0,
+                        "default": 0,
+                        "type": "integer"
+                    },
                     "alertThreshold": {
                         "minimum": 0,
                         "default": 0,
                         "type": "integer"
+                    },
+                    "customName": {
+                        "maxLength": 120,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sortOrder": {
+                        "minimum": 0,
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "active": {
+                        "default": true,
+                        "type": "boolean"
                     }
                 }
             },
-            "Stock.jsonld-stock.read_id": {
+            "SiteProduct.SiteProductPatchInput.jsonMergePatch": {
+                "type": "object",
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`.",
+                "properties": {
+                    "salePrice": {
+                        "minimum": 0,
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "purchasePrice": {
+                        "minimum": 0,
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "alertThreshold": {
+                        "minimum": 0,
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "customName": {
+                        "maxLength": 120,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sortOrder": {
+                        "minimum": 0,
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "active": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "version": {
+                        "description": "Version connue de l'appareil (verrou optimiste).",
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "SiteProduct.jsonld-movement.read_operation.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            },
+                            "productName": {
+                                "readOnly": true,
+                                "description": "Compatibilit\u00e9 avec les \u00e9crans qui lisent productName.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                ],
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`."
+            },
+            "SiteProduct.jsonld-receipt.read_operation.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`."
+            },
+            "SiteProduct.jsonld-sale.read_operation.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`."
+            },
+            "SiteProduct.jsonld-site_product.read_id_timestamps": {
                 "allOf": [
                     {
                         "$ref": "#/components/schemas/HydraItemBaseSchema"
@@ -26272,52 +26745,132 @@
                         "type": "object",
                         "properties": {
                             "product": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/components/schemas/Product.jsonld-stock.read_id"
-                                    },
-                                    {
-                                        "type": "null"
-                                    }
-                                ]
+                                "type": "string",
+                                "format": "iri-reference",
+                                "example": "https://example.com/"
                             },
-                            "fullCrates": {
-                                "readOnly": true,
-                                "default": 0,
-                                "type": "integer"
-                            },
-                            "emptyCrates": {
-                                "readOnly": true,
-                                "default": 0,
-                                "type": "integer"
-                            },
-                            "alertThreshold": {
-                                "minimum": 0,
-                                "default": 0,
-                                "type": "integer"
-                            },
-                            "salePrice": {
+                            "customName": {
+                                "description": "Nom propre au site (\u00ab Castel petit \u00bb), facultatif.",
                                 "type": [
-                                    "integer",
+                                    "string",
                                     "null"
                                 ]
                             },
+                            "salePrice": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "sortOrder": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "active": {
+                                "default": true,
+                                "type": "boolean"
+                            },
+                            "version": {
+                                "readOnly": true,
+                                "default": 1,
+                                "type": "integer"
+                            },
                             "id": {
                                 "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
-                                "type": "string",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
                                 "format": "uuid"
                             },
-                            "productName": {
+                            "created": {
+                                "readOnly": true,
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "updated": {
+                                "readOnly": true,
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "productId": {
                                 "readOnly": true,
                                 "type": [
                                     "string",
                                     "null"
                                 ]
                             },
-                            "status": {
+                            "name": {
                                 "readOnly": true,
-                                "description": "ok | bas | rupture_proche (maquette stocks.html).",
-                                "type": "string"
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "productName": {
+                                "readOnly": true,
+                                "description": "Compatibilit\u00e9 avec les \u00e9crans qui lisent productName.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "format": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "category": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "iri-reference",
+                                "example": "https://example.com/"
+                            },
+                            "categoryLabel": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "deposit": {
+                                "readOnly": true,
+                                "type": "boolean"
+                            },
+                            "unitsPerCrate": {
+                                "readOnly": true,
+                                "type": "integer"
+                            },
+                            "barcode": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "color": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "textColor": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "abbreviation": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             },
                             "updatedAt": {
                                 "readOnly": true,
@@ -26327,7 +26880,28 @@
                         }
                     }
                 ],
-                "description": "Stock plein et vide d'un produit dans un d\u00e9p\u00f4t. CACHE de dp_mouvement_stock :\nseul App\\Service\\StockService l'\u00e9crit (dans la transaction du mouvement) ;\nl'API ne permet de modifier que le seuil d'alerte."
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`."
+            },
+            "SiteProduct.jsonld-stock_count.read_operation.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`."
             },
             "StockCount-stock_count.read_operation.read_id": {
                 "type": "object",
@@ -26588,8 +27162,8 @@
             "StockCountLine-stock_count.read_operation.read_id": {
                 "type": "object",
                 "properties": {
-                    "product": {
-                        "$ref": "#/components/schemas/Product-stock_count.read_operation.read_id"
+                    "siteProduct": {
+                        "$ref": "#/components/schemas/SiteProduct-stock_count.read_operation.read_id"
                     },
                     "countedFull": {
                         "default": 0,
@@ -26619,6 +27193,15 @@
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
                         "type": "string",
                         "format": "uuid"
+                    },
+                    "product": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "productName": {
                         "readOnly": true,
@@ -26632,8 +27215,8 @@
             "StockCountLine.jsonld-stock_count.read_operation.read_id": {
                 "type": "object",
                 "properties": {
-                    "product": {
-                        "$ref": "#/components/schemas/Product.jsonld-stock_count.read_operation.read_id"
+                    "siteProduct": {
+                        "$ref": "#/components/schemas/SiteProduct.jsonld-stock_count.read_operation.read_id"
                     },
                     "countedFull": {
                         "default": 0,
@@ -26663,6 +27246,15 @@
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
                         "type": "string",
                         "format": "uuid"
+                    },
+                    "product": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
                     },
                     "productName": {
                         "readOnly": true,
@@ -26677,8 +27269,8 @@
                 "type": "object",
                 "description": "Journal de stock : la v\u00e9rit\u00e9 comptable. AJOUT SEUL (aucun PATCH / DELETE) ;\n\u00e9crit uniquement par App\\Service\\StockService.\nstock.pleins = SUM(deltaPleins), stock.vides = SUM(deltaVides).",
                 "properties": {
-                    "product": {
-                        "$ref": "#/components/schemas/Product-movement.read_operation.read_id"
+                    "siteProduct": {
+                        "$ref": "#/components/schemas/SiteProduct-movement.read_operation.read_id"
                     },
                     "type": {
                         "type": "string",
@@ -26764,6 +27356,15 @@
                         "type": "string",
                         "format": "uuid"
                     },
+                    "product": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
+                    },
                     "productName": {
                         "readOnly": true,
                         "type": [
@@ -26796,6 +27397,14 @@
                         ]
                     },
                     "product": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "iri-reference",
+                        "example": "https://example.com/"
+                    },
+                    "siteProduct": {
                         "type": [
                             "string",
                             "null"
@@ -26843,8 +27452,8 @@
                     {
                         "type": "object",
                         "properties": {
-                            "product": {
-                                "$ref": "#/components/schemas/Product.jsonld-movement.read_operation.read_id"
+                            "siteProduct": {
+                                "$ref": "#/components/schemas/SiteProduct.jsonld-movement.read_operation.read_id"
                             },
                             "type": {
                                 "type": "string",
@@ -26929,6 +27538,15 @@
                                 "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
                                 "type": "string",
                                 "format": "uuid"
+                            },
+                            "product": {
+                                "readOnly": true,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "iri-reference",
+                                "example": "https://example.com/"
                             },
                             "productName": {
                                 "readOnly": true,
@@ -29723,6 +30341,10 @@
             "description": "Session de caisse d'un vendeur : fond, attendus par mode (calcul\u00e9s par le\nserveur), compt\u00e9, \u00e9cart. Aucune vente ni paiement dans une session ferm\u00e9e.\nUn vendeur ne voit que ses sessions (App\\Doctrine\\Extension\\VendeurExtension)."
         },
         {
+            "name": "Category",
+            "description": "Cat\u00e9gorie de produit commune \u00e0 toute la plateforme (point 10) : le slug\nunique sert \u00e0 rep\u00e9rer les doublons ; une cat\u00e9gorie retir\u00e9e reste li\u00e9e \u00e0 ses\nproduits mais dispara\u00eet des choix (active = false)."
+        },
+        {
             "name": "Company",
             "description": "La soci\u00e9t\u00e9 cliente, abonn\u00e9e (plusieurs d\u00e9p\u00f4ts). Cr\u00e9\u00e9e par le Super-admin\navec son premier d\u00e9p\u00f4t et le compte du propri\u00e9taire. Les membres ne voient\nque leurs compagnies (App\\Doctrine\\Extension\\RestrictionExtension) ; le\nSuper-admin les administre toutes par /api/admin/companies."
         },
@@ -29760,11 +30382,7 @@
         },
         {
             "name": "Product",
-            "description": "Produit du catalogue : commun \u00e0 la plateforme (d\u00e9p\u00f4t nul, g\u00e9r\u00e9 par le\nSuper-admin) ou propre \u00e0 un d\u00e9p\u00f4t. Les prix et le stock sont par d\u00e9p\u00f4t :\nils sont ajout\u00e9s \u00e0 la lecture par App\\State\\Provider\\ProduitProvider\n(prix d'achat invisible pour vendeur et magasinier)."
-        },
-        {
-            "name": "ProductPrice",
-            "description": "Historique des prix d'un produit dans un d\u00e9p\u00f4t (ajout seul : un changement\nde prix cr\u00e9e une ligne, l'ancienne n'est jamais modifi\u00e9e). Le prix courant\nest le plus r\u00e9cent dont valableDu est pass\u00e9."
+            "description": "Produit G\u00c9N\u00c9RIQUE, commun \u00e0 toute la plateforme (point 10) : nom, format,\ncat\u00e9gorie, consign\u00e9 ou non. Le prix, le stock et le nom propre au site vivent\ndans dp_site_product. Cr\u00e9\u00e9 par le Super-admin ou par un site lors de l'ajout\nd'un produit introuvable."
         },
         {
             "name": "PurchaseReceipt",
@@ -29779,8 +30397,8 @@
             "description": "Un d\u00e9p\u00f4t de boissons. Les membres ne voient que leurs d\u00e9p\u00f4ts\n(App\\Doctrine\\Extension\\DepotExtension) ; le Super-admin les administre\ntous par /api/admin/sites (Lot 13)."
         },
         {
-            "name": "Stock",
-            "description": "Stock plein et vide d'un produit dans un d\u00e9p\u00f4t. CACHE de dp_mouvement_stock :\nseul App\\Service\\StockService l'\u00e9crit (dans la transaction du mouvement) ;\nl'API ne permet de modifier que le seuil d'alerte."
+            "name": "SiteProduct",
+            "description": "Catalogue d'un site (point 10) : un produit g\u00e9n\u00e9rique, son prix de vente et\nd'achat, son stock (cache du journal) et ses r\u00e9glages. Le stock n'est \u00e9crit\nque par StockService ; les r\u00e9glages sont trac\u00e9s dans `traces`."
         },
         {
             "name": "StockCount",

@@ -72,26 +72,67 @@ export interface Me extends Ref {
   currentImpersonation: { id: string; impersonator: string; writeAllowed: boolean; expiresAt: string } | null;
 }
 
+/** Produit GÉNÉRIQUE (point 10) : le prix et le stock vivent dans SiteProduct. */
 export interface Product extends Ref {
   name: string;
   format: string | null;
   category: string;
+  categoryLabel?: string;
   unitsPerCrate: number;
   deposit: boolean;
   barcode: string | null;
   color: string | null;
   textColor: string | null;
   abbreviation: string | null;
+  image?: string | null;
   active: boolean;
-  shared: boolean;
-  salePrice: number | null;
-  purchasePrice?: number | null;
-  fullCrates: number | null;
-  emptyCrates: number | null;
-  alertThreshold: number | null;
+  createdBySite?: string | null;
   version: number;
   deletedAt: string | null;
   updated: string;
+}
+
+/** Catégorie commune à la plateforme. */
+export interface Categorie extends Ref {
+  label: string;
+  slug: string;
+  sortOrder: number;
+  active: boolean;
+  traces?: unknown[];
+  updated?: string;
+}
+
+/** Catalogue du site : produit générique + prix, stock et réglages du site. */
+export interface SiteProduct extends Ref {
+  product: string;
+  productId?: string;
+  site?: string;
+  name: string;
+  productName?: string;
+  format: string | null;
+  category: string;
+  categoryLabel: string;
+  unitsPerCrate: number;
+  deposit: boolean;
+  barcode: string | null;
+  color: string | null;
+  textColor: string | null;
+  abbreviation: string | null;
+  salePrice: number;
+  purchasePrice?: number;
+  fullCrates?: number;
+  emptyCrates?: number;
+  alertThreshold?: number;
+  status?: 'ok' | 'bas' | 'rupture_proche';
+  purchaseValue?: number | null;
+  customName: string | null;
+  sortOrder: number;
+  active: boolean;
+  traces?: unknown[];
+  version: number;
+  updatedAt?: string;
+  updated: string;
+  deletedAt?: string | null;
 }
 
 export interface Customer extends Ref {
@@ -118,17 +159,8 @@ export interface Supplier extends Ref {
   deletedAt: string | null;
 }
 
-export interface Stock extends Ref {
-  product: string;
-  productName: string;
-  fullCrates: number;
-  emptyCrates: number;
-  alertThreshold: number;
-  status: 'ok' | 'bas' | 'rupture_proche';
-  salePrice: number | null;
-  purchaseValue?: number | null;
-  updatedAt: string;
-}
+/** Ancien nom du catalogue du site, conservé pour les écrans à venir. */
+export type Stock = SiteProduct;
 
 export interface Mouvement extends Ref {
   productName: string;
@@ -152,6 +184,7 @@ export interface Payment extends Ref {
 
 export interface SaleLine {
   product: string;
+  siteProduct: string;
   productName: string;
   quantity: number;
   unitPrice: number;
@@ -217,6 +250,7 @@ export interface RapportCaisse {
 
 export interface PurchaseReceiptLine {
   product: string;
+  siteProduct: string;
   productName: string;
   countedQuantity: number;
   invoicedQuantity?: number | null;
@@ -245,6 +279,7 @@ export interface PurchaseReceipt extends Ref {
 
 export interface StockCountLine {
   product: string;
+  siteProduct: string;
   productName: string;
   countedFull: number;
   countedEmpty: number | null;

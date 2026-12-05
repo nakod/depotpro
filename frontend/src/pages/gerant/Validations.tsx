@@ -64,11 +64,11 @@ function ValiderReception({ receipt, onClose }: { receipt: PurchaseReceipt; onCl
   const { lectureSeule } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
-  const [facture, setFacture] = useState<Record<string, string>>(() => Object.fromEntries(receipt.lines.map((l) => [l.product, String(l.invoicedQuantity ?? l.countedQuantity)])));
+  const [facture, setFacture] = useState<Record<string, string>>(() => Object.fromEntries(receipt.lines.map((l) => [l.siteProduct ?? l.product, String(l.invoicedQuantity ?? l.countedQuantity)])));
   const validated = receipt.status === 'validated';
   const valider = async () => {
     try {
-      const q = Object.fromEntries(receipt.lines.map((l) => [l.product.split('/').pop()!, parseInt(facture[l.product] ?? '0', 10) || 0]));
+      const q = Object.fromEntries(receipt.lines.map((l) => [(l.siteProduct ?? l.product).split('/').pop()!, parseInt(facture[l.siteProduct ?? l.product] ?? '0', 10) || 0]));
       await api(`/api/purchase_receipts/${receipt.id}/validate`, { method: 'POST', body: { invoicedQuantities: q } });
       toast(`Réception ${receipt.number} validée : stock mis à jour.`);
       await qc.invalidateQueries({ queryKey: ['receptions'] });
@@ -93,13 +93,14 @@ function ValiderReception({ receipt, onClose }: { receipt: PurchaseReceipt; onCl
         <thead><tr><th>Produit</th><th className="num">Compté</th><th className="num">Facturé</th><th className="num">Écart</th></tr></thead>
         <tbody>
           {receipt.lines.map((l) => {
-            const f = parseInt(facture[l.product] ?? '', 10);
+            const cle = l.siteProduct ?? l.product;
+            const f = parseInt(facture[cle] ?? '', 10);
             const discrepancy = Number.isNaN(f) ? 0 : l.countedQuantity - f;
             return (
-              <tr key={l.product}>
+              <tr key={l.siteProduct ?? l.product}>
                 <td>{l.productName}</td>
                 <td className="num">{l.countedQuantity}</td>
-                <td className="num">{validated ? l.invoicedQuantity : <input className="input numin" type="number" min={0} value={facture[l.product] ?? ''} onChange={(e) => setFacture({ ...facture, [l.product]: e.target.value })} />}</td>
+                <td className="num">{validated ? l.invoicedQuantity : <input className="input numin" type="number" min={0} value={facture[cle] ?? ''} onChange={(e) => setFacture({ ...facture, [cle]: e.target.value })} />}</td>
                 <td className="num"><b className={discrepancy < 0 ? 'ecart-ko' : ''}>{signe(validated ? (l.discrepancy ?? 0) : discrepancy)}</b></td>
               </tr>
             );
@@ -178,7 +179,7 @@ function ValiderInventaire({ stockCount, onClose }: { stockCount: StockCount; on
                 {resultat ? <><td className="num">{signe(l.discrepancyFull ?? 0)} / {signe(l.discrepancyEmpty ?? 0)}</td><td className="num">{fcfa(l.discrepancyValue)}</td></> : null}
                 <td>
                   {resultat ? (MOTIFS_ECART[l.reason ?? ''] ?? '—') : (
-                    <select className="input" value={reasons[l.product] ?? ''} onChange={(e) => setMotifs({ ...reasons, [l.product]: e.target.value })}>
+                    <select className="input" value={reasons[l.siteProduct ?? l.product] ?? ''} onChange={(e) => setMotifs({ ...reasons, [l.siteProduct ?? l.product]: e.target.value })}>
                       <option value="">— Aucun écart —</option>
                       {Object.entries(MOTIFS_ECART).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                     </select>

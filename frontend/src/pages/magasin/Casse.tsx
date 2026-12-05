@@ -22,7 +22,7 @@ export function Casse() {
   const [reason, setMotif] = useState('');
 
   const declarer = async () => {
-    const payload = { id: uuidv7(), product, fullCrates, emptyCrates, reason, occurredAt: new Date().toISOString() };
+    const payload = { id: uuidv7(), siteProduct: product, fullCrates, emptyCrates, reason, occurredAt: new Date().toISOString() };
     try {
       if (online) {
         try {

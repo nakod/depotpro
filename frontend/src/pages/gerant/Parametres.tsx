@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api } from '@/api/http';
-import { ApiError, messageErreur } from '@/api/errors';
-import type { Site, Hydra, Product } from '@/api/types';
+import { messageErreur } from '@/api/errors';
+import type { Categorie, Hydra, Site, SiteProduct } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { useToast } from '@/components/Toast';
+import { NewProductDrawer } from '@/components/NewProductDrawer';
 import { Champ, Head, Modal, Tabs } from '@/components/ui';
-import { CATEGORIES, fcfa } from '@/lib/format';
+import { fcfa } from '@/lib/format';
 import { rafraichirReferentiel } from '@/offline/referentiel';
 import { useOnline } from '@/offline/useOnline';
 import { AsyncButton } from '@/components/AsyncButton';
@@ -119,14 +120,17 @@ export function Parametres() {
 
 function CatalogueEtPrix() {
   const { lectureSeule } = useAuth();
+  const online = useOnline();
   const toast = useToast();
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ['produits-gestion'], queryFn: () => api<Hydra<Product>>('/api/products', { query: { itemsPerPage: 200 } }) });
-  const [prix, setPrix] = useState<Product | null>(null);
+  const { data } = useQuery({ queryKey: ['produits-gestion'], queryFn: () => api<Hydra<SiteProduct>>('/api/site_products', { query: { itemsPerPage: 200 } }) });
+  const { data: categories } = useQuery({ queryKey: ['categories-gestion'], queryFn: () => api<Hydra<Categorie>>('/api/categories', { query: { itemsPerPage: 200, active: true } }) });
+  const [prix, setPrix] = useState<SiteProduct | null>(null);
   const [nouveau, setNouveau] = useState(false);
   const recharger = async () => {
     await qc.invalidateQueries({ queryKey: ['produits-gestion'] });
-    void rafraichirReferentiel(['produits']);
+    await qc.invalidateQueries({ queryKey: ['categories-gestion'] });
+    void rafraichirReferentiel(['produits', 'categories']);
   };
   return (
     <section className="card">
@@ -138,8 +142,8 @@ function CatalogueEtPrix() {
           <tbody>
             {(data?.member ?? []).map((p) => (
               <tr key={p.id}>
-                <td><b>{p.name}</b> <span className="muted">{p.format}</span>{p.shared ? <span className="muted"> · catalogue commun</span> : null}</td>
-                <td>{CATEGORIES[p.category]}</td>
+                <td><b>{p.name}</b> <span className="muted">{p.format}</span></td>
+                <td>{p.categoryLabel}</td>
                 <td className="num">{fcfa(p.purchasePrice)}</td>
                 <td className="num"><b>{fcfa(p.salePrice)}</b></td>
                 <td className="num">{fcfa((p.salePrice ?? 0) - (p.purchasePrice ?? 0))}</td>
@@ -150,18 +154,32 @@ function CatalogueEtPrix() {
         </table>
       </div>
       {prix ? <ChangerPrix product={prix} onClose={() => setPrix(null)} onDone={recharger} /> : null}
-      {nouveau ? <NouveauProduit onClose={() => setNouveau(false)} onDone={recharger} toast={toast} /> : null}
+      <NewProductDrawer
+        open={nouveau}
+        onClose={() => setNouveau(false)}
+        categories={(categories?.member ?? []).filter((c) => c.active).map((c) => ({ id: c.id, label: c.label }))}
+        enLigne={online}
+        onCreer={async (p) => {
+          await api('/api/site_products', { method: 'POST', body: {
+            newProduct: { name: p.name, format: p.format, category: p.categoryId ? `/api/categories/${p.categoryId}` : null, newCategory: p.newCategory, deposit: p.deposit },
+            salePrice: p.salePrice,
+            purchasePrice: p.purchasePrice,
+          } });
+          toast(`Produit ${p.name} ajouté au catalogue du site.`);
+          await recharger();
+        }}
+      />
     </section>
   );
 }
 
-function ChangerPrix({ product, onClose, onDone }: { product: Product; onClose: () => void; onDone: () => Promise<void> }) {
+function ChangerPrix({ product, onClose, onDone }: { product: SiteProduct; onClose: () => void; onDone: () => Promise<void> }) {
   const toast = useToast();
   const [achat, setAchat] = useState(product.purchasePrice ?? 0);
   const [sale, setVente] = useState(product.salePrice ?? 0);
   const ok = async () => {
     try {
-      await api('/api/product_prices', { method: 'POST', body: { product: product['@id'], purchasePrice: achat, salePrice: sale } });
+      await api(product['@id'], { method: 'PATCH', body: { purchasePrice: achat, salePrice: sale, version: product.version } });
       toast(`Nouveau prix de ${product.name} : ${fcfa(sale)}.`);
       await onDone();
       onClose();
@@ -174,40 +192,6 @@ function ChangerPrix({ product, onClose, onDone }: { product: Product; onClose: 
       <div className="g2">
         <Champ label="Prix d'achat (casier)"><input className="input" type="number" min={0} value={achat} onChange={(e) => setAchat(parseInt(e.target.value, 10) || 0)} /></Champ>
         <Champ label="Prix de vente (casier)"><input className="input" type="number" min={1} value={sale} onChange={(e) => setVente(parseInt(e.target.value, 10) || 0)} /></Champ>
-      </div>
-    </Modal>
-  );
-}
-
-function NouveauProduit({ onClose, onDone, toast }: { onClose: () => void; onDone: () => Promise<void>; toast: (m: string) => void }) {
-  const [f, setF] = useState({ name: '', format: '', category: 'beer', unitsPerCrate: 12, deposit: true, abbreviation: '', color: '#E3F3EC', textColor: '#0F7B5F', purchasePrice: 0, salePrice: 0 });
-  const [erreurs, setErreurs] = useState<Record<string, string>>({});
-  const ok = async () => {
-    try {
-      const { purchasePrice, salePrice, ...product } = f;
-      const p = await api<Product>('/api/products', { method: 'POST', body: product });
-      if (salePrice > 0) await api('/api/product_prices', { method: 'POST', body: { product: p['@id'], purchasePrice, salePrice } });
-      toast(`Produit ${p.name} créé.`);
-      await onDone();
-      onClose();
-    } catch (e) {
-      if (e instanceof ApiError && e.violations.length) setErreurs(e.fieldErrors());
-      else toast(messageErreur(e));
-    }
-  };
-  return (
-    <Modal titre="Nouveau produit" onClose={onClose} footer={<AsyncButton type="button" className="btn pri" onClick={() => ok()}>Créer</AsyncButton>}>
-      <div className="form">
-        <div className="g2">
-          <Champ label="Nom" erreur={erreurs.name}><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Champ>
-          <Champ label="Format"><input className="input" placeholder="65 cl · casier 12" value={f.format} onChange={(e) => setF({ ...f, format: e.target.value })} /></Champ>
-          <Champ label="Catégorie"><select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Champ>
-          <Champ label="Unités par casier"><input className="input" type="number" min={1} value={f.unitsPerCrate} onChange={(e) => setF({ ...f, unitsPerCrate: parseInt(e.target.value, 10) || 1 })} /></Champ>
-          <Champ label="Abréviation (pastille)"><input className="input" maxLength={4} value={f.abbreviation} onChange={(e) => setF({ ...f, abbreviation: e.target.value.toUpperCase() })} /></Champ>
-          <Champ label="Consigné"><select className="input" value={f.deposit ? '1' : '0'} onChange={(e) => setF({ ...f, deposit: e.target.value === '1' })}><option value="1">Oui (casier consigné)</option><option value="0">Non (pack perdu)</option></select></Champ>
-          <Champ label="Prix d'achat"><input className="input" type="number" min={0} value={f.purchasePrice} onChange={(e) => setF({ ...f, purchasePrice: parseInt(e.target.value, 10) || 0 })} /></Champ>
-          <Champ label="Prix de vente"><input className="input" type="number" min={0} value={f.salePrice} onChange={(e) => setF({ ...f, salePrice: parseInt(e.target.value, 10) || 0 })} /></Champ>
-        </div>
       </div>
     </Modal>
   );

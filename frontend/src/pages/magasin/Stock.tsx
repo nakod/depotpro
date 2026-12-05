@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Dot, Head, Recherche, StatutStock } from '@/components/ui';
-import { CATEGORIES, nb } from '@/lib/format';
+import { nb } from '@/lib/format';
 import { useProduits } from '@/offline/referentiel';
 import { appliquerDeltas } from '@/offline/stockLocal';
 import { useFile } from '@/offline/useFile';
@@ -11,7 +11,7 @@ export function Stock() {
   const { ops } = useFile(false);
   const [q, setQ] = useState('');
   const produits = useMemo(() => appliquerDeltas(items, ops), [items, ops]);
-  const liste = produits.filter((p) => `${p.name} ${CATEGORIES[p.category] ?? ''}`.toLowerCase().includes(q.toLowerCase()));
+  const liste = produits.filter((p) => `${p.name} ${p.categoryLabel ?? p.category ?? ''}`.toLowerCase().includes(q.toLowerCase()));
   const tot = produits.reduce((a, p) => ({ pl: a.pl + (p.fullCrates ?? 0), vi: a.vi + (p.emptyCrates ?? 0) }), { pl: 0, vi: 0 });
 
   return (
@@ -29,11 +29,11 @@ export function Stock() {
                 return (
                   <tr key={p.id}>
                     <td><div className="prod"><Dot color={p.color} textColor={p.textColor} abbreviation={p.abbreviation} /><div><b>{p.name}</b><span>{p.format}</span></div></div></td>
-                    <td>{CATEGORIES[p.category] ?? p.category}</td>
-                    <td className="num"><b>{nb(p.fullCrates)}</b></td>
-                    <td className="num">{p.deposit ? nb(p.emptyCrates) : <span className="muted">Non consigné</span>}</td>
-                    <td className="num">{p.alertThreshold}</td>
-                    <td><StatutStock status={status} /></td>
+                    <td>{p.categoryLabel ?? p.category}</td>
+                    <td className="num"><b>{p.fullCrates === undefined ? '—' : nb(p.fullCrates)}</b></td>
+                    <td className="num">{!p.deposit ? <span className="muted">Non consigné</span> : p.emptyCrates === undefined ? '—' : nb(p.emptyCrates)}</td>
+                    <td className="num">{p.alertThreshold ?? '—'}</td>
+                    <td>{p.alertThreshold === undefined ? <span className="muted">—</span> : <StatutStock status={status} />}</td>
                   </tr>
                 );
               })}

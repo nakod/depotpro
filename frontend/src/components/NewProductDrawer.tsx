@@ -67,6 +67,10 @@ export function NewProductDrawer({
     return () => window.clearTimeout(minuteur);
   }, [open]);
 
+  useEffect(() => {
+    if (open && !categorie && categories[0]) setCategorie(categories[0].id);
+  }, [open, categories, categorie]);
+
   const modifie = () => setErreur(null);
 
   const creer = async () => {

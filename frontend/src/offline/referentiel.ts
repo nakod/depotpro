@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { apiAll } from '@/api/http';
-import type { Customer, Supplier, Product } from '@/api/types';
+import type { Categorie, Customer, Supplier, SiteProduct } from '@/api/types';
 import { queryClient } from './queryClient';
 
 /**
@@ -9,7 +9,7 @@ import { queryClient } from './queryClient';
  * useOfflineSync) : complet la première fois, puis DIFFÉRENTIEL par
  * updated[after] ; les fiches supprimées (supprimeLe) sont retirées.
  */
-type Ressource = 'produits' | 'clients' | 'fournisseurs';
+type Ressource = 'produits' | 'categories' | 'clients' | 'fournisseurs';
 
 interface Cache<T> {
   items: T[];
@@ -17,7 +17,8 @@ interface Cache<T> {
 }
 
 const CHEMINS: Record<Ressource, string> = {
-  produits: '/api/products',
+  produits: '/api/site_products',
+  categories: '/api/categories',
   clients: '/api/customers',
   fournisseurs: '/api/suppliers',
 };
@@ -48,12 +49,13 @@ function useRef<T extends { id: string; deletedAt?: string | null }>(resource: R
   return { ...q, items: q.data?.items ?? [] };
 }
 
-export const useProduits = (enabled = true) => useRef<Product>('produits', enabled);
+export const useProduits = (enabled = true) => useRef<SiteProduct>('produits', enabled);
+export const useCategories = (enabled = true) => useRef<Categorie>('categories', enabled);
 export const useClients = (enabled = true) => useRef<Customer>('clients', enabled);
 export const useFournisseurs = (enabled = true) => useRef<Supplier>('fournisseurs', enabled);
 
 /** Recharge le référentiel (après une vente : stocks et soldes). */
-export async function rafraichirReferentiel(ressources: Ressource[] = ['produits', 'clients']): Promise<void> {
+export async function rafraichirReferentiel(ressources: Ressource[] = ['produits', 'categories', 'clients']): Promise<void> {
   await Promise.all(ressources.map((r) => queryClient.invalidateQueries({ queryKey: ['ref', r] })));
 }
 

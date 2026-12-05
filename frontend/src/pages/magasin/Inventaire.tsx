@@ -45,7 +45,7 @@ export function StockCount() {
       id: uuidv7(),
       blind: true,
       comment: comment || null,
-      lines: complets.map((p) => ({ product: p['@id'], quantity: parseInt(saisie[p.id]!.fullCrates, 10), emptyCrates: p.deposit ? parseInt(saisie[p.id]!.emptyCrates, 10) : null })),
+      lines: complets.map((p) => ({ siteProduct: p['@id'], quantity: parseInt(saisie[p.id]!.fullCrates, 10), emptyCrates: p.deposit ? parseInt(saisie[p.id]!.emptyCrates, 10) : null })),
       occurredAt: new Date().toISOString(),
     };
     try {
