@@ -4,12 +4,12 @@ Ce tutoriel explique, pas à pas, comment chaque utilisateur se sert de DépôtP
 
 | Profil | Pour qui | Votre espace |
 |---|---|---|
-| [Vendeur](#vendeur) | Le caissier ou la caissière | Nouvelle vente, Ma caisse, Soldes clients |
-| [Magasinier](#magasinier) | L'agent qui reçoit, range et compte les casiers | Stock, Réception, Inventaire, Casse |
-| [Gérant](#gerant) | Le responsable du dépôt sur place | Tous les écrans du dépôt |
-| [Propriétaire](#proprietaire) | Le patron, souvent à distance | Tableau de bord, rapports, contrôle |
+| [Caissier](#caissier) | Le caissier ou la caissière | Ventes, Ma caisse, Clients |
+| [Magasinier](#magasinier) | L'agent qui reçoit, range et compte les casiers | Produits, Achats, Inventaire, Casse |
+| [Gérant](#gerant) | Le responsable du dépôt sur place | Accueil, Ventes, Achats, Produits, Inventaire, Clients, Caisses, Rapports |
+| [Propriétaire](#proprietaire) | Le patron, souvent à distance | Vue « Tous les sites » : Accueil, Rapports ; dans un site : menu du gérant |
 | [Support](#support) | L'équipe d'assistance DépôtPro | Compagnie → site → utilisateur, « Se connecter en tant que » |
-| [Super-admin](#super-admin) | L'équipe qui administre la plateforme | Dépôts, abonnements, comptes plateforme |
+| [Super-admin](#super-admin) | L'équipe qui administre la plateforme | Compagnies, Produits, Appareils, Synchro ; Comptes, Pays, Interventions, Historique |
 
 ---
 
@@ -53,7 +53,7 @@ Qui réinitialise votre code ?
 
 | Vous êtes | Votre code est réinitialisé par |
 |---|---|
-| Vendeur, magasinier | Le gérant ou le propriétaire |
+| Caissier, magasinier | Le gérant ou le propriétaire |
 | Gérant | Le propriétaire |
 | Propriétaire | L'équipe DépôtPro (Super-admin) |
 
@@ -61,7 +61,7 @@ Dès la réinitialisation, l'ancien code ne fonctionne plus nulle part, même ho
 
 ### 4. Changer votre code
 
-**Mon compte** (en bas du menu) → carte **Mon code** : saisissez le code actuel, le nouveau, la confirmation, puis **Modifier**.
+**Menu profil** (avatar en bas du menu) → **Mon compte** → carte **Mon code** : saisissez le code actuel, le nouveau, la confirmation, puis **Modifier**.
 
 ### 5. Durée de session
 
@@ -75,18 +75,25 @@ Une session dure **4 heures** à partir de la connexion (environ une vacation). 
 
 ### 7. Installer DépôtPro sur le téléphone ou la tablette
 
-**Mon compte** → carte **Installer DépôtPro sur cet appareil** → **Installer**. Une icône DépôtPro apparaît sur l'écran d'accueil ; l'application s'ouvre alors comme une application normale, même sans réseau.
+**Menu profil** → **Mon compte** → carte **Installer DépôtPro sur cet appareil** → **Installer**. Une icône DépôtPro apparaît sur l'écran d'accueil ; l'application s'ouvre alors comme une application normale, même sans réseau.
+
+### 8. Le menu et le menu profil
+
+Le menu latéral ne garde que le travail courant : un mot par entrée, sans titre de section. En bas, le bloc **profil** (avatar, nom, rôle) ouvre le **menu profil** : **Mon compte**, puis selon votre rôle **Utilisateurs**, **Appareils**, **Paramètres** (gérant et plus), **Ma compagnie** et **Aide du support** (propriétaire), **Historique** (propriétaire, directeur), les entrées de l'équipe DépôtPro (Super-admin), et **Se déconnecter**. Le panneau se ferme au clic ailleurs ou avec Échap.
+
+Sur ordinateur, le bouton rond au bord du menu le réduit aux icônes ; le choix est retenu au rechargement. Sur téléphone, le menu s'ouvre par **☰** et se ferme en touchant à côté.
 
 ---
 
+<a id="caissier"></a>
 <a id="vendeur"></a>
-## Vendeur
+## Caissier
 
-Votre menu : **Nouvelle vente**, **Ma caisse**, **Soldes clients**, **Mon compte**.
+Votre menu : **Ventes** (liste des ventes, bouton **Nouvelle vente**), **Ma caisse**, **Clients**. Le compte et les réglages sont dans le **menu profil** (avatar en bas du menu).
 
 ### Ouvrir sa caisse (début de vacation)
 
-1. **Ma caisse** → **Ouvrir la caisse**.
+1. **Ma caisse** → **Ouvrir ma caisse**.
 2. **Fond de caisse (FCFA)** : la monnaie présente dans le tiroir au départ.
 3. Touchez **Ouvrir la caisse**.
 
@@ -94,14 +101,14 @@ Votre menu : **Nouvelle vente**, **Ma caisse**, **Soldes clients**, **Mon compte
 
 ### Faire une vente
 
-1. **Nouvelle vente**.
+1. **Ventes** → **Nouvelle vente**.
 2. **Produits** : touchez chaque produit pour l'ajouter au ticket (ou **Rechercher un produit**). Ajustez les quantités dans le **Ticket**.
 3. **Client** : laissez **Client comptoir (passage)** pour un client de passage, ou choisissez le client (maquis, bar…).
 4. **Casiers vides rapportés par le client** : le nombre de casiers vides qu'il vous rend.
 5. S'il manque des casiers vides, choisissez :
    - **Payer la consigne** : le client paie les casiers manquants (3 600 FCFA par casier par défaut), ajoutés au total ;
    - **Inscrire au compte** : les casiers manquants sont notés comme dus par le client (impossible pour un client comptoir).
-6. **Paiement** : Espèces, MTN MoMo, Moov Money, Virement ou Crédit (crédit : seulement pour un client enregistré, dans la limite de son plafond).
+6. **Paiement** : Espèces, MTN MoMo, Moov Money ou À crédit (crédit : seulement pour un client enregistré, dans la limite de son plafond).
    - Pour MoMo / Moov, saisissez le **N° de transaction** : il sert au rapprochement automatique.
 7. Touchez **Valider la vente**. Le ticket est numéroté (ex. `C1-000231`) et le stock est mis à jour.
 8. Pour imprimer : **Imprimer le dernier ticket** ou **PDF**.
@@ -111,7 +118,7 @@ Votre menu : **Nouvelle vente**, **Ma caisse**, **Soldes clients**, **Mon compte
 
 ### Consulter le solde d'un client
 
-**Soldes clients** : ce que chaque client doit en argent (**Doit**), en **Emballages**, son **Crédit disponible** et son **État** (à jour, en retard, plafond dépassé). Lecture seule.
+**Clients** : ce que chaque client doit en argent (**Doit**), en **Emballages**, son **Crédit disponible** et son **État** (à jour, en retard, plafond dépassé). Lecture seule.
 
 ### Clôturer sa caisse (fin de vacation)
 
@@ -126,17 +133,17 @@ Votre menu : **Nouvelle vente**, **Ma caisse**, **Soldes clients**, **Mon compte
 <a id="magasinier"></a>
 ## Magasinier
 
-Votre menu : **Stock**, **Réception**, **Inventaire**, **Casse**, **Mon compte**.
+Votre menu : **Produits**, **Achats**, **Inventaire**, **Casse**. Le compte est dans le **menu profil**.
 
 Vous ne voyez jamais les prix ni les quantités facturées : vous comptez **ce que vous voyez**, c'est ce qui rend le contrôle fiable.
 
-### Consulter le stock
+### Consulter le catalogue
 
-**Stock** : casiers **Pleins** et **Vides** par produit, le **Seuil** d'alerte et le **Statut** (normal, bas).
+**Produits** : casiers **Pleins** et **Vides** par produit, le **Seuil** d'alerte et le **Statut** (normal, bas).
 
 ### Réceptionner une livraison fournisseur
 
-1. **Réception**.
+1. **Achats** → **Nouvel achat**.
 2. **Livraison** : choisissez le **Fournisseur**, saisissez le **N° bon de livraison**, l'**Immatriculation du camion**, et si présents le **N° commande** et le **N° facture**. Ajoutez une **Photo du document** (bon ou facture).
 3. **Casiers reçus** : pour chaque produit, les **Casiers comptés** en déchargeant.
 4. **Casiers vides rendus au chauffeur** : les vides que le camion repart avec.
@@ -145,7 +152,7 @@ Vous ne voyez jamais les prix ni les quantités facturées : vous comptez **ce q
 
 ### Faire un inventaire (comptage à l'aveugle)
 
-1. **Inventaire** : le stock théorique n'est pas affiché, c'est voulu.
+1. **Inventaire** → **Nouvel inventaire** : le stock théorique n'est pas affiché, c'est voulu.
 2. Pour chaque produit, saisissez les **Pleins comptés** et les **Vides comptés**.
 3. Touchez **Envoyer pour validation**. Le gérant compare avec le théorique et explique chaque écart.
 
@@ -162,30 +169,30 @@ Vous ne voyez jamais les prix ni les quantités facturées : vous comptez **ce q
 <a id="gerant"></a>
 ## Gérant
 
-Vous pilotez le dépôt au quotidien. Vous avez aussi accès à **Nouvelle vente**, **Approvisionnement** (réception) et **Inventaire**, qui fonctionnent comme pour le vendeur et le magasinier.
+Vous pilotez le dépôt au quotidien. Votre menu : **Accueil**, **Ventes**, **Achats**, **Produits**, **Inventaire**, **Clients**, **Caisses**, **Rapports**. Les comptes et réglages sont dans le **menu profil** : **Mon compte**, **Utilisateurs**, **Appareils**, **Paramètres**. Vous avez aussi accès aux écrans du caissier et du magasinier (vente, achats, inventaire), qui fonctionnent de la même façon.
 
-### Chaque matin : le tableau de bord
+### Chaque matin : l'accueil
 
-**Tableau de bord** : **Ventes du jour**, **Casiers pleins**, **Emballages vides**, **Créances clients**, la courbe **Chiffre d'affaires · 7 jours**, les **Dernières ventes**, les **Niveaux de stock** et la liste **À traiter aujourd'hui**.
+**Accueil** : **Ventes du jour**, **Casiers pleins**, **Emballages vides**, **Créances clients**, la courbe **Chiffre d'affaires · 7 jours**, les **Dernières ventes**, les **Niveaux de stock** et la liste **À traiter aujourd'hui**.
 
 ### Valider les réceptions et les inventaires
 
-1. **Validations** : réceptions et inventaires en attente.
-2. **Réception** : comparez **Compté** et **Facturé** ; l'**Écart** est calculé. Touchez **Valider** : le stock est mis à jour. **Bon PDF** pour l'archive.
-3. **Inventaire** : pour chaque produit en écart, choisissez le **Motif** — casse, perte / vol, erreur de saisie, offert, non justifié (obligatoire). La **Valeur des écarts** est calculée. Touchez **Valider** : le stock est ajusté. **Rapport PDF** pour l'archive.
+1. **Achats** (filtre **À valider**) et **Inventaire** (badge **N à valider**) : les réceptions et inventaires en attente.
+2. **Achats** → détail de l'achat : comparez **Compté** et **Facturé** ; l'**Écart** est calculé. Touchez **Valider** : le stock est mis à jour. **Bon PDF** pour l'archive.
+3. **Inventaire** → détail : pour chaque produit en écart, choisissez le **Motif** — casse, perte / vol, erreur de saisie, offert, non justifié (obligatoire). La **Valeur des écarts** est calculée. Touchez **Valider** : le stock est ajusté. **Rapport PDF** pour l'archive.
 
 > Vous ne pouvez pas valider un inventaire que vous avez compté vous-même.
 
 ### Suivre et valider les caisses
 
-**Caisse** :
+**Caisses** :
 
 - **Sessions de caisse** : chaque caisse ouverte ou clôturée de l'équipe, son écart ; touchez **Valider la caisse** après contrôle. **Rapport PDF** par session.
 - **Tickets récents** : pour annuler un ticket erroné, touchez **Annuler** et indiquez le motif. Le stock et le compte du client sont rétablis ; rien n'est effacé, l'annulation est tracée.
 
 ### Gérer les clients et le crédit
 
-**Clients & crédits** : **Total des créances**, **Emballages dus**, **Clients à risque**.
+**Clients** : **Total des créances**, **Emballages dus**, **Clients à risque**.
 
 - **Nouveau client** : nom, type (maquis, bar, hôtel…), quartier, téléphone, **Plafond de crédit (FCFA)**.
 - **Encaisser un paiement** : un client vient régler sa dette ; montant, mode de paiement (référence pour MoMo / Moov).
@@ -195,21 +202,21 @@ Vous pilotez le dépôt au quotidien. Vous avez aussi accès à **Nouvelle vente
 
 ### Stocks et seuils d'alerte
 
-**Stocks & emballages** : pleins, vides au dépôt, prix de vente, valeur du stock. Touchez **Seuil** sur un produit pour fixer le nombre de casiers sous lequel vous êtes alerté.
+**Produits** : pleins, vides au dépôt, prix de vente, valeur du stock. Touchez **Seuil** sur un produit pour fixer le nombre de casiers sous lequel vous êtes alerté.
 
 ### Alertes
 
-**Alertes** : stock bas, écarts (caisse, inventaire, réception), plafond dépassé, activité hors horaires, opérations hors ligne rejetées, **demandes de nouveau code**… Touchez **Marquer lue** une fois traitée.
+La **cloche** en haut de l'écran : stock bas, écarts (caisse, inventaire, réception), plafond dépassé, activité hors horaires, opérations hors ligne rejetées, **demandes de nouveau code**… Touchez **Marquer lue** une fois traitée.
 
 ### Rapports
 
-**Rapports** : chiffre d'affaires, marge brute, casiers vendus, pertes ; ventes par produit, modes de paiement, vendeurs, bilan des emballages, journal des pertes. **Exporter CSV** pour Excel.
+**Rapports** : chiffre d'affaires, marge brute, casiers vendus, pertes ; ventes par produit, modes de paiement, caissiers, bilan des emballages, journal des pertes. **Exporter CSV** pour Excel.
 
 ### Utilisateurs : créer les comptes et réinitialiser un code
 
-**Utilisateurs** :
+**Menu profil** → **Utilisateurs** :
 
-1. **Nouveau compte** : prénom, nom, téléphone, **Rôle** (vendeur ou magasinier ; gérant si vous êtes propriétaire), **Équipe** (jour / soir). Un **Code provisoire (4 chiffres)** est proposé : gardez-le ou changez-le, puis **Créer**. Le code est envoyé par WhatsApp à la personne ; donnez-le-lui aussi de vive voix si besoin.
+1. **Nouveau compte** : prénom, nom, téléphone, **Rôle** (caissier ou magasinier ; gérant si vous êtes propriétaire), **Équipe** (jour / soir). Un **Code provisoire (4 chiffres)** est proposé : gardez-le ou changez-le, puis **Créer**. Le code est envoyé par WhatsApp à la personne ; donnez-le-lui aussi de vive voix si besoin.
 2. **Code perdu** : la ligne de la personne porte le badge **Code demandé**. Touchez **Réinitialiser le code** → **Réinitialiser** : le code provisoire est **2508**. Le code s'affiche : communiquez-le à la personne.
 3. **Suspendre** / **Rétablir** : couper ou rendre l'accès d'un membre (départ, sanction…).
 
@@ -217,7 +224,7 @@ Vous pilotez le dépôt au quotidien. Vous avez aussi accès à **Nouvelle vente
 
 ### Appareils (caisses et tablettes)
 
-Sur **chaque** téléphone ou tablette du dépôt :
+**Menu profil** → **Appareils**. Sur **chaque** téléphone ou tablette du dépôt :
 
 1. Connectez-vous sur l'appareil, puis **Appareils** → **Enregistrer cet appareil**.
 2. **Libellé** (ex. « Caisse 1 ») et **Préfixe des tickets** (1 à 4 caractères, ex. `C1`).
@@ -227,22 +234,26 @@ Dans la liste : **Dernière synchro**, **Dernier ticket**, **Synchro** (opérati
 
 ### Paramètres
 
-**Paramètres** : informations du dépôt, consigne d'un casier, délai de retour des emballages, horaires des équipes, catalogue et prix, et **Alertes envoyées au propriétaire** (types d'alertes WhatsApp et destinataires).
+**Menu profil** → **Paramètres** : informations du dépôt, consigne d'un casier, délai de retour des emballages, horaires des équipes, catalogue et prix, et **Alertes envoyées au propriétaire** (types d'alertes WhatsApp et destinataires).
 
 ---
 
 <a id="proprietaire"></a>
 ## Propriétaire
 
-Vous avez tous les droits du gérant sur vos dépôts, plus le contrôle. Votre menu : **Tableau de bord**, **Rapports**, **Validations**, **Alertes**, **Espace gérant**, **Paramètres**, **Utilisateurs**, **Interventions support**, **Journal d'audit**, **Mon compte**.
+Vous avez tous les droits du gérant sur vos dépôts, plus le contrôle.
 
-- **Plusieurs dépôts** : dans le tableau de bord et les rapports, le sélecteur **Dépôt** propose chacun de vos dépôts et **Tous mes dépôts** (vue consolidée). Pour travailler dans un autre dépôt, changez de dépôt depuis le menu.
-- **Espace gérant** : tous les écrans opérationnels (vente, stocks, caisse, clients…), comme le gérant.
-- **Validations** : vous pouvez valider les écarts importants (inventaire, caisse, réception).
+- En vue **Tous les sites** : votre menu est **Accueil**, **Rapports**.
+- Une fois entré dans un site : vous retrouvez le menu du gérant (**Accueil**, **Ventes**, **Achats**, **Produits**, **Inventaire**, **Clients**, **Caisses**, **Rapports**).
+- **Menu profil** : **Mon compte**, **Utilisateurs**, **Appareils**, **Paramètres**, **Ma compagnie**, **Aide du support**, **Historique** (le directeur n'a ni Ma compagnie ni Aide du support).
+
+- **Plusieurs dépôts** : le bloc du site en haut du menu permet d'entrer dans un site ou de revenir à la vue **Tous les sites**. L'accueil et les rapports présentent la vue consolidée de vos dépôts.
+- **Dans un site** : tous les écrans opérationnels (ventes, achats, produits, inventaire, clients, caisses, rapports), comme le gérant.
+- **Achats** et **Inventaire** : vous pouvez valider les écarts importants (réception, inventaire, caisse).
 - **Utilisateurs** : vous créez aussi les **gérants**, et vous réinitialisez le code de n'importe quel membre de votre dépôt, gérant compris (voir la partie Gérant).
 - **Paramètres** : prix, consigne, seuils, horaires, et les **alertes WhatsApp** que vous recevez (cochez les types, dont « Code oublié », et indiquez les numéros destinataires).
-- **Interventions support** : chaque fois que l'équipe DépôtPro est entrée dans votre dépôt pour aider : **Intervenant**, **En tant que** (quel utilisateur), **Motif**, **Début**, **Durée**, **Mode** (lecture seule ou écriture).
-- **Journal d'audit** : qui a fait quoi, avec l'ancienne et la nouvelle valeur (prix modifié, ticket annulé, code réinitialisé…). Filtrez par **Action**.
+- **Aide du support** (menu profil) : chaque fois que l'équipe DépôtPro est entrée dans votre dépôt pour aider : **Intervenant**, **En tant que** (quel utilisateur), **Motif**, **Début**, **Durée**, **Mode** (lecture seule ou écriture).
+- **Historique** (menu profil) : qui a fait quoi, avec l'ancienne et la nouvelle valeur (prix modifié, ticket annulé, code réinitialisé…). Filtrez par **Action**.
 - **Rapport journalier** : envoyé par WhatsApp chaque soir à l'heure réglée et à chaque clôture de caisse.
 
 > **Votre propre code perdu** : touchez « Code oublié ? » ; c'est l'équipe DépôtPro qui vous donne un code provisoire.
@@ -259,7 +270,7 @@ Vous faites partie de l'équipe d'assistance DépôtPro. Vous aidez les utilisat
 3. **Utilisateur** : choisissez la personne (recherche par nom ou téléphone), puis **Se connecter en tant que** : saisissez le **Motif (obligatoire : n° de ticket ou explication)** et confirmez. Le fil en haut de page (1 › 2 › 3) permet de revenir à une étape.
 4. Un **bandeau rouge** permanent rappelle « Vous êtes connecté en tant que … ». La session dure **30 minutes**, en **lecture seule** : vous voyez ce que voit l'utilisateur, sans pouvoir encaisser, valider ni modifier.
 5. Touchez **Quitter** dans le bandeau pour revenir à votre compte.
-6. **Mes interventions** : l'historique de vos sessions.
+6. **Interventions** : l'historique de vos sessions.
 
 Toujours interdit pendant une intervention : changer un code ou un mot de passe, modifier les comptes et les rôles, ouvrir une autre intervention. Tout est tracé et visible par le propriétaire.
 
@@ -272,7 +283,7 @@ Toujours interdit pendant une intervention : changer un code ou un mot de passe,
 
 Vous administrez la plateforme, toutes compagnies confondues. Vous n'effectuez aucune opération de dépôt et vous **ne vous connectez jamais en tant qu'un client** : c'est le rôle du Support. Vous consultez les chiffres d'une compagnie ou d'un site (récapitulatif) et le diagnostic d'un site.
 
-À la connexion, vous arrivez sur **Compagnies**. Tout ce qui concerne une compagnie part de sa ligne : un clic ouvre la compagnie et ses sites ; le menu **Actions** à droite propose **Sites**, **Récapitulatif**, **Abonnement**, **Ajouter un site**, **Suspendre / Réactiver**. Pour un site : ouvrez sa compagnie, puis le menu **Actions** du site (**Récapitulatif**, **Diagnostic**, **Suspendre**).
+Menu : **Compagnies**, **Produits**, **Appareils**, **Synchro**. Menu profil : **Comptes**, **Pays**, **Interventions**, **Historique**, **Mon compte**. À la connexion, vous arrivez sur **Compagnies**. Tout ce qui concerne une compagnie part de sa ligne : un clic ouvre la compagnie et ses sites ; le menu **Actions** à droite propose **Sites**, **Récapitulatif**, **Abonnement**, **Ajouter un site**, **Suspendre / Réactiver**. Pour un site : ouvrez sa compagnie, puis le menu **Actions** du site (**Récapitulatif**, **Diagnostic**, **Suspendre**).
 
 ### Créer une compagnie (et son premier site)
 
@@ -295,9 +306,9 @@ Menu **Actions** de la compagnie → **Abonnement** : **Pack** (Essentiel, Contr
 | Contrôle | + réception, inventaire, rapports, alertes |
 | Premium | + WhatsApp, mobile money |
 
-### Comptes plateforme et demandes de code
+### Comptes et demandes de code
 
-**Comptes plateforme** :
+**Comptes** (menu profil) :
 
 - **Demandes de nouveau code** (en haut, s'il y en a) : tous les comptes qui ont signalé un code perdu, en particulier les **propriétaires**. Touchez **Réinitialiser le code**, puis communiquez le code provisoire.
 - **Nouveau compte** : un Support ou un Super-admin, avec un **mot de passe** provisoire (8 caractères minimum), à changer à la première connexion.
@@ -306,8 +317,8 @@ Menu **Actions** de la compagnie → **Abonnement** : **Pack** (Essentiel, Contr
 
 ### Autres écrans
 
-- **Appareils** et **Synchronisation** : tous les appareils et les opérations reçues (rejets et conflits en tête).
-- **Catalogue commun** : marques et formats proposés à toutes les compagnies (chaque site fixe ses prix). **Nouveau produit**, puis sur chaque ligne **Modifier** et **Désactiver / Réactiver** ; un même nom avec le même format est refusé.
-- **Pays et indicatifs** : pays proposés dans les champs téléphone (indicatif, nombre de chiffres du numéro, exemple affiché). Ajoutez un pays avant d'y ouvrir un dépôt ; désactiver un pays le retire des listes sans bloquer les comptes existants. À la création d'un dépôt, choisissez son pays (sinon celui du téléphone du propriétaire).
-- **Impersonations** : toutes les sessions « en tant que » ouvertes par le Support (consultation).
-- **Journal d'audit** : global.
+- **Appareils** et **Synchro** : tous les appareils et les opérations reçues (rejets et conflits en tête).
+- **Produits** (catalogue commun) : marques et formats proposés à toutes les compagnies (chaque site fixe ses prix). **Nouveau produit**, puis sur chaque ligne **Modifier** et **Désactiver / Réactiver** ; un même nom avec le même format est refusé.
+- **Pays** (menu profil) : pays proposés dans les champs téléphone (indicatif, nombre de chiffres du numéro, exemple affiché). Ajoutez un pays avant d'y ouvrir un dépôt ; désactiver un pays le retire des listes sans bloquer les comptes existants. À la création d'un dépôt, choisissez son pays (sinon celui du téléphone du propriétaire).
+- **Interventions** (menu profil) : toutes les sessions « en tant que » ouvertes par le Support (consultation).
+- **Historique** (menu profil) : global.
