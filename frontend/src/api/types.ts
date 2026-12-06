@@ -464,8 +464,17 @@ export interface RapportVentes {
   salesByProduct: { product: string; format: string | null; crates: number; revenue: number; margin: number }[];
   crateFlows: { issued: number; returned: number; depositPaid: number; onAccount: number };
   sellers: { seller: string; sales: number; revenue: number }[];
-  losses: { value: number; daily: { date: string; type: string; product: string; fullCrates: number; emptyCrates: number; value: number; label: string | null; user: string | null }[] };
+  losses: {
+    value: number;
+    /** Nombre d'écarts d'inventaire validés sur la période. */
+    stockCountLines: number;
+    daily: { date: string; type: string; product: string; format: string | null; fullCrates: number; emptyCrates: number; value: number; label: string | null; user: string | null; stockCount: string | null; reason: string | null; validatedBy: string | null }[];
+  };
   trend: { date: string; revenue: number }[];
+  /** Graphique de la maquette : par heure, par jour ou par semaine selon la période (lot 10). */
+  chart: { label: string; revenue: number }[];
+  /** Ce que les clients doivent aujourd'hui. */
+  receivables: number;
 }
 
 export interface Subscription extends Ref {

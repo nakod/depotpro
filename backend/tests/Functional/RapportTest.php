@@ -57,6 +57,19 @@ class RapportTest extends AppApiTestCase
         self::assertSame('Beaufort', $r['salesByProduct'][0]['product']);
         self::assertSame(['issued' => 30, 'returned' => 24, 'depositPaid' => 10800, 'onAccount' => 3], $r['crateFlows']);
         self::assertCount(7, $r['trend']);
+        self::assertCount(7, $r['chart']);
+        self::assertSame(108000, $r['receivables']);
+
+        // Lot 10 : aujourd'hui (par tranche de 2 h) et ce mois (par semaine).
+        $jour = $this->login(TestData::GERANT)->request('GET', '/api/reports/sales?period=day')->toArray();
+        self::assertSame(226800, $jour['revenue']);
+        self::assertSame($jour['from'], $jour['to']);
+        self::assertSame('6h', $jour['chart'][0]['label']);
+        self::assertSame(226800, array_sum(array_column($jour['chart'], 'revenue')));
+        $mois = $this->login(TestData::GERANT)->request('GET', '/api/reports/sales?period=month')->toArray();
+        self::assertStringEndsWith('-01', $mois['from']);
+        self::assertSame('Sem. 1', $mois['chart'][0]['label']);
+        self::assertSame(226800, $mois['revenue']);
 
         $csv = $this->login(TestData::GERANT)->request('GET', '/api/reports/sales?period=month&format=csv');
         self::assertStringContainsString('text/csv', $csv->getHeaders()['content-type'][0]);

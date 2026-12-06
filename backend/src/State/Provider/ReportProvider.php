@@ -50,7 +50,7 @@ class ReportProvider implements ProviderInterface
                 return new JsonResponse($this->rapports->tableauDeBord($this->sites($q->get('site'), $q->get('company')), $date));
 
             case 'sales_report':
-                $periode = \in_array($q->get('period'), ['week', 'month', 'quarter'], true) ? (string) $q->get('period') : 'week';
+                $periode = \in_array($q->get('period'), ['day', 'week', 'month', 'quarter'], true) ? (string) $q->get('period') : 'week';
                 $rapport = $this->rapports->ventes($this->sites($q->get('site'), $q->get('company')), $periode);
 
                 return 'csv' === $q->get('format') ? $this->csv($rapport) : new JsonResponse($rapport);

@@ -211,7 +211,7 @@ La **cloche** en haut de l'écran : stock bas, écarts (caisse, inventaire, réc
 
 ### Rapports
 
-**Rapports** : chiffre d'affaires, marge brute, casiers vendus, pertes ; ventes par produit, modes de paiement, caissiers, bilan des emballages, journal des pertes. **Exporter CSV** pour Excel.
+**Rapports** : choisissez **Aujourd'hui**, **7 derniers jours** ou **Ce mois**. Cartes **Chiffre d'affaires** (casiers vendus), **Marge brute** (% du chiffre d'affaires), **Les clients doivent**, **Pertes (casse, écarts)** ; ventes par heure, par jour ou par semaine ; **Modes de paiement** (montant et part) ; **Ventes par produit** (casiers, chiffre d'affaires, marge, taux, total) ; **Pertes et écarts d'inventaire** (inventaire, produit, casiers, valeur, motif, validé par). **Exporter** : fichier CSV qui s'ouvre dans Excel.
 
 ### Utilisateurs : créer les comptes et réinitialiser un code
 

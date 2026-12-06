@@ -132,13 +132,14 @@ class ReportService
      */
     public function ventes(array $sites, string $periode, ?\DateTimeImmutable $fin = null): array
     {
-        $jours = match ($periode) {
-            'month' => 30,
-            'quarter' => 90,
-            default => 7,
-        };
+        // Lot 10 (maquette rapports.html) : aujourd'hui, 7 derniers jours, ce mois.
         $fin = ($fin ?? new \DateTimeImmutable('tomorrow'))->setTime(0, 0);
-        $debut = $fin->modify("-$jours days");
+        $debut = match ($periode) {
+            'day' => $fin->modify('-1 day'),
+            'month' => $fin->modify('-1 day')->modify('first day of this month'),
+            'quarter' => $fin->modify('-90 days'),
+            default => $fin->modify('-7 days'),
+        };
 
         return $this->sansFiltre(function () use ($sites, $periode, $debut, $fin) {
             $totaux = $this->totauxVentes($sites, $debut, $fin);
@@ -178,10 +179,23 @@ class ReportService
                 $pa = $fiche?->getPurchasePrice() ?? 0;
                 $value = min(0, $m->getDeltaFull()) * $pa + min(0, $m->getDeltaEmpty()) * $m->getSite()->getCrateDeposit();
                 $valeurPertes += -$value;
+                // Écart d'inventaire : numéro, motif et validateur (maquette « Pertes et écarts d'inventaire »).
+                $inventaire = null;
+                $motif = null;
+                if (StockMovementType::STOCK_COUNT === $m->getType() && null !== $m->getSourceId()) {
+                    $inventaire = $this->em->find(StockCount::class, $m->getSourceId());
+                    foreach ($inventaire?->getLines() ?? [] as $ligne) {
+                        if ($ligne->getSiteProduct() === $fiche) {
+                            $motif = $ligne->getReason()?->label();
+                        }
+                    }
+                }
                 $pertes[] = [
                     'date' => $m->getOccurredAt()?->format(\DATE_ATOM), 'type' => $m->getType()->value, 'product' => $m->getSiteProduct()?->getName(),
+                    'format' => $fiche?->getFormat(),
                     'fullCrates' => $m->getDeltaFull(), 'emptyCrates' => $m->getDeltaEmpty(), 'value' => -$value, 'label' => $m->getLabel(),
                     'user' => $m->getUser()?->getFullName(),
+                    'stockCount' => $inventaire?->getNumber(), 'reason' => $motif, 'validatedBy' => $inventaire?->getValidatedByName(),
                 ];
             }
 
@@ -189,6 +203,29 @@ class ReportService
             for ($d = $debut; $d < $fin; $d = $d->modify('+1 day')) {
                 $evolution[] = ['date' => $d->format('Y-m-d'), 'revenue' => $this->totauxVentes($sites, $d, $d->modify('+1 day'))['revenue']];
             }
+
+            // Graphique : par heure (aujourd'hui), par jour (7 jours), par semaine (mois).
+            $graphique = [];
+            if ('day' === $periode) {
+                // Tranches de 2 h de 6 h à minuit ; la première reprend aussi la nuit.
+                for ($h = 6; $h < 24; $h += 2) {
+                    $a = 6 === $h ? $debut : $debut->setTime($h, 0);
+                    $graphique[] = ['label' => $h.'h', 'revenue' => $this->totauxVentes($sites, $a, $debut->setTime($h, 0)->modify('+2 hours'))['revenue']];
+                }
+            } elseif ('month' === $periode || 'quarter' === $periode) {
+                for ($a = $debut, $n = 1; $a < $fin; $a = $a->modify('+7 days'), ++$n) {
+                    $b = min($fin, $a->modify('+7 days'));
+                    $graphique[] = ['label' => 'Sem. '.$n, 'revenue' => $this->totauxVentes($sites, $a, $b)['revenue']];
+                }
+            } else {
+                foreach ($evolution as $e) {
+                    $graphique[] = ['label' => $e['date'], 'revenue' => $e['revenue']];
+                }
+            }
+            $creances = (int) $this->em->createQueryBuilder()->from(Customer::class, 'c')
+                ->select('COALESCE(SUM(CASE WHEN c.moneyBalance > 0 THEN c.moneyBalance ELSE 0 END),0)')
+                ->andWhere('c.company = :company')->setParameter('company', $sites[0]->getCompany()?->getId(), 'uuid')
+                ->andWhere('c.deletedAt IS NULL')->getQuery()->getSingleScalarResult();
 
             return [
                 'period' => $periode,
@@ -205,8 +242,10 @@ class ReportService
                 'salesByProduct' => $parProduit,
                 'crateFlows' => ['issued' => (int) $emb['issued'], 'returned' => (int) $emb['returned'], 'depositPaid' => (int) $emb['deposit'], 'onAccount' => (int) $emb['onAccount']],
                 'sellers' => $vendeurs,
-                'losses' => ['value' => $valeurPertes, 'daily' => $pertes],
+                'losses' => ['value' => $valeurPertes, 'daily' => $pertes, 'stockCountLines' => \count(array_filter($pertes, static fn ($p) => null !== $p['stockCount']))],
                 'trend' => $evolution,
+                'chart' => $graphique,
+                'receivables' => $creances,
             ];
         });
     }
