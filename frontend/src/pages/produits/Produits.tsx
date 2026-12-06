@@ -71,7 +71,7 @@ export function Produits({ inventaire }: { inventaire: string }) {
   const online = useOnline();
   const [params] = useSearchParams();
   const [onglet, setOnglet] = useState<'stock' | 'mvt'>('stock');
-  const [filtre, setFiltre] = useState<EtatStock>(params.get('f') === 'bas' ? 'bas' : 'tous');
+  const [filtre, setFiltre] = useState<EtatStock>(params.get('f') === 'bas' ? 'bas' : params.get('f') === 'rupture' ? 'rupture' : 'tous');
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const [detail, setDetail] = useState<SiteProduct | null>(null);

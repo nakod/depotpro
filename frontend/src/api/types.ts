@@ -421,6 +421,17 @@ export interface ImpersonationSession extends Ref {
 
 export interface TableauDeBord {
   date: string;
+  /** Valeur d'achat des casiers pleins (lot 9). */
+  stockValue: number;
+  /** Ce que le site doit à ses fournisseurs (lot 9). */
+  supplierDebt: number;
+  /** Carte « À traiter » de l'accueil (lot 9). */
+  toHandle: {
+    receiptsToValidate: number;
+    stockCountsToValidate: number;
+    lowStock: { product: string; format: string | null; site: string | null; fullCrates: number; threshold: number }[];
+    customersOverLimit: { id: string; name: string; balance: number; creditLimit: number }[];
+  };
   sites: { id: string; name: string }[];
   /** Vue « Tous les sites » : chiffres du jour de chaque site (vide pour un seul site). */
   bySite: { id: string; name: string; city: string | null; revenue: number; saleCount: number; crates: number; openCashSessions: number; lowStock: number; unreadAlerts: number }[];

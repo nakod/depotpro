@@ -11,6 +11,11 @@ use App\Entity\Payment;
 use App\Entity\CashSession;
 use App\Entity\SiteProduct;
 use App\Entity\Sale;
+use App\Entity\PurchaseReceipt;
+use App\Entity\StockCount;
+use App\Entity\SupplierLedgerEntry;
+use App\Enum\ReceiptStatus;
+use App\Enum\StockCountStatus;
 use App\Enum\CashSessionStatus;
 use App\Enum\PaymentStatus;
 use App\Enum\SaleStatus;
@@ -87,6 +92,10 @@ class ReportService
 
             return [
                 'date' => $debut->format('Y-m-d'),
+                'stockValue' => (int) $this->qb(SiteProduct::class, 's', $sites)->select('COALESCE(SUM(s.fullCrates * s.purchasePrice),0)')->getQuery()->getSingleScalarResult(),
+                'supplierDebt' => (int) $this->em->createQueryBuilder()->from(SupplierLedgerEntry::class, 'e')->select('COALESCE(SUM(e.amount),0)')
+                    ->andWhere('e.site IN (:sites)')->setParameter('sites', $this->ids($sites))->getQuery()->getSingleScalarResult(),
+                'toHandle' => $this->aTraiter($sites, $niveaux),
                 'sites' => array_map(static fn (Site $d) => ['id' => $d->getId()->toRfc4122(), 'name' => $d->getName()], $sites),
                 'bySite' => \count($sites) > 1 ? $this->parSite($sites, $debut, $fin) : [],
                 'todaySales' => $jourVentes,
@@ -325,6 +334,32 @@ class ReportService
             ->andWhere('v.site IN (:sites)')->setParameter('sites', $this->ids($sites))
             ->andWhere('v.status = :valid')->setParameter('valid', SaleStatus::VALID->value)
             ->andWhere('v.occurredAt >= :debut AND v.occurredAt < :fin')->setParameter('debut', $debut)->setParameter('fin', $fin);
+    }
+
+    /**
+     * Carte « À traiter » de l'accueil (maquette accueil.html, lot 9) : achats
+     * et inventaires à valider, produits en stock bas, clients au-delà du plafond.
+     *
+     * @param Site[] $sites
+     */
+    private function aTraiter(array $sites, array $niveaux): array
+    {
+        $achats = (int) $this->qb(PurchaseReceipt::class, 'r', $sites)->select('COUNT(r.id)')
+            ->andWhere('r.status = :st')->setParameter('st', ReceiptStatus::COUNTED->value)->getQuery()->getSingleScalarResult();
+        $inventaires = (int) $this->qb(StockCount::class, 'c', $sites)->select('COUNT(c.id)')
+            ->andWhere('c.status = :st')->setParameter('st', StockCountStatus::COUNTED->value)->getQuery()->getSingleScalarResult();
+        $clients = $this->em->createQueryBuilder()->from(Customer::class, 'c')->select('c.id, c.name, c.moneyBalance, c.creditLimit')
+            ->andWhere('c.company = :company')->setParameter('company', $sites[0]->getCompany()?->getId(), 'uuid')
+            ->andWhere('c.deletedAt IS NULL')->andWhere('c.moneyBalance > c.creditLimit')
+            ->orderBy('c.moneyBalance', 'DESC')->setMaxResults(20)->getQuery()->getArrayResult();
+
+        return [
+            'receiptsToValidate' => $achats,
+            'stockCountsToValidate' => $inventaires,
+            'lowStock' => array_values(array_map(static fn ($n) => ['product' => $n['product'], 'format' => $n['format'], 'site' => $n['site'], 'fullCrates' => $n['fullCrates'], 'threshold' => $n['threshold']],
+                array_filter($niveaux, static fn ($n) => 'ok' !== $n['status']))),
+            'customersOverLimit' => array_map(static fn ($c) => ['id' => $c['id'] instanceof \Symfony\Component\Uid\Uuid ? $c['id']->toRfc4122() : (string) $c['id'], 'name' => $c['name'], 'balance' => (int) $c['moneyBalance'], 'creditLimit' => (int) $c['creditLimit']], $clients),
+        ];
     }
 
     private function qb(string $class, string $alias, array $sites): QueryBuilder

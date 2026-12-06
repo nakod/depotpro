@@ -34,6 +34,13 @@ class RapportTest extends AppApiTestCase
         self::assertCount(7, $tdb['last7Days']);
         self::assertCount(2, $tdb['latestSales']);
         self::assertSame('La Béninoise', $tdb['stockLevels'][0]['product']);
+        // Accueil (lot 9) : valeur du stock, dette fournisseurs, « À traiter ».
+        self::assertGreaterThan(0, $tdb['stockValue']);
+        self::assertIsInt($tdb['supplierDebt']);
+        self::assertSame(0, $tdb['toHandle']['receiptsToValidate']);
+        self::assertSame(0, $tdb['toHandle']['stockCountsToValidate']);
+        self::assertSame(\count(array_filter($tdb['stockLevels'], static fn ($n) => 'ok' !== $n['status'])) > 0, \count($tdb['toHandle']['lowStock']) > 0);
+        self::assertIsArray($tdb['toHandle']['customersOverLimit']);
 
         $this->login(TestData::VENDEUR)->request('GET', '/api/dashboard');
         self::assertResponseStatusCodeSame(403);

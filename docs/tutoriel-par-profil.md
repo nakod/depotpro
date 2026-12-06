@@ -174,7 +174,7 @@ Vous pilotez le dépôt au quotidien. Votre menu : **Accueil**, **Ventes**, **Ac
 
 ### Chaque matin : l'accueil
 
-**Accueil** : **Ventes du jour**, **Casiers pleins**, **Emballages vides**, **Créances clients**, la courbe **Chiffre d'affaires · 7 jours**, les **Dernières ventes**, les **Niveaux de stock** et la liste **À traiter aujourd'hui**.
+**Accueil** : « Bonjour » avec le site et la date, les boutons **Nouvel achat** et **Nouvelle vente**, quatre cartes à toucher — **Ventes du jour**, **Casiers pleins** (valeur d'achat), **Les clients doivent**, **Vous devez aux fournisseurs** — puis **À traiter** (achats et inventaires à valider, produits en stock bas, clients au-delà du plafond : chaque ligne ouvre la bonne page), les **Ventes des 7 derniers jours** et les 5 **Dernières ventes**.
 
 ### Valider les réceptions et les inventaires
 

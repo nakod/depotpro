@@ -25,6 +25,7 @@ import { Caisses } from '@/pages/gerant/Caisses';
 import { Clients } from '@/pages/clients/Clients';
 import { Parametres } from '@/pages/gerant/Parametres';
 import { Rapports } from '@/pages/gerant/Rapports';
+import { Accueil as AccueilGerant } from '@/pages/gerant/Accueil';
 import { TableauDeBord } from '@/pages/gerant/TableauDeBord';
 import { Utilisateurs } from '@/pages/gerant/Utilisateurs';
 import { Casse } from '@/pages/magasin/Casse';
@@ -102,7 +103,7 @@ export const magasinRoutes = [
 ];
 
 export const gerantRoutes = [
-  { index: true, element: <TableauDeBord /> },
+  { index: true, element: <AccueilGerant /> },
   { path: 'ventes', element: <Ventes nouveau="/gerant/ventes/nouvelle" /> },
   { path: 'ventes/nouvelle', element: <NouvelleVente liste="/gerant/ventes" profil="manager" /> },
   { path: 'achats', element: <Achats nouveau="/gerant/achats/nouveau" /> },
