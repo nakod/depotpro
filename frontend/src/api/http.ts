@@ -106,8 +106,23 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
  * problem+json converties en ApiError. Un jeton d'impersonation expiré
  * n'est pas renouvelé : retour à l'espace d'origine.
  */
+/**
+ * Serveur en maintenance (503) : page autonome maintenance.html, avec retour
+ * vers l'écran courant. Les opérations hors ligne restent dans la file.
+ */
+export function pageMaintenance(chemin = `${location.pathname}${location.search}`): string {
+  return `${import.meta.env.BASE_URL}maintenance.html?retour=${encodeURIComponent(chemin)}`;
+}
+
+function siMaintenance(response: Response): void {
+  if (response.status === 503 && typeof window !== 'undefined' && !location.pathname.endsWith('/maintenance.html')) {
+    window.location.assign(pageMaintenance());
+  }
+}
+
 export async function api<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
   let response = await send(path, options);
+  siMaintenance(response);
 
   if (response.status === 401 && session.isImpersonating()) {
     session.clearImpersonation();
@@ -173,6 +188,7 @@ export async function login(username: string, password: string, extra: { site?: 
     body: JSON.stringify(body),
   }).catch(() => null);
   if (!response) throw new ApiError(0, 'Pas de connexion au serveur. Vérifiez votre réseau.');
+  siMaintenance(response);
   if (response.status === 401) {
     const e = await ApiError.fromResponse(response);
     throw new ApiError(401, e.message === 'Session expirée : reconnectez-vous.' ? 'Identifiant ou code incorrect.' : e.message);

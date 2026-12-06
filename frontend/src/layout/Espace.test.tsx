@@ -23,7 +23,7 @@ describe('Espace', () => {
         <Espace role="ROLE_MANAGER" profil="manager" />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Vous n'avez pas accès à cette page")).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Aller à « Ventes »' }).getAttribute('href')).toBe('/vente');
+    expect(screen.getByText('Accès refusé')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Aller à l’accueil' }).getAttribute('href')).toBe('/vente');
   });
 });

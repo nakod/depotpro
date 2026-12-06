@@ -26,6 +26,7 @@ import { Clients } from '@/pages/clients/Clients';
 import { Parametres } from '@/pages/gerant/Parametres';
 import { Rapports } from '@/pages/gerant/Rapports';
 import { Accueil as AccueilGerant } from '@/pages/gerant/Accueil';
+import { ErreurRoute, PageErreur } from '@/pages/Erreur';
 import { TableauDeBord } from '@/pages/gerant/TableauDeBord';
 import { Utilisateurs } from '@/pages/gerant/Utilisateurs';
 import { Casse } from '@/pages/magasin/Casse';
@@ -201,10 +202,11 @@ const router = createBrowserRouter(
             ...redirectionsDe('/admin').map((r) => ({ path: r.path, element: <Navigate to={r.to} replace /> })),
           ],
         },
-        { path: '*', element: <Accueil /> },
+        // Route inconnue : page 404 (maquette erreur.html, lot 12).
+        { path: '*', element: <PageErreur code={404} /> },
       ],
     },
-  ],
+  ].map((r) => ({ ...r, errorElement: <ErreurRoute /> })),
   { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' },
 );
 

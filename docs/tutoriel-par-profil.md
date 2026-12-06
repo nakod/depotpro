@@ -19,8 +19,10 @@ Ce tutoriel explique, pas à pas, comment chaque utilisateur se sert de DépôtP
 
 1. Ouvrez DépôtPro (l'adresse vous est donnée par votre responsable, ou l'icône installée sur votre téléphone).
 2. **Téléphone ou Email** : choisissez l'onglet. En Téléphone, choisissez votre pays dans la liste (🇧🇯 +229 par défaut) puis tapez votre numéro sans l'indicatif, par exemple `97 00 00 03`.
-3. **Code (4 chiffres)** : saisissez votre code personnel.
-4. Touchez **Se connecter**. Vous arrivez directement dans l'espace de votre profil.
+3. **Code (4 chiffres)** : saisissez votre code personnel ; l'œil l'affiche ou le masque.
+4. Touchez **Se connecter**. Vous arrivez directement dans l'espace de votre profil. Si l'identifiant ou le code est faux, le message « Identifiant ou code incorrect. » s'affiche dans la carte et disparaît dès que vous corrigez.
+
+> **Maintenance** : pendant une mise à jour, la page « DépôtPro est en maintenance » s'affiche. Vos ventes faites hors ligne restent sur l'appareil ; touchez **Réessayer** quelques minutes plus tard. Une adresse inconnue affiche « Page introuvable », une page non prévue pour votre profil « Accès refusé » : **Aller à l'accueil** vous ramène à votre première page.
 
 > **Équipe DépôtPro (Support, Super-admin)** : connectez-vous sur la page dédiée **`/admin/connexion`** (email ou téléphone, puis mot de passe de 8 caractères minimum). L'écran des dépôts n'accepte que les codes à 4 chiffres.
 

@@ -56,7 +56,7 @@ export default defineConfig(({ mode }) => {
           // L'application est mise en cache ; l'API JAMAIS par le service worker :
           // les données hors ligne passent par IndexedDB (src/offline).
           navigateFallback: `${base}index.html`,
-          navigateFallbackDenylist: [/\/api\//],
+          navigateFallbackDenylist: [/\/api\//, /\/maintenance\.html$/, /\/erreur\.html$/],
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           runtimeCaching: [
             {
