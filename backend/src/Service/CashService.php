@@ -102,8 +102,9 @@ class CashService
         $this->exigerOuverte($session);
         $this->recalculer($session);
         $discrepancy = $countedCash - $session->getExpectedCash();
-        if (0 !== $discrepancy && (null === $justification || '' === trim($justification)) && abs($discrepancy) > 5000) {
-            throw new UnprocessableEntityHttpException(\sprintf('Écart de %s : une justification est obligatoire.', Base::fcfa($discrepancy)));
+        // Tout écart s'explique (5 caractères minimum, maquette caisse.html).
+        if (0 !== $discrepancy && mb_strlen(trim((string) $justification)) < 5) {
+            throw new UnprocessableEntityHttpException(\sprintf('Écart de %s : expliquez l\'écart (5 caractères minimum).', Base::fcfa($discrepancy)));
         }
         $session->close($countedCash, $justification, $this->context->utilisateurGere(), $le);
 

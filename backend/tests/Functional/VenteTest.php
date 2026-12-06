@@ -139,8 +139,10 @@ class VenteTest extends AppApiTestCase
         self::assertResponseStatusCodeSame(403);
         self::assertCount(0, $autre->request('GET', '/api/cash_sessions')->toArray()['member']);
 
-        // Écart > 5 000 sans justification : refusé.
+        // Écart sans explication (ou trop courte) : refusé.
         $r = $vendeur->request('POST', $session['@id'].'/close', ['json' => ['countedCash' => 160000]]);
+        self::assertSame(422, $r->getStatusCode());
+        $r = $vendeur->request('POST', $session['@id'].'/close', ['json' => ['countedCash' => 168700, 'justification' => 'oui']]);
         self::assertSame(422, $r->getStatusCode());
         $r = $vendeur->request('POST', $session['@id'].'/close', ['json' => ['countedCash' => 160000, 'justification' => 'Billet manquant']]);
         self::assertSame(200, $r->getStatusCode(), $r->getContent(false));

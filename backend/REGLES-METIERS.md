@@ -87,7 +87,7 @@ Ce document liste les règles **vérifiées par le code** (et couvertes par les 
 - Une seule caisse ouverte par vendeur. Un caissier doit l'ouvrir avant de vendre (sinon 422 « Ouvrez votre caisse avant de vendre »). Le gérant, le directeur et le propriétaire vendent sans caisse, sauf s'ils ont ouvert la leur ; leurs encaissements apparaissent alors dans « Encaissé hors caisse » du rapport du jour.
 - Hors ligne, une vente de caissier sans caisse est acceptée : une caisse (fond 0) est ouverte pour elle et une alerte `cash_offline_sale` est créée.
 - Attendus par mode = fond + paiements valides de la session (espèces, MTN, Moov, virement ; crédit à part).
-- Clôture : écart = espèces comptées − attendu ; **justification obligatoire au-delà de 5 000 FCFA** ; alerte si écart ≠ 0 (critique au-delà de 5 000).
+- Clôture : écart = espèces comptées − attendu ; **explication obligatoire pour tout écart** (5 caractères minimum, lot 8) ; alerte si écart ≠ 0 (critique au-delà de 5 000).
 - Aucune vente ni paiement dans une session clôturée. Un vendeur ne voit et ne clôture que sa caisse ; le gérant toutes, et les valide.
 - À la clôture : paiements mobiles non rapprochés → alerte ; rapport journalier envoyé au propriétaire.
 - Encaissement de créance : jamais « à crédit » ; un caissier doit avoir une caisse ouverte pour les espèces, le gérant peut encaisser hors caisse.

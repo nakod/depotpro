@@ -21,7 +21,7 @@ import { Connexion } from '@/pages/auth/Connexion';
 import { Deverrouiller } from '@/pages/auth/Deverrouiller';
 import { MonCompte } from '@/pages/auth/MonCompte';
 import { Appareils } from '@/pages/gerant/Appareils';
-import { Caisse } from '@/pages/gerant/Caisse';
+import { Caisses } from '@/pages/gerant/Caisses';
 import { Clients } from '@/pages/clients/Clients';
 import { Parametres } from '@/pages/gerant/Parametres';
 import { Rapports } from '@/pages/gerant/Rapports';
@@ -111,7 +111,7 @@ export const gerantRoutes = [
   { path: 'inventaire', element: <Inventaires nouveau="/gerant/inventaire/nouveau" /> },
   { path: 'inventaire/nouveau', element: <NouvelInventaire liste="/gerant/inventaire" /> },
   { path: 'clients', element: <Clients /> },
-  { path: 'caisses', element: <Caisse /> },
+  { path: 'caisses', element: <Caisses /> },
   { path: 'rapports', element: <Rapports /> },
   { path: 'utilisateurs', element: <Utilisateurs /> },
   { path: 'appareils', element: <Appareils /> },

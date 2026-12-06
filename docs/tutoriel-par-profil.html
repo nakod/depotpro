@@ -166,10 +166,10 @@ footer{max-width:900px;margin:16px auto 0;color:var(--muted);font-size:12px;text
 <ol>
 <li><strong>Ma caisse</strong> → <strong>Ouvrir ma caisse</strong>.</li>
 <li><strong>Fond de caisse (FCFA)</strong> : la monnaie présente dans le tiroir au départ.</li>
-<li>Touchez <strong>Ouvrir la caisse</strong>.</li>
+<li>Touchez <strong>Ouvrir ma caisse</strong> (0 est accepté).</li>
 </ol>
 <blockquote>
-<p>Si vous oubliez, la caisse s'ouvre toute seule (fond 0) à la première vente.</p>
+<p>Sans caisse ouverte, vous ne pouvez pas vendre : l'écran <strong>Ventes</strong> vous propose de l'ouvrir. Hors ligne, la vente reste possible et le gérant est prévenu.</p>
 </blockquote>
 <h3 id="faire-une-vente">Faire une vente</h3>
 <ol>
@@ -193,11 +193,11 @@ footer{max-width:900px;margin:16px auto 0;color:var(--muted);font-size:12px;text
 <p><strong>Clients</strong> : ce que chaque client doit (<strong>Doit</strong>), la part de son plafond utilisée et son <strong>État</strong> (Plafond dépassé, Proche du plafond, À jour, Ne doit rien). Touchez un client pour <strong>encaisser un paiement</strong> (votre caisse doit être ouverte ; jamais plus que ce qu'il doit). <strong>Nouveau client</strong> : nom, téléphone, type (dont <strong>Autre</strong>, avec une précision), quartier ; il n'a pas de crédit tant que le gérant n'a pas fixé son plafond. Un téléphone déjà enregistré est refusé (« Ce client existe déjà »).</p>
 <h3 id="cloturer-sa-caisse-fin-de-vacation">Clôturer sa caisse (fin de vacation)</h3>
 <ol>
-<li><strong>Ma caisse</strong> : vous voyez les <strong>Ventes de la session</strong> et les montants attendus (espèces, MTN MoMo, Moov Money, ventes à crédit).</li>
+<li><strong>Ma caisse</strong> : vous voyez les montants attendus (<strong>Espèces attendues</strong> fond compris, MTN MoMo, Moov Money, à crédit) et <strong>Ma journée</strong>.</li>
 <li>Comptez le tiroir et saisissez <strong>Espèces comptées (FCFA)</strong>.</li>
-<li>L'application calcule l'écart. <strong>Au-delà de 5 000 FCFA d'écart, une justification est obligatoire.</strong></li>
-<li>Validez la clôture. Le gérant est prévenu de tout écart et le propriétaire reçoit le rapport.</li>
-<li><strong>Rapport PDF</strong> : la fiche de clôture à imprimer ou partager.</li>
+<li>L'application affiche <strong>Compte juste</strong>, <strong>Il manque</strong> ou <strong>Il y a en trop</strong>. <strong>S'il y a un écart, expliquez-le</strong> (5 caractères minimum).</li>
+<li>Touchez <strong>Clôturer ma caisse</strong>. Le gérant est prévenu de tout écart et le propriétaire reçoit le rapport.</li>
+<li><strong>Imprimer le résumé</strong> : la fiche de clôture à imprimer ou partager.</li>
 </ol>
 <hr>
 <p></p>
@@ -249,8 +249,8 @@ footer{max-width:900px;margin:16px auto 0;color:var(--muted);font-size:12px;text
 <h3 id="suivre-et-valider-les-caisses">Suivre et valider les caisses</h3>
 <p><strong>Caisses</strong> :</p>
 <ul>
-<li><strong>Sessions de caisse</strong> : chaque caisse ouverte ou clôturée de l'équipe, son écart ; touchez <strong>Valider la caisse</strong> après contrôle. <strong>Rapport PDF</strong> par session.</li>
-<li><strong>Tickets récents</strong> : pour annuler un ticket erroné, touchez <strong>Annuler</strong> et indiquez le motif. Le stock et le compte du client sont rétablis ; rien n'est effacé, l'annulation est tracée.</li>
+<li>Cartes <strong>Espèces encaissées</strong>, <strong>Mobile money</strong>, <strong>À crédit</strong>, <strong>Écarts de caisse</strong>, puis les caisses du jour (ouverte à, état, espèces attendues, écart). Touchez une caisse pour voir l'explication du caissier ; <strong>Valider</strong> une caisse clôturée après contrôle ; <strong>Imprimer</strong> sa fiche.</li>
+<li><strong>Encaissé hors caisse</strong> : ce que vous (ou le propriétaire) avez encaissé sans caisse aujourd'hui, par personne et par mode. Pour annuler un ticket erroné : <strong>Ventes</strong> → la vente → <strong>Annuler la vente</strong> (motif obligatoire).</li>
 </ul>
 <h3 id="gerer-les-clients-et-le-credit">Gérer les clients et le crédit</h3>
 <p><strong>Clients</strong> : cartes <strong>Tous</strong>, <strong>Doivent</strong>, <strong>Plafond dépassé</strong> (nombre et total dû), jauge du plafond par client.</p>

@@ -95,9 +95,9 @@ Votre menu : **Ventes** (liste des ventes, bouton **Nouvelle vente**), **Ma cais
 
 1. **Ma caisse** → **Ouvrir ma caisse**.
 2. **Fond de caisse (FCFA)** : la monnaie présente dans le tiroir au départ.
-3. Touchez **Ouvrir la caisse**.
+3. Touchez **Ouvrir ma caisse** (0 est accepté).
 
-> Si vous oubliez, la caisse s'ouvre toute seule (fond 0) à la première vente.
+> Sans caisse ouverte, vous ne pouvez pas vendre : l'écran **Ventes** vous propose de l'ouvrir. Hors ligne, la vente reste possible et le gérant est prévenu.
 
 ### Faire une vente
 
@@ -122,11 +122,11 @@ Votre menu : **Ventes** (liste des ventes, bouton **Nouvelle vente**), **Ma cais
 
 ### Clôturer sa caisse (fin de vacation)
 
-1. **Ma caisse** : vous voyez les **Ventes de la session** et les montants attendus (espèces, MTN MoMo, Moov Money, ventes à crédit).
+1. **Ma caisse** : vous voyez les montants attendus (**Espèces attendues** fond compris, MTN MoMo, Moov Money, à crédit) et **Ma journée**.
 2. Comptez le tiroir et saisissez **Espèces comptées (FCFA)**.
-3. L'application calcule l'écart. **Au-delà de 5 000 FCFA d'écart, une justification est obligatoire.**
-4. Validez la clôture. Le gérant est prévenu de tout écart et le propriétaire reçoit le rapport.
-5. **Rapport PDF** : la fiche de clôture à imprimer ou partager.
+3. L'application affiche **Compte juste**, **Il manque** ou **Il y a en trop**. **S'il y a un écart, expliquez-le** (5 caractères minimum).
+4. Touchez **Clôturer ma caisse**. Le gérant est prévenu de tout écart et le propriétaire reçoit le rapport.
+5. **Imprimer le résumé** : la fiche de clôture à imprimer ou partager.
 
 ---
 
@@ -188,8 +188,8 @@ Vous pilotez le dépôt au quotidien. Votre menu : **Accueil**, **Ventes**, **Ac
 
 **Caisses** :
 
-- **Sessions de caisse** : chaque caisse ouverte ou clôturée de l'équipe, son écart ; touchez **Valider la caisse** après contrôle. **Rapport PDF** par session.
-- **Tickets récents** : pour annuler un ticket erroné, touchez **Annuler** et indiquez le motif. Le stock et le compte du client sont rétablis ; rien n'est effacé, l'annulation est tracée.
+- Cartes **Espèces encaissées**, **Mobile money**, **À crédit**, **Écarts de caisse**, puis les caisses du jour (ouverte à, état, espèces attendues, écart). Touchez une caisse pour voir l'explication du caissier ; **Valider** une caisse clôturée après contrôle ; **Imprimer** sa fiche.
+- **Encaissé hors caisse** : ce que vous (ou le propriétaire) avez encaissé sans caisse aujourd'hui, par personne et par mode. Pour annuler un ticket erroné : **Ventes** → la vente → **Annuler la vente** (motif obligatoire).
 
 ### Gérer les clients et le crédit
 

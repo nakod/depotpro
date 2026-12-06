@@ -1,31 +1,45 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { api, ouvrirPdf } from '@/api/http';
 import { ApiError, messageErreur } from '@/api/errors';
-import type { Hydra, RapportCaisse, CashSession, Sale } from '@/api/types';
+import type { CashSession, Hydra, RapportCaisse, Sale } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
+import { AmountInput } from '@/components/AmountInput';
+import { AsyncButton } from '@/components/AsyncButton';
 import { useToast } from '@/components/Toast';
-import { Badge, Head, Kpi, PayBadge } from '@/components/ui';
-import { cashDiscrepancy } from '@/lib/calculs';
-import { dateHeure, fcfa, time } from '@/lib/format';
+import { Head, Kpi } from '@/components/ui';
+import { fcfa, time } from '@/lib/format';
 import { uuidv7 } from '@/lib/uuid';
 import { enqueue } from '@/offline/queue';
 import { useOnline } from '@/offline/useOnline';
-import { AsyncButton } from '@/components/AsyncButton';
 
 /**
- * Ma caisse (maquette caisse.html + app.js initCaisse) : ouverture avec fond
- * de caisse, attendus par mode calculés par le serveur, espèces comptées,
- * écart (juste / manquant / excédent), justification, clôture.
+ * Ma caisse du caissier (maquette caisse.html, lot 8, point 11) : ouverture
+ * avec le fond saisi (0 accepté), attendus par mode, comptage des espèces,
+ * explication obligatoire de tout écart (5 caractères min.), clôture, puis
+ * résumé imprimable.
  */
+export function etatComptage(compte: string, attendu: number): { libelle: string; ecart: number; juste: boolean } | null {
+  if (compte === '') return null;
+  const ecart = (parseInt(compte, 10) || 0) - attendu;
+  return { ecart, juste: ecart === 0, libelle: ecart === 0 ? 'Compte juste' : ecart < 0 ? 'Il manque' : 'Il y a en trop' };
+}
+
+export function peutCloturer(compte: string, attendu: number, explication: string): boolean {
+  const e = etatComptage(compte, attendu);
+  return !!e && (e.juste || explication.trim().length >= 5);
+}
+
 export function MaCaisse() {
-  const { lectureSeule } = useAuth();
+  const { me, lectureSeule } = useAuth();
   const toast = useToast();
   const online = useOnline();
   const qc = useQueryClient();
-  const [fond, setFond] = useState(50000);
-  const [compte, setCompte] = useState<string>('');
-  const [justification, setJustification] = useState('');
+  const [fond, setFond] = useState('');
+  const [compte, setCompte] = useState('');
+  const [explication, setExplication] = useState('');
+  const [cloture, setCloture] = useState<{ id: string; compte: number; ecart: number } | null>(null);
 
   const courante = useQuery({
     queryKey: ['caisse', 'courante'],
@@ -44,20 +58,19 @@ export function MaCaisse() {
     queryFn: () => api<RapportCaisse>('/api/cash-report', { query: { session: session!.id } }),
     enabled: !!session,
   });
-  const sales = useQuery({
-    queryKey: ['caisse', 'sales', session?.id],
-    queryFn: () => api<Hydra<Sale>>('/api/sales', { query: { cashSession: session!['@id'], itemsPerPage: 50 } }),
+  const ventes = useQuery({
+    queryKey: ['caisse', 'ventes', session?.id],
+    queryFn: () => api<Hydra<Sale>>('/api/sales', { query: { cashSession: session!['@id'], itemsPerPage: 200 } }),
     enabled: !!session,
   });
 
   const ouvrir = async () => {
+    const montant = parseInt(fond || '0', 10) || 0;
     try {
-      if (online) {
-        await api('/api/cash_sessions', { method: 'POST', body: { openingFloat: fond } });
-      } else {
-        await enqueue('cash.open', { id: uuidv7(), openingFloat: fond, occurredAt: new Date().toISOString() });
-      }
+      if (online) await api('/api/cash_sessions', { method: 'POST', body: { openingFloat: montant } });
+      else await enqueue('cash.open', { id: uuidv7(), openingFloat: montant, occurredAt: new Date().toISOString() });
       toast('Caisse ouverte.');
+      setFond('');
       await qc.invalidateQueries({ queryKey: ['caisse'] });
     } catch (e) {
       toast(messageErreur(e));
@@ -65,41 +78,53 @@ export function MaCaisse() {
   };
 
   const r = rapport.data;
-  const compteN = parseInt(compte, 10);
-  const discrepancy = r && !Number.isNaN(compteN) ? cashDiscrepancy(compteN, r.expected.cash) : null;
+  const attendu = r?.expected.cash ?? session?.expectedCash ?? 0;
+  const etat = etatComptage(compte, attendu);
+  const valides = (ventes.data?.member ?? []).filter((v) => v.status !== 'cancelled');
+  const casiers = valides.reduce((a, v) => a + v.lines.reduce((b, l) => b + l.quantity, 0), 0);
 
   const cloturer = async () => {
-    if (!session || Number.isNaN(compteN)) return;
+    if (!session || !etat) return;
+    const compteN = parseInt(compte, 10) || 0;
+    const body = { countedCash: compteN, justification: etat.juste ? null : explication.trim() };
     try {
-      if (online) {
-        await api(`/api/cash_sessions/${session.id}/close`, { method: 'POST', body: { countedCash: compteN, justification: justification || null } });
-        toast('Caisse clôturée. Rapport envoyé au propriétaire.');
-      } else {
-        await enqueue('cash.close', { session: session['@id'], countedCash: compteN, justification: justification || null, occurredAt: new Date().toISOString() });
-        toast('Clôture enregistrée sur l’appareil : envoyée au retour du réseau.');
-      }
+      if (online) await api(`/api/cash_sessions/${session.id}/close`, { method: 'POST', body });
+      else await enqueue('cash.close', { session: session['@id'], ...body, occurredAt: new Date().toISOString() });
+      setCloture({ id: session.id, compte: compteN, ecart: etat.ecart });
       setCompte('');
-      setJustification('');
+      setExplication('');
       await qc.invalidateQueries({ queryKey: ['caisse'] });
     } catch (e) {
       toast(messageErreur(e));
     }
   };
 
+  if (cloture) {
+    return (
+      <div className="done">
+        <div className="ok">✓</div>
+        <h2>Caisse clôturée</h2>
+        <p>Espèces comptées : <b>{fcfa(cloture.compte)}</b>{cloture.ecart ? ` · écart de ${fcfa(cloture.ecart)} signalé au gérant` : ' · compte juste'}.</p>
+        <p>Le résumé de la journée est envoyé au gérant.</p>
+        <div className="acts">
+          {online ? <AsyncButton type="button" className="btn big" onClick={() => ouvrirPdf(`/api/cash_sessions/${cloture.id}/report.pdf`)}>Imprimer le résumé</AsyncButton> : null}
+          <Link className="btn pri big" to="/vente" onClick={() => setCloture(null)}>Retour aux ventes</Link>
+        </div>
+      </div>
+    );
+  }
+
   if (courante.isPending) return <Head titre="Ma caisse" sousTitre="Chargement…" />;
 
   if (!session) {
     return (
       <>
-        <Head titre="Ma caisse" sousTitre="Aucune caisse ouverte" />
+        <Head titre="Ma caisse" sousTitre="Votre caisse n’est pas ouverte" />
         <section className="card form" style={{ maxWidth: 420 }}>
-          <h2>Ouvrir la caisse</h2>
-          <p className="sub">Comptez le fond de caisse au début de l'équipe.</p>
-          <div className="field">
-            <label htmlFor="fond">Fond de caisse (FCFA)</label>
-            <input id="fond" className="input" type="number" min={0} value={fond} onChange={(e) => setFond(Math.max(0, parseInt(e.target.value, 10) || 0))} />
-          </div>
-          <AsyncButton type="button" className="btn pri" disabled={lectureSeule} onClick={() => ouvrir()}>Ouvrir la caisse</AsyncButton>
+          <h2>Ouvrir ma caisse</h2>
+          <p className="sub">Comptez le fond de caisse au début du service. 0 est accepté.</p>
+          <div className="field"><label htmlFor="fond">Fond de caisse (FCFA)</label><AmountInput id="fond" label="Fond de caisse" value={fond} onChange={setFond} /></div>
+          <AsyncButton type="button" className="btn pri" disabled={lectureSeule} onClick={ouvrir}>Ouvrir ma caisse</AsyncButton>
         </section>
       </>
     );
@@ -107,67 +132,36 @@ export function MaCaisse() {
 
   return (
     <>
-      <Head
-        titre="Ma caisse"
-        sousTitre={`Ouverte le ${dateHeure(session.openedAt)} · fond ${fcfa(session.openingFloat)}`}
-        actions={online ? <AsyncButton type="button" className="btn" onClick={() => ouvrirPdf(`/api/cash_sessions/${session.id}/report.pdf`)}>Rapport PDF</AsyncButton> : null}
-      />
-      {r ? (
-        <div className="g4">
-          <Kpi label="Espèces attendues" icon="wallet" value={fcfa(r.expected.cash)} note="Fond de caisse inclus" />
-          <Kpi label="MTN MoMo" icon="phone" tone="t-amber" value={fcfa(r.expected.mtn_momo)} note={r.unmatchedMobilePayments ? `${r.unmatchedMobilePayments} non rapproché(s)` : 'Rapprochés'} />
-          <Kpi label="Moov Money" icon="phone" tone="t-blue" value={fcfa(r.expected.moov_money)} />
-          <Kpi label="Ventes à crédit" icon="users" tone="t-red" value={fcfa(r.expected.credit)} note={`${r.creditSales.length} vente(s)`} />
-        </div>
-      ) : null}
+      <Head titre="Ma caisse" sousTitre={`${session.sellerName ?? me?.fullName ?? ''} · ouverte à ${time(session.openedAt)}`} />
+      <div className="kpis g4">
+        <Kpi label="Espèces attendues" icon="wallet" value={fcfa(attendu)} note={`Fond de caisse de ${fcfa(session.openingFloat)} compris`} />
+        <Kpi label="MTN MoMo" icon="phone" tone="t-amber" value={fcfa(r?.expected.mtn_momo ?? 0)} note="Rapproché avec l’opérateur" />
+        <Kpi label="Moov Money" icon="phone" tone="t-blue" value={fcfa(r?.expected.moov_money ?? 0)} note="Rapproché avec l’opérateur" />
+        <Kpi label="À crédit" icon="users" tone="t-red" value={fcfa(r?.expected.credit ?? 0)} note="Ajouté au compte des clients" />
+      </div>
       <div className="split">
         <section className="card">
-          <div className="card-h"><div><h2>Ventes de la session</h2><p className="sub">{r?.salesCount ?? 0} ventes · {fcfa(r?.revenue)}</p></div></div>
-          <div className="tbl-wrap">
-            <table>
-              <thead><tr><th>Heure</th><th>Ticket</th><th>Client</th><th className="num">Montant</th><th>Paiement</th></tr></thead>
-              <tbody>
-                {(sales.data?.member ?? []).map((v) => (
-                  <tr key={v.id}>
-                    <td>{time(v.occurredAt)}</td>
-                    <td>{v.number} {v.status === 'cancelled' ? <Badge tone="t-red">Annulée</Badge> : null}</td>
-                    <td>{v.customerName}</td>
-                    <td className="num"><b>{fcfa(v.total)}</b></td>
-                    <td><PayBadge mode={v.paymentMethod} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {r ? (
-            <div className="rows" style={{ marginTop: 12 }}>
-              <div className="row"><span>Casiers consignés sortis / vides rendus</span><b>{r.crateFlows.depositsOut} / {r.crateFlows.returnedEmpty}</b></div>
-              <div className="row"><span>Consigne encaissée</span><b>{fcfa(r.crateFlows.depositPaid)}</b></div>
-              <div className="row"><span>Casiers inscrits au compte des clients</span><b>{r.crateFlows.cratesOnAccount}</b></div>
-            </div>
+          <h2>Compter les espèces</h2>
+          <p className="sub">Comptez les billets et les pièces du tiroir, puis saisissez le total.</p>
+          <div className="field"><label htmlFor="compte">Espèces comptées (FCFA)</label><AmountInput id="compte" label="Espèces comptées" value={compte} onChange={setCompte} /></div>
+          {etat ? <div className={`change${etat.juste ? '' : ' neg'}`}><span>{etat.libelle}</span><b>{fcfa(Math.abs(etat.ecart))}</b></div> : null}
+          {etat && !etat.juste ? (
+            <div className="field" style={{ marginTop: 12 }}><label htmlFor="just">Explication de l’écart *</label><input className="input" id="just" placeholder="Ex. monnaie rendue en trop" value={explication} onChange={(e) => setExplication(e.target.value)} /></div>
           ) : null}
+          <AsyncButton type="button" className="btn pri big" style={{ marginTop: 16 }} disabled={lectureSeule || !peutCloturer(compte, attendu, explication)} onClick={cloturer}>Clôturer ma caisse</AsyncButton>
         </section>
-        <section className="card form">
-          <h2>Clôture</h2>
-          <p className="sub">Comptez les espèces : l'écart est calculé par le système.</p>
-          <div className="field">
-            <label htmlFor="compte">Espèces comptées (FCFA)</label>
-            <input id="compte" className="input" type="number" inputMode="numeric" min={0} value={compte} onChange={(e) => setCompte(e.target.value)} />
+        <section className="card">
+          <h2>Ma journée</h2>
+          <p className="sub">Ventes de {session.sellerName ?? me?.fullName ?? ''} aujourd’hui</p>
+          <div className="rows">
+            <div className="row"><span>Ventes</span><b>{r?.salesCount ?? valides.length}</b></div>
+            <div className="row"><span>Casiers vendus</span><b>{casiers}</b></div>
+            <div className="row"><span>Espèces encaissées</span><b>{fcfa(Math.max(0, attendu - session.openingFloat))}</b></div>
+            <div className="row"><span>Mobile money</span><b>{fcfa((r?.expected.mtn_momo ?? 0) + (r?.expected.moov_money ?? 0))}</b></div>
+            <div className="row"><span>À crédit</span><b>{fcfa(r?.expected.credit ?? 0)}</b></div>
+            <div className="row total"><span>Total vendu</span><b>{fcfa(r?.revenue ?? valides.reduce((a, v) => a + v.total, 0))}</b></div>
           </div>
-          <div>
-            {discrepancy ? (
-              discrepancy.status === 'juste' ? <Badge tone="t-green">Caisse juste</Badge> : <Badge tone={discrepancy.status === 'manquant' ? 't-red' : 't-amber'}>{discrepancy.status === 'manquant' ? 'Manquant' : 'Excédent'} {fcfa(Math.abs(discrepancy.discrepancy))}</Badge>
-            ) : null}
-          </div>
-          {discrepancy && discrepancy.discrepancy !== 0 ? (
-            <div className="field">
-              <label htmlFor="just">Justification {Math.abs(discrepancy.discrepancy) > 5000 ? '(obligatoire)' : ''}</label>
-              <textarea id="just" className="input" style={{ minHeight: 70, paddingTop: 8 }} value={justification} onChange={(e) => setJustification(e.target.value)} />
-            </div>
-          ) : null}
-          <AsyncButton type="button" className="btn pri" disabled={lectureSeule || Number.isNaN(compteN) || (!!discrepancy && Math.abs(discrepancy.discrepancy) > 5000 && !justification.trim())} onClick={() => cloturer()}>
-            Clôturer la caisse
-          </AsyncButton>
+          <Link className="btn block" to="/vente" style={{ marginTop: 12 }}>Voir mes ventes</Link>
         </section>
       </div>
     </>
