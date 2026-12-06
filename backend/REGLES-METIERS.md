@@ -158,3 +158,11 @@ Ce document liste les règles **vérifiées par le code** (et couvertes par les 
 
 - Packs : Essentiel (vente, stock, clients, caisse), Contrôle (+ réception, inventaire, rapports, alertes), Premium (+ WhatsApp, mobile money). L'abonnement est **par compagnie** (`dp_subscription.company_id`) et borne le nombre de **sites** (`sites_allowed`) : le Super-admin ne peut pas créer de site au-delà.
 - Route d'un module non souscrit : 403 explicite ; abonnement suspendu ou expiré : 403. Une compagnie sans abonnement a accès à tout.
+
+## Paramètres du site (lot 11)
+
+- `dp_site.settings` (JSON) : `ifu`, `openingTime` / `closingTime`, `paymentMethods`, `defaultFloat`, `blockOverLimit`. Clés inconnues ignorées ; **espèces toujours acceptées**.
+- Une vente en ligne avec un mode non accepté est refusée (422) ; une vente faite hors ligne passe.
+- `blockOverLimit = false` : la vente au-delà du plafond passe sans motif, l'alerte `credit_limit_exceeded` prévient le gérant.
+- Heures d'ouverture et de fermeture renseignées : elles remplacent les plages des équipes pour l'alerte « Activité hors horaires ».
+- « Relancer un client après (jours) » = `return_delay_days` ; consigne = `crate_deposit`. Modifiables par le gérant et plus (`SITE_EDIT`).

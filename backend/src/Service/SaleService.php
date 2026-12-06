@@ -105,6 +105,14 @@ class SaleService
         $repartition = $this->repartitionPaiements($in, $total);
         $references = $repartition['_references'];
         unset($repartition['_references']);
+        // Modes acceptés par le site (Paramètres, lot 11) ; une vente hors ligne déjà faite passe.
+        if (!$horsLigne) {
+            foreach (array_keys($repartition) as $m) {
+                if (($repartition[$m] ?? 0) > 0 && !$site->accepteMode($m)) {
+                    throw new UnprocessableEntityHttpException(\sprintf('Le mode de paiement « %s » n\'est pas accepté par ce site.', PaymentMethod::from($m)->label()));
+                }
+            }
+        }
         $credit = $repartition['credit'] ?? 0;
         if ($credit > 0 && null === $customer) {
             throw new UnprocessableEntityHttpException('Le crédit est impossible pour un client comptoir.');
@@ -112,7 +120,8 @@ class SaleService
         if ($credit > 0) {
             $nouveauSolde = $customer->getMoneyBalance() + $credit;
             if ($nouveauSolde > $customer->getCreditLimit()) {
-                if (!$horsLigne) {
+                // « Bloquer la vente au-delà du plafond » décoché : la vente passe, le gérant est alerté.
+                if (!$horsLigne && $site->getSettings()['blockOverLimit']) {
                     if (!$in->exceedLimit || !$this->context->isManager()) {
                         throw new UnprocessableEntityHttpException(\sprintf('Plafond de crédit dépassé pour %s : crédit disponible %s.', $customer->getName(), Base::fcfa($customer->getAvailableCredit())));
                     }

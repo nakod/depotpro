@@ -112,6 +112,24 @@ class Site extends BaseEntity implements CompanyScopedInterface
         'reportTime' => '22:00',
     ];
 
+    /**
+     * Réglages du site (lot 11, maquette parametres.html) : IFU, horaires
+     * d'ouverture et de fermeture, modes de paiement acceptés (espèces
+     * toujours), fond de caisse habituel, blocage de la
+     * vente au-delà du plafond.
+     */
+    public const SETTINGS_DEFAUT = [
+        'ifu' => null,
+        'openingTime' => null,
+        'closingTime' => null,
+        'paymentMethods' => ['cash', 'mtn_momo', 'moov_money', 'credit'],
+        'defaultFloat' => 0,
+        'blockOverLimit' => true,
+    ];
+
+    #[ORM\Column(type: Types::JSON)]
+    private array $settings = [];
+
     #[ORM\Column(type: Types::STRING, length: 20, enumType: SiteStatus::class)]
     #[Groups(['site:read', 'site:admin:write'])]
     private SiteStatus $status = SiteStatus::ACTIVE;
@@ -237,6 +255,37 @@ class Site extends BaseEntity implements CompanyScopedInterface
         return $this;
     }
 
+    #[Groups(['site:read', 'me:read'])]
+    public function getSettings(): array
+    {
+        return array_merge(self::SETTINGS_DEFAUT, array_intersect_key($this->settings, self::SETTINGS_DEFAUT));
+    }
+
+    /** Fusionne les réglages reçus avec les réglages actuels ; espèces toujours acceptées. */
+    #[Groups(['site:write'])]
+    public function setSettings(array $settings): static
+    {
+        $s = array_merge($this->getSettings(), array_intersect_key($settings, self::SETTINGS_DEFAUT));
+        $modes = array_values(array_intersect(['cash', 'mtn_momo', 'moov_money', 'credit', 'bank_transfer'], (array) $s['paymentMethods']));
+        $s['paymentMethods'] = array_values(array_unique(array_merge(['cash'], $modes)));
+        foreach (['openingTime', 'closingTime'] as $h) {
+            $s[$h] = \is_string($s[$h]) && preg_match('/^\d{2}:\d{2}$/', $s[$h]) ? $s[$h] : null;
+        }
+        foreach (['ifu'] as $k) {
+            $s[$k] = null === $s[$k] || '' === trim((string) $s[$k]) ? null : mb_substr(trim((string) $s[$k]), 0, 30);
+        }
+        $s['defaultFloat'] = max(0, (int) $s['defaultFloat']);
+        $s['blockOverLimit'] = (bool) $s['blockOverLimit'];
+        $this->settings = $s;
+
+        return $this;
+    }
+
+    public function accepteMode(string $mode): bool
+    {
+        return \in_array($mode, $this->getSettings()['paymentMethods'], true);
+    }
+
     public function getAlertPreferences(): array
     {
         return $this->alertPreferences;
@@ -283,6 +332,12 @@ class Site extends BaseEntity implements CompanyScopedInterface
     public function isWithinHours(\DateTimeInterface $moment): bool
     {
         $hm = $moment->format('H:i');
+        // Horaires d'ouverture et de fermeture du site (lot 11) : ils priment sur les plages des équipes.
+        $o = $this->getSettings()['openingTime'];
+        $f = $this->getSettings()['closingTime'];
+        if (null !== $o && null !== $f) {
+            return $o <= $f ? ($hm >= $o && $hm <= $f) : ($hm >= $o || $hm <= $f);
+        }
         foreach ($this->shiftHours as $plage) {
             if (!\is_string($plage) || !preg_match('/^(\d{2}:\d{2})-(\d{2}:\d{2})$/', $plage, $m)) {
                 continue;

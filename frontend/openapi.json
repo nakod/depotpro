@@ -27302,6 +27302,11 @@
                         "type": "array",
                         "items": {}
                     },
+                    "settings": {
+                        "description": "Fusionne les r\u00e9glages re\u00e7us avec les r\u00e9glages actuels ; esp\u00e8ces toujours accept\u00e9es.",
+                        "type": "array",
+                        "items": {}
+                    },
                     "status": {
                         "default": "active",
                         "type": "string",
@@ -27433,6 +27438,11 @@
                         "type": "array",
                         "items": {}
                     },
+                    "settings": {
+                        "description": "Fusionne les r\u00e9glages re\u00e7us avec les r\u00e9glages actuels ; esp\u00e8ces toujours accept\u00e9es.",
+                        "type": "array",
+                        "items": {}
+                    },
                     "status": {
                         "default": "active",
                         "type": "string",
@@ -27549,6 +27559,11 @@
                         },
                         "type": "array",
                         "items": {}
+                    },
+                    "settings": {
+                        "description": "Fusionne les r\u00e9glages re\u00e7us avec les r\u00e9glages actuels ; esp\u00e8ces toujours accept\u00e9es.",
+                        "type": "array",
+                        "items": {}
                     }
                 }
             },
@@ -27634,6 +27649,11 @@
                             "recipients": [],
                             "reportTime": "22:00"
                         },
+                        "type": "array",
+                        "items": {}
+                    },
+                    "settings": {
+                        "description": "Fusionne les r\u00e9glages re\u00e7us avec les r\u00e9glages actuels ; esp\u00e8ces toujours accept\u00e9es.",
                         "type": "array",
                         "items": {}
                     },
@@ -27735,6 +27755,11 @@
                         "type": "array",
                         "items": {}
                     },
+                    "settings": {
+                        "description": "Fusionne les r\u00e9glages re\u00e7us avec les r\u00e9glages actuels ; esp\u00e8ces toujours accept\u00e9es.",
+                        "type": "array",
+                        "items": {}
+                    },
                     "status": {
                         "default": "active",
                         "type": "string",
@@ -27782,6 +27807,11 @@
                         "description": "Consigne d'un casier (bouteilles + caisse), en FCFA.",
                         "default": 3600,
                         "type": "integer"
+                    },
+                    "settings": {
+                        "description": "Fusionne les r\u00e9glages re\u00e7us avec les r\u00e9glages actuels ; esp\u00e8ces toujours accept\u00e9es.",
+                        "type": "array",
+                        "items": {}
                     },
                     "id": {
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
@@ -27918,6 +27948,11 @@
                                     "recipients": [],
                                     "reportTime": "22:00"
                                 },
+                                "type": "array",
+                                "items": {}
+                            },
+                            "settings": {
+                                "description": "Fusionne les r\u00e9glages re\u00e7us avec les r\u00e9glages actuels ; esp\u00e8ces toujours accept\u00e9es.",
                                 "type": "array",
                                 "items": {}
                             },
@@ -28059,6 +28094,11 @@
                                 "type": "array",
                                 "items": {}
                             },
+                            "settings": {
+                                "description": "Fusionne les r\u00e9glages re\u00e7us avec les r\u00e9glages actuels ; esp\u00e8ces toujours accept\u00e9es.",
+                                "type": "array",
+                                "items": {}
+                            },
                             "status": {
                                 "default": "active",
                                 "type": "string",
@@ -28156,6 +28196,11 @@
                                 "description": "Consigne d'un casier (bouteilles + caisse), en FCFA.",
                                 "default": 3600,
                                 "type": "integer"
+                            },
+                            "settings": {
+                                "description": "Fusionne les r\u00e9glages re\u00e7us avec les r\u00e9glages actuels ; esp\u00e8ces toujours accept\u00e9es.",
+                                "type": "array",
+                                "items": {}
                             },
                             "id": {
                                 "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",

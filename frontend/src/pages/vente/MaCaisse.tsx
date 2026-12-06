@@ -36,7 +36,7 @@ export function MaCaisse() {
   const toast = useToast();
   const online = useOnline();
   const qc = useQueryClient();
-  const [fond, setFond] = useState('');
+  const [fond, setFond] = useState(() => (me?.activeSite?.settings?.defaultFloat ? String(me.activeSite.settings.defaultFloat) : ''));
   const [compte, setCompte] = useState('');
   const [explication, setExplication] = useState('');
   const [cloture, setCloture] = useState<{ id: string; compte: number; ecart: number } | null>(null);

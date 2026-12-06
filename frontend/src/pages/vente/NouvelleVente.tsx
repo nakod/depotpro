@@ -320,7 +320,8 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
             onMontant={(mode, montant) => maj({ pay: { ...d.pay, [mode]: String(montant) } })}
             references={d.refs}
             onReference={(mode, ref) => maj({ refs: { ...d.refs, [mode]: ref } })}
-            credit={client ? { comptoir: false, doit: client.moneyBalance, plafond: client.creditLimit, peutDepasser: gerant, motif, onMotif: setMotif } : { comptoir: true, doit: 0, plafond: 0, peutDepasser: false, motif: '' }}
+            credit={client ? { comptoir: false, doit: client.moneyBalance, plafond: client.creditLimit, peutDepasser: gerant, motif, onMotif: setMotif, nonBloquant: me?.activeSite?.settings?.blockOverLimit === false } : { comptoir: true, doit: 0, plafond: 0, peutDepasser: false, motif: '' }}
+            acceptes={me?.activeSite?.settings?.paymentMethods}
           />
         )}
       </EditorLayout>

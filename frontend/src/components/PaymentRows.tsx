@@ -34,6 +34,8 @@ export interface CreditVente {
   peutDepasser: boolean;
   motif: string;
   onMotif?: (motif: string) => void;
+  /** Paramètres du site : plafond non bloquant (le gérant est seulement alerté). */
+  nonBloquant?: boolean;
 }
 
 const nombre = (v: string | undefined): number => parseInt(String(v ?? '').replace(/\D/g, ''), 10) || 0;
@@ -65,7 +67,7 @@ export function etatPaiement({
   if (variante === 'vente' && creditMontant > 0) {
     if (!credit || credit.comptoir) creditAccepte = false;
     else if (credit.doit + creditMontant > credit.plafond) {
-      creditAccepte = credit.peutDepasser && credit.motif.trim().length >= 5;
+      creditAccepte = !!credit.nonBloquant || (credit.peutDepasser && credit.motif.trim().length >= 5);
     }
   }
   const trop = variante === 'vente' ? horsEspeces > total : paye > total;
@@ -111,6 +113,7 @@ export function PaymentRows({
   fournisseur,
   detteFournisseur = 0,
   credit,
+  acceptes,
 }: {
   variante: VariantePaiement;
   total: number;
@@ -121,6 +124,8 @@ export function PaymentRows({
   fournisseur?: string;
   detteFournisseur?: number;
   credit?: CreditVente;
+  /** Modes acceptés par le site (Paramètres) ; tous si absent. Les espèces restent toujours. */
+  acceptes?: string[];
 }) {
   const etat = etatPaiement({ variante, total, montants, references, credit });
   const vente = variante === 'vente';
@@ -150,7 +155,7 @@ export function PaymentRows({
           </span>
         </div>
         <div className="pay-rows">
-          {etat.modes.map((mode) => {
+          {etat.modes.filter((m) => !acceptes || m.key === 'cash' || acceptes.includes(m.key)).map((mode) => {
             const montant = nombre(montants[mode.key]);
             const desactive = vente && mode.key === 'credit' && (!credit || credit.comptoir);
             return (

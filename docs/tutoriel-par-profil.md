@@ -235,7 +235,7 @@ Dans la liste : **Dernière synchro**, **Dernier ticket**, **Synchro** (opérati
 
 ### Paramètres
 
-**Menu profil** → **Paramètres** : informations du dépôt, consigne d'un casier, délai de retour des emballages, horaires des équipes, catalogue et prix, et **Alertes envoyées au propriétaire** (types d'alertes WhatsApp et destinataires).
+**Menu profil** → **Paramètres**, quatre onglets et un seul bouton **Enregistrer** : **Site** (nom, ville et quartier, téléphone, N° IFU ; heures d'ouverture et de fermeture : une vente en dehors déclenche une alerte), **Paiements** (modes proposés à la vente — les espèces toujours — et fond de caisse habituel proposé au caissier), **Crédit et consigne** (bloquer ou non la vente au-delà du plafond, délai de relance, consigne d'un casier), **Alertes** (types d'alertes WhatsApp, numéros du propriétaire et du gérant, heure du résumé). Les prix se changent dans **Produits**.
 
 ---
 

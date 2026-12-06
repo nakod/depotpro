@@ -4901,6 +4901,8 @@ export interface components {
              *     }
              */
             alertPreferences: unknown[];
+            /** @description Fusionne les réglages reçus avec les réglages actuels ; espèces toujours acceptées. */
+            settings?: unknown[];
             /**
              * @default active
              * @enum {string}
@@ -4971,6 +4973,8 @@ export interface components {
              *     }
              */
             alertPreferences: unknown[];
+            /** @description Fusionne les réglages reçus avec les réglages actuels ; espèces toujours acceptées. */
+            settings?: unknown[];
             /**
              * @default active
              * @enum {string}
@@ -5038,6 +5042,8 @@ export interface components {
              *     }
              */
             alertPreferences: unknown[];
+            /** @description Fusionne les réglages reçus avec les réglages actuels ; espèces toujours acceptées. */
+            settings?: unknown[];
         };
         /**
          * @description Un dépôt de boissons. Les membres ne voient que leurs dépôts
@@ -5099,6 +5105,8 @@ export interface components {
              *     }
              */
             alertPreferences: unknown[];
+            /** @description Fusionne les réglages reçus avec les réglages actuels ; espèces toujours acceptées. */
+            settings?: unknown[];
             /**
              * @default active
              * @enum {string}
@@ -5165,6 +5173,8 @@ export interface components {
              *     }
              */
             alertPreferences: unknown[];
+            /** @description Fusionne les réglages reçus avec les réglages actuels ; espèces toujours acceptées. */
+            settings?: unknown[];
             /**
              * @default active
              * @enum {string}
@@ -5197,6 +5207,8 @@ export interface components {
              * @default 3600
              */
             crateDeposit: number;
+            /** @description Fusionne les réglages reçus avec les réglages actuels ; espèces toujours acceptées. */
+            settings?: unknown[];
             /**
              * Format: uuid
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.
@@ -5270,6 +5282,8 @@ export interface components {
              *     }
              */
             alertPreferences: unknown[];
+            /** @description Fusionne les réglages reçus avec les réglages actuels ; espèces toujours acceptées. */
+            settings?: unknown[];
             /**
              * @default active
              * @enum {string}
@@ -5340,6 +5354,8 @@ export interface components {
              *     }
              */
             alertPreferences: unknown[];
+            /** @description Fusionne les réglages reçus avec les réglages actuels ; espèces toujours acceptées. */
+            settings?: unknown[];
             /**
              * @default active
              * @enum {string}
@@ -5384,6 +5400,8 @@ export interface components {
              * @default 3600
              */
             crateDeposit: number;
+            /** @description Fusionne les réglages reçus avec les réglages actuels ; espèces toujours acceptées. */
+            settings?: unknown[];
             /**
              * Format: uuid
              * @description Identifiant choisi par l'appareil (création hors ligne), avant la première écriture.

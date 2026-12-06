@@ -66,7 +66,7 @@ export interface Me extends Ref {
   pinDigest: string | null;
   activeCompany: (Ref & { name: string; countryIso?: string | null }) | null;
   companies: CompagnieResume[];
-  activeSite: (Ref & { name: string; city: string | null; crateDeposit: number; countryIso: string | null }) | null;
+  activeSite: (Ref & { name: string; city: string | null; crateDeposit: number; countryIso: string | null; settings?: ReglagesSite }) | null;
   sites: DepotResume[];
   device: (Ref & { label: string; ticketPrefix: string; lastTicketCounter: number; active: boolean }) | null;
   currentImpersonation: { id: string; impersonator: string; writeAllowed: boolean; expiresAt: string } | null;
@@ -400,7 +400,18 @@ export interface Site extends Ref {
   returnDelayDays: number;
   shiftHours: Record<string, string>;
   alertPreferences: { types: string[]; recipients: string[]; reportTime: string };
+  settings: ReglagesSite;
   status: 'active' | 'suspended';
+}
+
+/** Réglages du site (Paramètres, lot 11). */
+export interface ReglagesSite {
+  ifu: string | null;
+  openingTime: string | null;
+  closingTime: string | null;
+  paymentMethods: string[];
+  defaultFloat: number;
+  blockOverLimit: boolean;
 }
 
 export interface ImpersonationSession extends Ref {
