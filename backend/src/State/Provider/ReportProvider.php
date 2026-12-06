@@ -148,6 +148,16 @@ class ReportProvider implements ProviderInterface
             fputcsv($f, [$l['product'], $l['format'], $l['crates'], $l['revenue'], $l['margin']], ';', '"', '');
         }
         fputcsv($f, [], ';', '"', '');
+        fputcsv($f, ['Vendeur', 'Ventes', 'CA'], ';', '"', '');
+        foreach ($rapport['sellers'] as $l) {
+            fputcsv($f, [$l['seller'], $l['sales'], $l['revenue']], ';', '"', '');
+        }
+        fputcsv($f, [], ';', '"', '');
+        fputcsv($f, ['Casiers consignés sortis', $rapport['crateFlows']['issued']], ';', '"', '');
+        fputcsv($f, ['Vides rendus', $rapport['crateFlows']['returned']], ';', '"', '');
+        fputcsv($f, ['Consigne encaissée', $rapport['crateFlows']['depositPaid']], ';', '"', '');
+        fputcsv($f, ['Casiers au compte des clients', $rapport['crateFlows']['onAccount']], ';', '"', '');
+        fputcsv($f, [], ';', '"', '');
         fputcsv($f, ['Date', 'CA'], ';', '"', '');
         foreach ($rapport['trend'] as $l) {
             fputcsv($f, [$l['date'], $l['revenue']], ';', '"', '');

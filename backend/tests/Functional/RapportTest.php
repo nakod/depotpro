@@ -74,6 +74,7 @@ class RapportTest extends AppApiTestCase
         $csv = $this->login(TestData::GERANT)->request('GET', '/api/reports/sales?period=month&format=csv');
         self::assertStringContainsString('text/csv', $csv->getHeaders()['content-type'][0]);
         self::assertStringContainsString('Beaufort', $csv->getContent());
+        self::assertStringContainsString('Vides rendus', $csv->getContent());
     }
 
     public function testVueConsolideeDuProprietaire(): void
