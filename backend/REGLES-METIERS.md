@@ -117,6 +117,11 @@ Ce document liste les règles **vérifiées par le code** (et couvertes par les 
 - Modes : espèces, MTN MoMo, Moov Money, virement ; pas de crédit. Les paiements fournisseurs en espèces ne passent **pas** par la caisse d'un caissier : c'est le gérant qui paie, hors caisse.
 - Le solde (`balance`) n'est renvoyé qu'au gérant et plus (`price:purchase`) ; le magasinier ne le voit jamais.
 
+## 8 bis. Produits (lot 6)
+
+- Le **journal de stock** (`GET /stock_movements`) et les quantités du catalogue (`fullCrates`, `emptyCrates`, seuil, statut) ne sont envoyés qu'au **gérant et plus** : le magasinier compte à l'aveugle, il ne reçoit que le catalogue (nom, catégorie, format, casier consigné).
+- Statut d'un produit (PWA) : **Rupture** à 0 casier plein, **Stock bas** sous le seuil, sinon **Suffisant**. Prix d'achat, prix de vente et seuil se changent par `PATCH /site_products/{id}` (gérant et plus), avec trace dans `traces` ; ils s'appliquent aux opérations suivantes.
+
 ## 9. Inventaire
 
 - Comptage pleins + vides, à l'aveugle, hors ligne possible ; validation **en ligne**, par une **autre personne** que le compteur. Seul le **propriétaire** peut valider son propre comptage : l'inventaire est alors marqué « compté et validé par la même personne » (`selfValidated`).

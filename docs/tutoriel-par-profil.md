@@ -139,7 +139,7 @@ Vous ne voyez jamais les prix ni les quantités facturées : vous comptez **ce q
 
 ### Consulter le catalogue
 
-**Produits** : casiers **Pleins** et **Vides** par produit, le **Seuil** d'alerte et le **Statut** (normal, bas).
+**Produits** : le catalogue du site (produit, catégorie, format, casier consigné). Les quantités en stock et les prix ne sont pas affichés : vous comptez à l'aveugle lors des achats et des inventaires.
 
 ### Réceptionner une livraison fournisseur
 
@@ -203,7 +203,7 @@ Vous pilotez le dépôt au quotidien. Votre menu : **Accueil**, **Ventes**, **Ac
 
 ### Stocks et seuils d'alerte
 
-**Produits** : pleins, vides au dépôt, prix de vente, valeur du stock. Touchez **Seuil** sur un produit pour fixer le nombre de casiers sous lequel vous êtes alerté.
+**Produits** → **État du stock** : cartes **Tous**, **Stock suffisant**, **Stock bas**, **Rupture** ; pleins, vides, seuil, prix d'achat et de vente, statut, valeur d'achat en pied de tableau. Touchez un produit pour changer ses **prix** et son **seuil d'alerte** (les nouveaux prix s'appliquent aux prochaines ventes et aux prochains achats de ce site). **Nouveau produit** ajoute un produit au catalogue ; l'onglet **Mouvements** montre le journal (ventes, achats, inventaires, casse, retours de vides).
 
 ### Alertes
 

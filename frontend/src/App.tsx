@@ -25,13 +25,12 @@ import { Caisse } from '@/pages/gerant/Caisse';
 import { Clients } from '@/pages/gerant/Clients';
 import { Parametres } from '@/pages/gerant/Parametres';
 import { Rapports } from '@/pages/gerant/Rapports';
-import { Stocks } from '@/pages/gerant/Stocks';
 import { TableauDeBord } from '@/pages/gerant/TableauDeBord';
 import { Utilisateurs } from '@/pages/gerant/Utilisateurs';
 import { Casse } from '@/pages/magasin/Casse';
 import { Inventaires } from '@/pages/inventaire/Inventaires';
 import { NouvelInventaire } from '@/pages/inventaire/NouvelInventaire';
-import { Stock } from '@/pages/magasin/Stock';
+import { Produits } from '@/pages/produits/Produits';
 import { Audit } from '@/pages/proprietaire/Audit';
 import { Interventions } from '@/pages/proprietaire/Interventions';
 import { Diagnostic } from '@/pages/support/Diagnostic';
@@ -93,7 +92,7 @@ export const venteRoutes = [
 
 export const magasinRoutes = [
   { index: true, element: <Navigate to="/magasin/produits" replace /> },
-  { path: 'produits', element: <Stock /> },
+  { path: 'produits', element: <Produits inventaire="/magasin/inventaire/nouveau" /> },
   { path: 'achats', element: <Achats nouveau="/magasin/achats/nouveau" /> },
   { path: 'achats/nouveau', element: <NouvelAchat liste="/magasin/achats" profil="storekeeper" /> },
   { path: 'inventaire', element: <Inventaires nouveau="/magasin/inventaire/nouveau" /> },
@@ -109,7 +108,7 @@ export const gerantRoutes = [
   { path: 'ventes/nouvelle', element: <NouvelleVente liste="/gerant/ventes" profil="manager" /> },
   { path: 'achats', element: <Achats nouveau="/gerant/achats/nouveau" /> },
   { path: 'achats/nouveau', element: <NouvelAchat liste="/gerant/achats" profil="manager" /> },
-  { path: 'produits', element: <Stocks /> },
+  { path: 'produits', element: <Produits inventaire="/gerant/inventaire/nouveau" /> },
   { path: 'inventaire', element: <Inventaires nouveau="/gerant/inventaire/nouveau" /> },
   { path: 'inventaire/nouveau', element: <NouvelInventaire liste="/gerant/inventaire" /> },
   { path: 'clients', element: <Clients /> },

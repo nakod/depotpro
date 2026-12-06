@@ -19,8 +19,11 @@ class StockTest extends AppApiTestCase
         self::assertSame('breakage', $r->toArray()['type']);
         self::assertSame([53, 118], $this->stock('Coca-Cola'));
 
-        $mvts = $mag->request('GET', '/api/stock_movements?type=breakage')->toArray();
+        $mvts = $this->login(TestData::GERANT)->request('GET', '/api/stock_movements?type=breakage')->toArray();
         self::assertCount(1, $mvts['member']);
+        // Comptage à l'aveugle : le magasinier ne lit pas le journal de stock.
+        $this->login(TestData::MAGASINIER)->request('GET', '/api/stock_movements');
+        self::assertResponseStatusCodeSame(403);
 
         $this->login(TestData::VENDEUR)->request('POST', '/api/breakages', ['json' => ['product' => $this->product('Coca-Cola'), 'fullCrates' => 1, 'reason' => 'x']]);
         self::assertResponseStatusCodeSame(403);
@@ -28,7 +31,7 @@ class StockTest extends AppApiTestCase
 
     public function testJournalAjoutSeul(): void
     {
-        $mag = $this->login(TestData::MAGASINIER);
+        $mag = $this->login(TestData::GERANT);
         $mvts = $mag->request('GET', '/api/stock_movements')->toArray();
         $id = $mvts['member'][0]['@id'];
         $mag->request('PATCH', $id, ['json' => ['deltaFull' => 1000], 'headers' => ['content-type' => 'application/merge-patch+json']]);

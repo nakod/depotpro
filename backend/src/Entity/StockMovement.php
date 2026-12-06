@@ -31,8 +31,9 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\Entity(repositoryClass: StockMovementRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(security: "is_granted('ROLE_STOREKEEPER') or is_granted('ROLE_SELLER')"),
-        new Get(security: "is_granted('ROLE_STOREKEEPER') or is_granted('ROLE_SELLER')"),
+        // Gérant et plus : le magasinier compte à l'aveugle, le caissier ne voit pas le stock.
+        new GetCollection(security: "is_granted('ROLE_MANAGER')"),
+        new Get(security: "is_granted('ROLE_MANAGER')"),
         // Déclaration de casse (magasinier) : un mouvement « casse ».
         new Post(uriTemplate: '/breakages', input: BreakageInput::class, processor: BreakageProcessor::class,
             security: "is_granted('ROLE_STOREKEEPER')", name: 'breakage_declare'),
