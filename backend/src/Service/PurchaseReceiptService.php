@@ -76,7 +76,7 @@ class PurchaseReceiptService
             throw new UnprocessableEntityHttpException('Renseignez le fournisseur pour enregistrer un règlement.');
         }
         $receipt = $this->compter($in, true);
-        $this->validate($receipt, [], $in->comment);
+        $this->validate($receipt, [], $in->comment, true);
         foreach ($in->payments as $ligne) {
             if (null === $ligne->mode) {
                 throw new UnprocessableEntityHttpException('Mode de paiement manquant.');
@@ -99,7 +99,7 @@ class PurchaseReceiptService
     /**
      * @param array<string, int> $quantitesFacturees indexées par UUID produit (absent = comptée)
      */
-    public function validate(PurchaseReceipt $receipt, array $invoicedQuantities, ?string $comment = null): PurchaseReceipt
+    public function validate(PurchaseReceipt $receipt, array $invoicedQuantities, ?string $comment = null, bool $aLaSaisie = false): PurchaseReceipt
     {
         if (ReceiptStatus::VALIDATED === $receipt->getStatus()) {
             throw new UnprocessableEntityHttpException('Cette réception est déjà validée.');
@@ -149,7 +149,8 @@ class PurchaseReceiptService
         }
         foreach ($receipt->getLines() as $line) {
             $this->stock->mouvement($site, $line->getSiteProduct(), StockMovementType::RECEIPT, $line->getCountedQuantity(), -($parLigne[spl_object_id($line)] ?? 0),
-                Constants::SOURCE_RECEPTION, $id, $label, $receipt->getOccurredAt());
+                // Validé plus tard : les casiers entrent en stock à l'heure de la validation (inventaire, point 21).
+                Constants::SOURCE_RECEPTION, $id, $label, $aLaSaisie ? $receipt->getOccurredAt() : null);
         }
 
         if ([] !== $ecarts) {

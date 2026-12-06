@@ -25,4 +25,7 @@ final class CountLineInput
     /** Inventaire : vides comptés (null pour un produit non consigné). */
     #[Assert\PositiveOrZero]
     public ?int $emptyCrates = null;
+
+    /** Inventaire : heure du comptage de la ligne sur l'appareil (à défaut, celle de l'inventaire). */
+    public ?\DateTimeImmutable $countedAt = null;
 }

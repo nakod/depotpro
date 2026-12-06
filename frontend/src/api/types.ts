@@ -294,21 +294,37 @@ export interface PurchaseReceipt extends Ref {
 export interface StockCountLine {
   product: string;
   siteProduct: string;
+  siteProductId: string;
   productName: string;
+  format: string | null;
+  deposit: boolean;
   countedFull: number;
   countedEmpty: number | null;
+  countedAt: string;
+  clockCorrected: boolean;
+  recount: boolean;
   expectedFull?: number | null;
   expectedEmpty?: number | null;
   discrepancyFull?: number | null;
   discrepancyEmpty?: number | null;
   discrepancyValue?: number | null;
+  sinceFull?: number | null;
+  firstCountFull?: number | null;
+  firstCountEmpty?: number | null;
+  firstCountedAt?: string | null;
+  correctedFromFull?: number | null;
   reason: string | null;
 }
 
 export interface StockCount extends Ref {
   number: string;
   blind: boolean;
-  status: 'in_progress' | 'counted' | 'validated';
+  status: 'in_progress' | 'counted' | 'to_recount' | 'validated';
+  scope: 'full' | 'partial';
+  categories: string[];
+  zoneLabel: string | null;
+  selfValidated: boolean;
+  withDiscrepancy?: boolean;
   countedByName: string | null;
   validatedByName: string | null;
   validatedAt: string | null;
@@ -316,6 +332,11 @@ export interface StockCount extends Ref {
   discrepanciesValue?: number;
   lines: StockCountLine[];
   occurredAt: string;
+}
+
+export interface StockZone extends Ref {
+  label: string;
+  sortOrder: number;
 }
 
 export interface Alert extends Ref {

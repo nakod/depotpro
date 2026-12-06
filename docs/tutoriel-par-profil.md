@@ -152,9 +152,10 @@ Vous ne voyez jamais les prix ni les quantités facturées : vous comptez **ce q
 
 ### Faire un inventaire (comptage à l'aveugle)
 
-1. **Inventaire** → **Nouvel inventaire** : le stock théorique n'est pas affiché, c'est voulu.
-2. Pour chaque produit, saisissez les **Pleins comptés** et les **Vides comptés**.
-3. Touchez **Envoyer pour validation**. Le gérant compare avec le théorique et explique chaque écart.
+1. **Inventaire** → **Nouvel inventaire**. Choisissez **Inventaire complet** (tous les produits du site) ou **Inventaire partiel** (une ou plusieurs catégories), et la zone si votre dépôt en a. Touchez **Commencer le comptage**.
+2. Pour chaque produit, saisissez les **Pleins** et les **Vides** (− et +, ou au clavier). Le stock attendu n'est pas affiché, c'est voulu. L'heure de chaque ligne est gardée : on peut compter pendant que le dépôt vend.
+3. Touchez **Envoyer pour validation**. S'il reste des produits non comptés, l'écran les liste : **Les compter**, ou **Il n'y en a pas : envoyer** (comptés à 0).
+4. Si le gérant vous renvoie des lignes, l'inventaire apparaît dans **À recompter** : touchez **Recompter**, comptez à nouveau ces produits seulement, puis **Envoyer le recomptage**.
 
 > L'inventaire peut se faire hors ligne ; l'envoi part au retour du réseau. La validation, elle, est faite **par une autre personne** que celle qui a compté.
 
@@ -179,9 +180,9 @@ Vous pilotez le dépôt au quotidien. Votre menu : **Accueil**, **Ventes**, **Ac
 
 1. **Achats** (filtre **À valider**) et **Inventaire** (badge **N à valider**) : les réceptions et inventaires en attente.
 2. **Achats** → détail de l'achat : comparez **Compté** et **Facturé** ; l'**Écart** est calculé. Touchez **Valider** : le stock est mis à jour. **Bon PDF** pour l'archive.
-3. **Inventaire** → détail : pour chaque produit en écart, choisissez le **Motif** — casse, perte / vol, erreur de saisie, offert, non justifié (obligatoire). La **Valeur des écarts** est calculée. Touchez **Valider** : le stock est ajusté. **Rapport PDF** pour l'archive.
+3. **Inventaire** → détail : pour chaque ligne, **Compté à HH:MM**, **Attendu à HH:MM** (le stock de cette heure-là : les ventes faites ensuite ne créent pas d'écart) et l'**Écart**. Pour chaque écart, choisissez le **Motif** — casse, perte / vol, erreur de saisie, offert, non justifié — ou cochez **À recompter** si le chiffre vous semble faux (**Envoyer en recomptage**). Touchez **Valider l'inventaire** : le stock est ajusté. **Rapport PDF** pour l'archive.
 
-> Vous ne pouvez pas valider un inventaire que vous avez compté vous-même.
+> Vous ne pouvez pas valider un inventaire que vous avez compté vous-même. Seul le propriétaire peut valider son propre comptage (marqué « compté et validé par la même personne »).
 
 ### Suivre et valider les caisses
 

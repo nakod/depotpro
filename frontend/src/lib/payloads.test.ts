@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lignesVentePayload } from '@/pages/vente/Vente';
 import { lignesReceptionPayload } from '@/pages/magasin/Reception';
-import { lignesInventairePayload } from '@/pages/magasin/Inventaire';
+import { lignesComptage } from '@/pages/inventaire/NouvelInventaire';
 import { payloadCasse } from '@/pages/magasin/Casse';
 
 describe('corps envoyés avec siteProduct', () => {
@@ -20,11 +20,11 @@ describe('corps envoyés avec siteProduct', () => {
   });
 
   it('inventaire', () => {
-    const lignes = lignesInventairePayload(
-      [{ id: 'sp1', '@id': '/api/site_products/sp1', deposit: true }],
-      { sp1: { fullCrates: '10', emptyCrates: '3' } },
+    const lignes = lignesComptage(
+      [{ id: 'sp1', '@id': '/api/site_products/sp1', deposit: true } as never],
+      { sp1: { f: 10, e: 3, h: '2026-12-06T08:00:00.000Z' } },
     );
-    expect(lignes[0]).toEqual({ siteProduct: '/api/site_products/sp1', quantity: 10, emptyCrates: 3 });
+    expect(lignes[0]).toEqual({ siteProduct: '/api/site_products/sp1', quantity: 10, emptyCrates: 3, countedAt: '2026-12-06T08:00:00.000Z' });
     expect(lignes[0]).not.toHaveProperty('product');
   });
 

@@ -119,8 +119,14 @@ Ce document liste les règles **vérifiées par le code** (et couvertes par les 
 
 ## 9. Inventaire
 
-- Comptage pleins + vides, hors ligne possible ; validation **en ligne**, par une **autre personne** que le compteur.
-- À la validation, le serveur photographie les théoriques, calcule écarts et valeur (écart pleins × prix d'achat + écart vides × consigne).
+- Comptage pleins + vides, à l'aveugle, hors ligne possible ; validation **en ligne**, par une **autre personne** que le compteur. Seul le **propriétaire** peut valider son propre comptage : l'inventaire est alors marqué « compté et validé par la même personne » (`selfValidated`).
+- **Périmètre** : complet (tous les produits actifs du site ; la PWA montre les non comptés avant l'envoi, à compter ou à confirmer « 0 ») ou partiel (catégories `dp_category`, ou sélection). Les produits hors du périmètre ne sont pas touchés.
+- **Heure par ligne** (`counted_at`, prise par l'appareil) : bornée à [ouverture de l'inventaire − 12 h ; réception + 5 min], sinon heure de réception et ligne marquée « heure de l'appareil corrigée ».
+- **Attendu à l'heure du comptage** : stock actuel − mouvements du produit dont `occurred_at` est **strictement** après `counted_at` (à la même minute, l'opération est déjà comptée). L'écart (compté − attendu) corrige le stock **actuel** : on peut compter pendant que le dépôt vend. Valeur = écart pleins × prix d'achat + écart vides × consigne. Le gérant voit l'aperçu avant de valider (`GET /stock_counts/{id}/preview`, rien n'est enregistré).
+- Un achat validé **après** le comptage entre en stock à l'heure de la validation (mouvement daté de la validation) : il ne crée pas d'écart. Un achat créé et validé d'un coup par le gérant garde l'heure de sa saisie.
+- **Opération reçue en retard** : une opération faite avant le comptage d'une ligne déjà validée mais reçue après (vente hors ligne) corrige la première ligne validée comptée à cette heure ou après : écart et valeur recalculés (ancien écart gardé dans `correctedFromFull`), mouvement « correction d'inventaire » de sens contraire, alerte `stock_count_corrected`. Le stock final est juste.
+- **Recomptage** : le validateur peut renvoyer des lignes « À recompter » au lieu de donner un motif ; l'inventaire passe « À recompter », rien ne bouge. Le recomptage est à l'aveugle ; la ligne prend la nouvelle heure ; le premier chiffre est gardé (`firstCountFull/Empty/At`, visible du gérant seulement). L'inventaire repasse « À valider ».
+- **Zones** (facultatives, `dp_stock_zone`) : un inventaire peut porter une zone. À la validation, les inventaires des **autres zones** du site encore à valider, faits dans les 12 h, sont validés **ensemble** : quantités additionnées, attendu à l'heure de la dernière ligne du produit. Limite connue : un mouvement entre deux zones comptées à des heures différentes n'est pas détecté (sans effet pour un site sans zones).
 - **Motif obligatoire** pour chaque écart (casse, perte / vol, erreur de saisie, offert, non justifié).
 - Mouvements « inventaire » = écarts ; une alerte par produit en écart (« Écart d'inventaire de 3 casiers sur Castel 65 cl (équipe soir). Valeur : 19 350 FCFA. »).
 

@@ -14,6 +14,7 @@ enum StockMovementType: string
     case SUPPLIER_RETURN = 'supplier_return';
     case BREAKAGE = 'breakage';
     case STOCK_COUNT = 'stock_count';
+    case STOCK_COUNT_CORRECTION = 'stock_count_correction';
     case CANCELLATION = 'cancellation';
     case OPENING = 'opening';
 
@@ -26,6 +27,7 @@ enum StockMovementType: string
             self::SUPPLIER_RETURN => 'Retour fournisseur',
             self::BREAKAGE => 'Casse',
             self::STOCK_COUNT => 'Inventaire',
+            self::STOCK_COUNT_CORRECTION => 'Correction d\'inventaire',
             self::CANCELLATION => 'Annulation',
             self::OPENING => 'Stock initial',
         };

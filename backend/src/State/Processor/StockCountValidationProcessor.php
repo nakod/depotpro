@@ -21,6 +21,6 @@ class StockCountValidationProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): StockCount
     {
-        return $this->inventaires->validate($this->lu($context, StockCount::class), $data->reasons, $data->comment);
+        return $this->inventaires->validate($this->lu($context, StockCount::class), $data->reasons, $data->comment, $data->recount);
     }
 }

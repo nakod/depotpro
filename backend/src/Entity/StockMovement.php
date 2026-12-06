@@ -25,7 +25,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
  * stock.pleins = SUM(deltaPleins), stock.vides = SUM(deltaVides).
  */
 #[ORM\Table(name: 'dp_stock_movement')]
-#[ORM\Index(name: 'IDX_MVT_PRODUCT', columns: ['site_id', 'site_product_id'])]
+#[ORM\Index(name: 'IDX_MVT_PRODUCT', columns: ['site_id', 'site_product_id', 'occurred_at'])]
 #[ORM\Index(name: 'IDX_MVT_SOURCE', columns: ['source_type', 'source_id'])]
 #[ORM\Index(name: 'IDX_MVT_OCCURRED', columns: ['occurred_at'])]
 #[ORM\Entity(repositoryClass: StockMovementRepository::class)]

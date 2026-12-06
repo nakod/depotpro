@@ -5,6 +5,8 @@ namespace App\Service;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\Dto\BreakageInput;
 use App\Dto\StockCountInput;
+use App\Dto\StockCountRecountInput;
+use App\Entity\StockCount;
 use App\Dto\CashOpenInput;
 use App\Dto\PaymentInput;
 use App\Dto\PurchaseReceiptInput;
@@ -155,6 +157,15 @@ class SyncService
             'receipt.count' => $this->exiger('ROLE_STOREKEEPER', fn () => $this->receptions->compter($this->entree($payload, PurchaseReceiptInput::class))->getId()->toRfc4122()),
             'purchase.create' => $this->exiger('ROLE_MANAGER', fn () => $this->receptions->creerEtValider($this->entree($payload, PurchaseReceiptInput::class))->getId()->toRfc4122()),
             'stock_count.count' => $this->exiger('ROLE_STOREKEEPER', fn () => $this->inventaires->compter($this->entree($payload, StockCountInput::class))->getId()->toRfc4122()),
+            'stock_count.recount' => $this->exiger('ROLE_STOREKEEPER', function () use ($payload) {
+                $in = $this->entree($payload, StockCountRecountInput::class);
+                $count = null !== $in->stockCount && Uuid::isValid(basename($in->stockCount)) ? $this->em->find(StockCount::class, Uuid::fromString(basename($in->stockCount))) : null;
+                if (null === $count) {
+                    throw new UnprocessableEntityHttpException('Inventaire introuvable.');
+                }
+
+                return $this->inventaires->recompter($count, $in)->getId()->toRfc4122();
+            }),
             'cash.open' => $this->exiger('ROLE_SELLER', function () use ($payload) {
                 $in = $this->entree($payload, CashOpenInput::class);
 

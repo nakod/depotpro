@@ -24,9 +24,9 @@ Points relevés en revue, à corriger plus tard (pas urgents). Chaque point indi
 | 16 | Caissier sur plusieurs sites : une seule caisse ouverte à la fois | À décider |
 | 17 | Fournisseurs et clients partagés : qui crée, qui modifie ; création d'un client par le caissier | À décider |
 | 18 | Création d'un produit : en ligne seulement | À décider |
-| 19 | Inventaire : validation par le propriétaire seul dans un petit dépôt | À décider |
+| 19 | Inventaire : validation par le propriétaire seul dans un petit dépôt | Fait (lot 5) : propriétaire seul, pas le directeur |
 | 20 | Consigne par produit (question terrain) | À vérifier sur le terrain |
-| 21 | Inventaire : stock attendu à l'heure du comptage, complet ou partiel, recomptage, zones | Proposé le 4 décembre 2026, maquettes faites |
+| 21 | Inventaire : stock attendu à l'heure du comptage, complet ou partiel, recomptage, zones | Fait (lot 5) |
 | 22 | **Implémentation des nouvelles interfaces** (`docs/template/`) : cahier de réalisation par lots, à suivre pour les points 4 à 21 | Lots 0 et 1 faits ; lots 2 à 12 à faire |
 
 ---
@@ -969,6 +969,8 @@ Chaque lot : serveur, puis PWA, puis tests, puis documentation (`REGLES-METIERS.
 **Fait (5 décembre 2026).** `dp_supplier_ledger_entry` et `dp_supplier_payment` (migration initiale régénérée), `SupplierLedgerService` seule porte d'écriture, solde fournisseur par site dans `Supplier.balance` (groupe `price:purchase`), paiement plafonné au reste dû de l'achat ou au solde, refus du crédit et des achats non validés. À la validation d'un achat, une écriture `purchase` est ajoutée ; chaque ligne de règlement crée un paiement et son écriture `payment`. Tests : paiement total, acompte, trop payé refusé, solde par site, fournisseur d’une autre compagnie, achat non validé, mode crédit, caisse inchangée.
 
 **Lot 5 — Inventaire** (points 19 et 21, y compris la « Correction serveur (détail) » du point 21 ; maquettes `inventaire.html`, `nouvel-inventaire.html`) : suivre le point 21 tel qu'écrit (périmètre complet / partiel, zones facultatives, comptage à l'aveugle avec heure par ligne, produits non comptés à confirmer avant l'envoi, recomptage, validation ligne par ligne avec motif ou « À recompter », celui qui a compté ne valide pas sauf le propriétaire). Les catégories du périmètre partiel sont des **identifiants** `dp_category`.
+
+**Fait (6 décembre 2026).** Serveur : `dp_stock_count` (+ `scope`, `categories`, `zone_id`/`zone_label`, `self_validated`, statut `to_recount`), `dp_stock_count_line` (+ `counted_at`, `clock_corrected`, `recount`, `first_count_*`, `since_full`, `corrected_from_full`), `dp_stock_zone` ; attendu à l'heure de chaque ligne (`StockMovementRepository::sumSince`, index `site_id, site_product_id, occurred_at`), heure de l'appareil bornée, aperçu `GET /stock_counts/{id}/preview`, renvoi en recomptage et `POST /stock_counts/{id}/recount` (et `stock_count.recount` hors ligne), correction automatique par une opération synchronisée en retard (mouvement `stock_count_correction`, alerte `stock_count_corrected`), zones additionnées à la validation, propriétaire autorisé à valider son propre comptage (point 19 ; le directeur non, choix proposé). Un achat validé plus tard entre en stock à l'heure de sa validation. PWA : `pages/inventaire/Inventaires.tsx` et `NouvelInventaire.tsx` (périmètre, zone, comptage à l'aveugle, non comptés, feuille de comptage, recomptage). Tests : les 8 cas du point 21 + zones + catégories (`InventaireHeureTest`). Non fait : écran de gestion des zones (aucune maquette ; zones créées par l'API `/stock_zones`) ; le serveur n'impose pas la liste complète des produits (c'est la PWA qui fait confirmer les non comptés, pour ne pas rejeter une synchro).
 
 **Lot 6 — Produits** (maquette `produits.html`) :
 

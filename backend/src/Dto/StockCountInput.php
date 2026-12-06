@@ -13,6 +13,16 @@ final class StockCountInput
 
     public ?string $comment = null;
 
+    /** full = tous les produits actifs du site ; partial = catégories ou sélection. */
+    #[Assert\Choice(choices: ['full', 'partial'], message: 'Périmètre inconnu.')]
+    public string $scope = 'full';
+
+    /** Inventaire partiel : identifiants (UUID) des catégories comptées. @var string[] */
+    public array $categories = [];
+
+    /** Zone de rangement (IRI ou UUID), facultative. */
+    public ?string $zone = null;
+
     /** @var CountLineInput[] */
     #[Assert\Count(min: 1, minMessage: 'Aucun produit compté.')]
     #[Assert\Valid]

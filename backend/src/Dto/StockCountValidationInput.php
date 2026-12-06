@@ -11,4 +11,7 @@ final class StockCountValidationInput
     public array $reasons = [];
 
     public ?string $comment = null;
+
+    /** Lignes renvoyées en recomptage (UUID du produit du site) : rien n'est validé. @var string[] */
+    public array $recount = [];
 }

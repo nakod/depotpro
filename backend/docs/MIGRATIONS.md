@@ -17,6 +17,6 @@ php bin/console doctrine:schema:validate     # « in sync »
 
 | Version | Contenu |
 |---|---|
-| `Version20261205072515` | Schéma initial (lots 0 à 13, catalogue du lot 1) : `dp_category`, `dp_product` générique, `dp_site_product` ; les 4 catégories de départ sont insérées |
+| `Version20261206151006` | Schéma initial unique (régénéré à chaque lot tant que le projet n'est pas en production) : catalogue du lot 1, dettes fournisseurs du lot 4, inventaire du lot 5 (`dp_stock_zone`, heure par ligne, recomptage) ; les 4 catégories de départ sont insérées |
 
 Les scripts SQL de **données** uniquement vont dans `docs/sql/`.

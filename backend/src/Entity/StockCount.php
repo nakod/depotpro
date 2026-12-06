@@ -10,7 +10,11 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Dto\StockCountInput;
 use App\Dto\StockCountValidationInput;
+use App\Enum\StockCountScope;
 use App\Enum\StockCountStatus;
+use App\Dto\StockCountRecountInput;
+use App\State\Processor\StockCountRecountProcessor;
+use App\State\Provider\StockCountPreviewProvider;
 use App\Repository\StockCountRepository;
 use App\State\Processor\StockCountProcessor;
 use App\State\Processor\StockCountValidationProcessor;
@@ -32,6 +36,13 @@ use Symfony\Component\Serializer\Attribute\Groups;
         new GetCollection(),
         new Get(),
         new Post(input: StockCountInput::class, processor: StockCountProcessor::class, security: "is_granted('ROLE_STOREKEEPER')"),
+        // Gérant : écarts calculés à l'heure de chaque ligne, sans rien enregistrer.
+        new Get(uriTemplate: '/stock_counts/{id}/preview', provider: StockCountPreviewProvider::class,
+            security: "is_granted('ROLE_MANAGER')", name: 'stock_count_preview'),
+        // Recomptage à l'aveugle des lignes renvoyées par le validateur.
+        new Post(uriTemplate: '/stock_counts/{id}/recount', input: StockCountRecountInput::class,
+            processor: StockCountRecountProcessor::class, security: "is_granted('ROLE_STOREKEEPER')", status: 200, name: 'stock_count_recount',
+            normalizationContext: ['groups' => ['stock_count:read', 'operation:read', 'id'], 'item_uri_template' => '/stock_counts/{id}']),
         new Post(uriTemplate: '/stock_counts/{id}/validate', input: StockCountValidationInput::class,
             processor: StockCountValidationProcessor::class, security: "is_granted('ROLE_MANAGER')", status: 200, name: 'stock_count_validate',
             normalizationContext: ['groups' => ['stock_count:read', 'operation:read', 'id'], 'item_uri_template' => '/stock_counts/{id}']),
@@ -58,6 +69,29 @@ class StockCount extends BaseEntity implements OperationInterface
     #[ORM\Column(type: Types::STRING, length: 20, enumType: StockCountStatus::class)]
     #[Groups(['stock_count:read'])]
     private StockCountStatus $status = StockCountStatus::COUNTED;
+
+    #[ORM\Column(type: Types::STRING, length: 10, enumType: StockCountScope::class)]
+    #[Groups(['stock_count:read'])]
+    private StockCountScope $scope = StockCountScope::FULL;
+
+    /** Inventaire partiel : identifiants des catégories comptées (dp_category). @var string[] */
+    #[ORM\Column(type: Types::JSON)]
+    #[Groups(['stock_count:read'])]
+    private array $categories = [];
+
+    #[ORM\ManyToOne(targetEntity: StockZone::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?StockZone $zone = null;
+
+    /** Nom de la zone au moment du comptage (gardé si la zone est supprimée). */
+    #[ORM\Column(type: Types::STRING, length: 60, nullable: true)]
+    #[Groups(['stock_count:read'])]
+    private ?string $zoneLabel = null;
+
+    /** Compté et validé par la même personne (propriétaire seul, point 19). */
+    #[ORM\Column(type: Types::BOOLEAN)]
+    #[Groups(['stock_count:read'])]
+    private bool $selfValidated = false;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -111,6 +145,75 @@ class StockCount extends BaseEntity implements OperationInterface
         return $this->status;
     }
 
+    public function setStatus(StockCountStatus $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function getScope(): StockCountScope
+    {
+        return $this->scope;
+    }
+
+    public function setScope(StockCountScope $scope): static
+    {
+        $this->scope = $scope;
+
+        return $this;
+    }
+
+    /** @return string[] */
+    public function getCategories(): array
+    {
+        return $this->categories;
+    }
+
+    /** @param string[] $categories */
+    public function setCategories(array $categories): static
+    {
+        $this->categories = array_values($categories);
+
+        return $this;
+    }
+
+    public function getZone(): ?StockZone
+    {
+        return $this->zone;
+    }
+
+    public function setZone(?StockZone $zone): static
+    {
+        $this->zone = $zone;
+        $this->zoneLabel = $zone?->getLabel();
+
+        return $this;
+    }
+
+    public function getZoneLabel(): ?string
+    {
+        return $this->zoneLabel;
+    }
+
+    public function isSelfValidated(): bool
+    {
+        return $this->selfValidated;
+    }
+
+    /** Validé avec au moins un écart (badge « Validé avec écart »). */
+    #[Groups(['stock_count:manager'])]
+    public function getWithDiscrepancy(): bool
+    {
+        foreach ($this->lines as $line) {
+            if ($line->hasDiscrepancy()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     #[Groups(['stock_count:read'])]
     public function getCountedByName(): ?string
     {
@@ -135,6 +238,7 @@ class StockCount extends BaseEntity implements OperationInterface
 
     public function validate(User $par): void
     {
+        $this->selfValidated = null !== $this->user && $this->user->getId()->equals($par->getId());
         $this->validatedBy = $par;
         $this->validatedAt = new \DateTimeImmutable();
         $this->status = StockCountStatus::VALIDATED;

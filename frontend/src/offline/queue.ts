@@ -16,6 +16,7 @@ export type TypeOperation =
   | 'receipt.count'
   | 'purchase.create'
   | 'stock_count.count'
+  | 'stock_count.recount'
   | 'cash.open'
   | 'cash.close'
   | 'customer.create'

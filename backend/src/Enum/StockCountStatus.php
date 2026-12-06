@@ -10,13 +10,15 @@ enum StockCountStatus: string
 {
     case IN_PROGRESS = 'in_progress';
     case COUNTED = 'counted';
+    case TO_RECOUNT = 'to_recount';
     case VALIDATED = 'validated';
 
     public function label(): string
     {
         return match ($this) {
             self::IN_PROGRESS => 'En cours',
-            self::COUNTED => 'Compté',
+            self::COUNTED => 'À valider',
+            self::TO_RECOUNT => 'À recompter',
             self::VALIDATED => 'Validé',
         };
     }

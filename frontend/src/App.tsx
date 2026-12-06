@@ -29,7 +29,8 @@ import { Stocks } from '@/pages/gerant/Stocks';
 import { TableauDeBord } from '@/pages/gerant/TableauDeBord';
 import { Utilisateurs } from '@/pages/gerant/Utilisateurs';
 import { Casse } from '@/pages/magasin/Casse';
-import { StockCount } from '@/pages/magasin/Inventaire';
+import { Inventaires } from '@/pages/inventaire/Inventaires';
+import { NouvelInventaire } from '@/pages/inventaire/NouvelInventaire';
 import { Stock } from '@/pages/magasin/Stock';
 import { Audit } from '@/pages/proprietaire/Audit';
 import { Interventions } from '@/pages/proprietaire/Interventions';
@@ -95,7 +96,8 @@ export const magasinRoutes = [
   { path: 'produits', element: <Stock /> },
   { path: 'achats', element: <Achats nouveau="/magasin/achats/nouveau" /> },
   { path: 'achats/nouveau', element: <NouvelAchat liste="/magasin/achats" profil="storekeeper" /> },
-  { path: 'inventaire', element: <StockCount /> },
+  { path: 'inventaire', element: <Inventaires nouveau="/magasin/inventaire/nouveau" /> },
+  { path: 'inventaire/nouveau', element: <NouvelInventaire liste="/magasin/inventaire" /> },
   { path: 'casse', element: <Casse /> },
   { path: 'compte', element: <MonCompte /> },
   ...redirectionsDe('/magasin').map((r) => ({ path: r.path, element: <Navigate to={r.to} replace /> })),
@@ -108,7 +110,8 @@ export const gerantRoutes = [
   { path: 'achats', element: <Achats nouveau="/gerant/achats/nouveau" /> },
   { path: 'achats/nouveau', element: <NouvelAchat liste="/gerant/achats" profil="manager" /> },
   { path: 'produits', element: <Stocks /> },
-  { path: 'inventaire', element: <StockCount /> },
+  { path: 'inventaire', element: <Inventaires nouveau="/gerant/inventaire/nouveau" /> },
+  { path: 'inventaire/nouveau', element: <NouvelInventaire liste="/gerant/inventaire" /> },
   { path: 'clients', element: <Clients /> },
   { path: 'caisses', element: <Caisse /> },
   { path: 'rapports', element: <Rapports /> },

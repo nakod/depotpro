@@ -4,8 +4,13 @@ namespace App\Service;
 
 use App\Entity\Site;
 use App\Entity\SiteProduct;
+use App\Entity\StockCountLine;
 use App\Entity\StockMovement;
+use App\Enum\AlertSeverity;
+use App\Enum\AlertType;
+use App\Enum\StockCountStatus;
 use App\Enum\StockMovementType;
+use App\Utils\Constants;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -46,6 +51,11 @@ class StockService
         $oldValues = $stock->getFullCrates();
         $stock->apply($deltaFull, $deltaEmpty);
 
+        if (null !== $occurredAt && (0 !== $deltaFull || 0 !== $deltaEmpty)
+            && !\in_array($type, [StockMovementType::STOCK_COUNT, StockMovementType::STOCK_COUNT_CORRECTION], true)) {
+            $this->corrigerInventaire($site, $siteProduct, $deltaFull, $deltaEmpty, $occurredAt);
+        }
+
         if ($deltaFull < 0) {
             if ($stock->getFullCrates() < 0) {
                 $this->alertes->stockNegatif($site, $siteProduct->getProduct(), $stock->getFullCrates(), $sourceType, $sourceId);
@@ -55,6 +65,44 @@ class StockService
         }
 
         return $mouvement;
+    }
+
+    /**
+     * Opération faite AVANT le comptage d'une ligne d'inventaire déjà validée,
+     * mais reçue après (vente hors ligne synchronisée en retard) : l'attendu
+     * relevé à la validation était faux. On corrige la première ligne validée
+     * comptée à cette heure ou après : écart recalculé, mouvement « correction
+     * d'inventaire » de sens contraire, alerte. Le stock final est juste.
+     */
+    private function corrigerInventaire(Site $site, SiteProduct $siteProduct, int $deltaFull, int $deltaEmpty, \DateTimeImmutable $occurredAt): void
+    {
+        /** @var StockCountLine|null $line */
+        $line = $this->em->createQueryBuilder()
+            ->select('l')->from(StockCountLine::class, 'l')->join('l.stockCount', 'c')
+            ->where('l.siteProduct = :sp')->setParameter('sp', $siteProduct->getId(), 'uuid')
+            ->andWhere('c.site = :site')->setParameter('site', $site->getId(), 'uuid')
+            ->andWhere('c.status = :st')->setParameter('st', StockCountStatus::VALIDATED->value)
+            ->andWhere('l.countedAt >= :at')->setParameter('at', $occurredAt)
+            ->orderBy('l.countedAt', 'ASC')
+            ->setMaxResults(1)
+            ->getQuery()->getOneOrNullResult();
+        if (null === $line) {
+            return;
+        }
+        $deposit = $siteProduct->isDeposit() ? $site->getCrateDeposit() : 0;
+        $before = [$line->getDiscrepancyFull() ?? 0, $line->getDiscrepancyEmpty() ?? 0];
+        $line->correct($deltaFull, $deltaEmpty, $siteProduct->getPurchasePrice(), $deposit);
+        $count = $line->getStockCount();
+        $id = $count->getId()->toRfc4122();
+        // Le stock vient d'être modifié en mémoire : l'écrire avant de le reverrouiller.
+        $this->em->flush();
+        $this->mouvement($site, $siteProduct, StockMovementType::STOCK_COUNT_CORRECTION,
+            ($line->getDiscrepancyFull() ?? 0) - $before[0], ($line->getDiscrepancyEmpty() ?? 0) - $before[1],
+            Constants::SOURCE_INVENTAIRE, $id, 'Correction inventaire '.$count->getNumber().' (opération synchronisée en retard)');
+        $this->alertes->creer($site, AlertType::STOCK_COUNT_CORRECTED, AlertSeverity::INFO,
+            \sprintf('Inventaire %s corrigé : une opération du %s sur %s est arrivée après la validation. Écart recalculé : %+d (au lieu de %+d).',
+                $count->getNumber(), $occurredAt->format('d/m/Y H:i'), AlertService::product($siteProduct->getProduct()), $line->getDiscrepancyFull() ?? 0, $before[0]),
+            Constants::SOURCE_INVENTAIRE, $id);
     }
 
     /** Fiche du catalogue verrouillée. */

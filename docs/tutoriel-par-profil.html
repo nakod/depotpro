@@ -217,9 +217,10 @@ footer{max-width:900px;margin:16px auto 0;color:var(--muted);font-size:12px;text
 </ol>
 <h3 id="faire-un-inventaire-comptage-a-laveugle">Faire un inventaire (comptage à l'aveugle)</h3>
 <ol>
-<li><strong>Inventaire</strong> → <strong>Nouvel inventaire</strong> : le stock théorique n'est pas affiché, c'est voulu.</li>
-<li>Pour chaque produit, saisissez les <strong>Pleins comptés</strong> et les <strong>Vides comptés</strong>.</li>
-<li>Touchez <strong>Envoyer pour validation</strong>. Le gérant compare avec le théorique et explique chaque écart.</li>
+<li><strong>Inventaire</strong> → <strong>Nouvel inventaire</strong>. Choisissez <strong>Inventaire complet</strong> (tous les produits du site) ou <strong>Inventaire partiel</strong> (une ou plusieurs catégories), et la zone si votre dépôt en a. Touchez <strong>Commencer le comptage</strong>.</li>
+<li>Pour chaque produit, saisissez les <strong>Pleins</strong> et les <strong>Vides</strong> (− et +, ou au clavier). Le stock attendu n'est pas affiché, c'est voulu. L'heure de chaque ligne est gardée : on peut compter pendant que le dépôt vend.</li>
+<li>Touchez <strong>Envoyer pour validation</strong>. S'il reste des produits non comptés, l'écran les liste : <strong>Les compter</strong>, ou <strong>Il n'y en a pas : envoyer</strong> (comptés à 0).</li>
+<li>Si le gérant vous renvoie des lignes, l'inventaire apparaît dans <strong>À recompter</strong> : touchez <strong>Recompter</strong>, comptez à nouveau ces produits seulement, puis <strong>Envoyer le recomptage</strong>.</li>
 </ol>
 <blockquote>
 <p>L'inventaire peut se faire hors ligne ; l'envoi part au retour du réseau. La validation, elle, est faite <strong>par une autre personne</strong> que celle qui a compté.</p>
@@ -240,10 +241,10 @@ footer{max-width:900px;margin:16px auto 0;color:var(--muted);font-size:12px;text
 <ol>
 <li><strong>Achats</strong> (filtre <strong>À valider</strong>) et <strong>Inventaire</strong> (badge <strong>N à valider</strong>) : les réceptions et inventaires en attente.</li>
 <li><strong>Achats</strong> → détail de l'achat : comparez <strong>Compté</strong> et <strong>Facturé</strong> ; l'<strong>Écart</strong> est calculé. Touchez <strong>Valider</strong> : le stock est mis à jour. <strong>Bon PDF</strong> pour l'archive.</li>
-<li><strong>Inventaire</strong> → détail : pour chaque produit en écart, choisissez le <strong>Motif</strong> — casse, perte / vol, erreur de saisie, offert, non justifié (obligatoire). La <strong>Valeur des écarts</strong> est calculée. Touchez <strong>Valider</strong> : le stock est ajusté. <strong>Rapport PDF</strong> pour l'archive.</li>
+<li><strong>Inventaire</strong> → détail : pour chaque ligne, <strong>Compté à HH:MM</strong>, <strong>Attendu à HH:MM</strong> (le stock de cette heure-là : les ventes faites ensuite ne créent pas d'écart) et l'<strong>Écart</strong>. Pour chaque écart, choisissez le <strong>Motif</strong> — casse, perte / vol, erreur de saisie, offert, non justifié — ou cochez <strong>À recompter</strong> si le chiffre vous semble faux (<strong>Envoyer en recomptage</strong>). Touchez <strong>Valider l'inventaire</strong> : le stock est ajusté. <strong>Rapport PDF</strong> pour l'archive.</li>
 </ol>
 <blockquote>
-<p>Vous ne pouvez pas valider un inventaire que vous avez compté vous-même.</p>
+<p>Vous ne pouvez pas valider un inventaire que vous avez compté vous-même. Seul le propriétaire peut valider son propre comptage (marqué « compté et validé par la même personne »).</p>
 </blockquote>
 <h3 id="suivre-et-valider-les-caisses">Suivre et valider les caisses</h3>
 <p><strong>Caisses</strong> :</p>

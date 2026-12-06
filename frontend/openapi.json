@@ -14255,6 +14255,264 @@
                 ]
             }
         },
+        "/api/stock_counts/{id}/preview": {
+            "get": {
+                "operationId": "stock_count_preview",
+                "tags": [
+                    "StockCount"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "StockCount resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockCount.jsonld-stock_count.read_operation.read_id"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockCount-stock_count.read_operation.read_id"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves a StockCount resource.",
+                "description": "Retrieves a StockCount resource.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "StockCount identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "StockCount status",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "status[]",
+                        "in": "query",
+                        "description": "StockCount status",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    }
+                ]
+            }
+        },
+        "/api/stock_counts/{id}/recount": {
+            "post": {
+                "operationId": "stock_count_recount",
+                "tags": [
+                    "StockCount"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "StockCount resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockCount.jsonld-stock_count.read_operation.read_id"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockCount-stock_count.read_operation.read_id"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Creates a StockCount resource.",
+                "description": "Creates a StockCount resource.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "StockCount identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "StockCount status",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "status[]",
+                        "in": "query",
+                        "description": "StockCount status",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "style": "deepObject",
+                        "explode": true
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new StockCount resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockCount.StockCountRecountInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockCount.StockCountRecountInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/stock_counts/{id}/validate": {
             "post": {
                 "operationId": "stock_count_validate",
@@ -15092,6 +15350,366 @@
                         },
                         "style": "deepObject",
                         "explode": true
+                    }
+                ]
+            }
+        },
+        "/api/stock_zones": {
+            "get": {
+                "operationId": "api_stock_zones_get_collection",
+                "tags": [
+                    "StockZone"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "StockZone collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "StockZone.jsonld-zone.read_id collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/StockZone.jsonld-zone.read_id"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/StockZone-zone.read_id"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves the collection of StockZone resources.",
+                "description": "Retrieves the collection of StockZone resources.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The collection page number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
+                        "name": "itemsPerPage",
+                        "in": "query",
+                        "description": "The number of items per page",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 30,
+                            "minimum": 0,
+                            "maximum": 200
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_stock_zones_post",
+                "tags": [
+                    "StockZone"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "StockZone resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockZone.jsonld-zone.read_id"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockZone-zone.read_id"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Creates a StockZone resource.",
+                "description": "Creates a StockZone resource.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new StockZone resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockZone-zone.write"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockZone-zone.write"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/stock_zones/{id}": {
+            "get": {
+                "operationId": "api_stock_zones_id_get",
+                "tags": [
+                    "StockZone"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "StockZone resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockZone.jsonld-zone.read_id"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockZone-zone.read_id"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves a StockZone resource.",
+                "description": "Retrieves a StockZone resource.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "StockZone identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "delete": {
+                "operationId": "api_stock_zones_id_delete",
+                "tags": [
+                    "StockZone"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "StockZone resource deleted"
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Removes the StockZone resource.",
+                "description": "Removes the StockZone resource.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "StockZone identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
                     }
                 ]
             }
@@ -19882,7 +20500,8 @@
                             "sale_cancellation",
                             "daily_report",
                             "code_request",
-                            "cash_offline_sale"
+                            "cash_offline_sale",
+                            "stock_count_corrected"
                         ]
                     },
                     "severity": {
@@ -19967,7 +20586,8 @@
                                     "sale_cancellation",
                                     "daily_report",
                                     "code_request",
-                                    "cash_offline_sale"
+                                    "cash_offline_sale",
+                                    "stock_count_corrected"
                                 ]
                             },
                             "severity": {
@@ -21473,6 +22093,14 @@
                             "integer",
                             "null"
                         ]
+                    },
+                    "countedAt": {
+                        "description": "Inventaire : heure du comptage de la ligne sur l'appareil (\u00e0 d\u00e9faut, celle de l'inventaire).",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -28084,14 +28712,41 @@
                         "type": "boolean"
                     },
                     "status": {
-                        "readOnly": true,
                         "default": "counted",
                         "type": "string",
                         "enum": [
                             "in_progress",
                             "counted",
+                            "to_recount",
                             "validated"
                         ]
+                    },
+                    "scope": {
+                        "default": "full",
+                        "type": "string",
+                        "enum": [
+                            "full",
+                            "partial"
+                        ]
+                    },
+                    "categories": {
+                        "description": "Inventaire partiel : identifiants des cat\u00e9gories compt\u00e9es (dp_category).",
+                        "type": "array",
+                        "items": {}
+                    },
+                    "zoneLabel": {
+                        "readOnly": true,
+                        "description": "Nom de la zone au moment du comptage (gard\u00e9 si la zone est supprim\u00e9e).",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "selfValidated": {
+                        "readOnly": true,
+                        "description": "Compt\u00e9 et valid\u00e9 par la m\u00eame personne (propri\u00e9taire seul, point 19).",
+                        "default": false,
+                        "type": "boolean"
                     },
                     "validatedAt": {
                         "readOnly": true,
@@ -28191,12 +28846,60 @@
                             "null"
                         ]
                     },
+                    "scope": {
+                        "enum": [
+                            "full",
+                            "partial"
+                        ],
+                        "description": "full = tous les produits actifs du site ; partial = cat\u00e9gories ou s\u00e9lection.",
+                        "default": "full",
+                        "type": "string"
+                    },
+                    "categories": {
+                        "description": "Inventaire partiel : identifiants (UUID) des cat\u00e9gories compt\u00e9es.",
+                        "type": "array",
+                        "items": {}
+                    },
+                    "zone": {
+                        "description": "Zone de rangement (IRI ou UUID), facultative.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "lines": {
                         "minItems": 1,
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/CountLineInput"
                         }
+                    },
+                    "occurredAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                }
+            },
+            "StockCount.StockCountRecountInput": {
+                "type": "object",
+                "description": "Inventaire : comptage pleins + vides. En mode aveugle, les quantit\u00e9s\nth\u00e9oriques ne sont photographi\u00e9es par le serveur QU'\u00c0 la validation\n(par une autre personne que le compteur) et jamais renvoy\u00e9es au compteur.",
+                "properties": {
+                    "lines": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CountLineInput"
+                        }
+                    },
+                    "stockCount": {
+                        "description": "Pour la synchro : inventaire vis\u00e9 (UUID).",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "occurredAt": {
                         "type": [
@@ -28223,6 +28926,11 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "recount": {
+                        "description": "Lignes renvoy\u00e9es en recomptage (UUID du produit du site) : rien n'est valid\u00e9.",
+                        "type": "array",
+                        "items": {}
                     }
                 }
             },
@@ -28242,14 +28950,41 @@
                                 "type": "boolean"
                             },
                             "status": {
-                                "readOnly": true,
                                 "default": "counted",
                                 "type": "string",
                                 "enum": [
                                     "in_progress",
                                     "counted",
+                                    "to_recount",
                                     "validated"
                                 ]
+                            },
+                            "scope": {
+                                "default": "full",
+                                "type": "string",
+                                "enum": [
+                                    "full",
+                                    "partial"
+                                ]
+                            },
+                            "categories": {
+                                "description": "Inventaire partiel : identifiants des cat\u00e9gories compt\u00e9es (dp_category).",
+                                "type": "array",
+                                "items": {}
+                            },
+                            "zoneLabel": {
+                                "readOnly": true,
+                                "description": "Nom de la zone au moment du comptage (gard\u00e9 si la zone est supprim\u00e9e).",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "selfValidated": {
+                                "readOnly": true,
+                                "description": "Compt\u00e9 et valid\u00e9 par la m\u00eame personne (propri\u00e9taire seul, point 19).",
+                                "default": false,
+                                "type": "boolean"
                             },
                             "validatedAt": {
                                 "readOnly": true,
@@ -28358,10 +29093,48 @@
                             null
                         ]
                     },
+                    "countedAt": {
+                        "description": "Heure du comptage de la ligne (appareil, born\u00e9e par le serveur) : l'attendu est celui de cette heure.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "clockCorrected": {
+                        "readOnly": true,
+                        "description": "Heure de l'appareil hors bornes : heure de r\u00e9ception retenue.",
+                        "default": false,
+                        "type": "boolean"
+                    },
+                    "recount": {
+                        "readOnly": true,
+                        "description": "Renvoy\u00e9e en recomptage par le validateur.",
+                        "default": false,
+                        "type": "boolean"
+                    },
                     "id": {
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
                         "type": "string",
                         "format": "uuid"
+                    },
+                    "siteProductId": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "format": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "deposit": {
+                        "readOnly": true,
+                        "type": "boolean"
                     },
                     "product": {
                         "readOnly": true,
@@ -28411,10 +29184,48 @@
                             null
                         ]
                     },
+                    "countedAt": {
+                        "description": "Heure du comptage de la ligne (appareil, born\u00e9e par le serveur) : l'attendu est celui de cette heure.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "clockCorrected": {
+                        "readOnly": true,
+                        "description": "Heure de l'appareil hors bornes : heure de r\u00e9ception retenue.",
+                        "default": false,
+                        "type": "boolean"
+                    },
+                    "recount": {
+                        "readOnly": true,
+                        "description": "Renvoy\u00e9e en recomptage par le validateur.",
+                        "default": false,
+                        "type": "boolean"
+                    },
                     "id": {
                         "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
                         "type": "string",
                         "format": "uuid"
+                    },
+                    "siteProductId": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "format": {
+                        "readOnly": true,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "deposit": {
+                        "readOnly": true,
+                        "type": "boolean"
                     },
                     "product": {
                         "readOnly": true,
@@ -28450,6 +29261,7 @@
                             "supplier_return",
                             "breakage",
                             "stock_count",
+                            "stock_count_correction",
                             "cancellation",
                             "opening"
                         ]
@@ -28631,6 +29443,7 @@
                                     "supplier_return",
                                     "breakage",
                                     "stock_count",
+                                    "stock_count_correction",
                                     "cancellation",
                                     "opening"
                                 ]
@@ -28733,6 +29546,83 @@
                     }
                 ],
                 "description": "Journal de stock : la v\u00e9rit\u00e9 comptable. AJOUT SEUL (aucun PATCH / DELETE) ;\n\u00e9crit uniquement par App\\Service\\StockService.\nstock.pleins = SUM(deltaPleins), stock.vides = SUM(deltaVides)."
+            },
+            "StockZone-zone.read_id": {
+                "type": "object",
+                "description": "Zone de rangement d'un site (magasin, cour, chambre froide), facultative :\nun site sans zone n'en voit rien. Un inventaire peut \u00eatre fait par zone ; \u00e0\nla validation, les inventaires des autres zones en attente sont additionn\u00e9s.",
+                "required": [
+                    "label"
+                ],
+                "properties": {
+                    "label": {
+                        "maxLength": 60,
+                        "default": "",
+                        "type": "string"
+                    },
+                    "sortOrder": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "id": {
+                        "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                }
+            },
+            "StockZone-zone.write": {
+                "type": "object",
+                "description": "Zone de rangement d'un site (magasin, cour, chambre froide), facultative :\nun site sans zone n'en voit rien. Un inventaire peut \u00eatre fait par zone ; \u00e0\nla validation, les inventaires des autres zones en attente sont additionn\u00e9s.",
+                "required": [
+                    "label"
+                ],
+                "properties": {
+                    "label": {
+                        "maxLength": 60,
+                        "default": "",
+                        "type": "string"
+                    },
+                    "sortOrder": {
+                        "default": 0,
+                        "type": "integer"
+                    }
+                }
+            },
+            "StockZone.jsonld-zone.read_id": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "label"
+                        ],
+                        "properties": {
+                            "label": {
+                                "maxLength": 60,
+                                "default": "",
+                                "type": "string"
+                            },
+                            "sortOrder": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "id": {
+                                "description": "Identifiant choisi par l'appareil (cr\u00e9ation hors ligne), avant la premi\u00e8re \u00e9criture.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ],
+                "description": "Zone de rangement d'un site (magasin, cour, chambre froide), facultative :\nun site sans zone n'en voit rien. Un inventaire peut \u00eatre fait par zone ; \u00e0\nla validation, les inventaires des autres zones en attente sont additionn\u00e9s."
             },
             "Subscription-subscription.read_id_timestamps": {
                 "type": "object",
@@ -32074,6 +32964,10 @@
         {
             "name": "StockMovement",
             "description": "Journal de stock : la v\u00e9rit\u00e9 comptable. AJOUT SEUL (aucun PATCH / DELETE) ;\n\u00e9crit uniquement par App\\Service\\StockService.\nstock.pleins = SUM(deltaPleins), stock.vides = SUM(deltaVides)."
+        },
+        {
+            "name": "StockZone",
+            "description": "Zone de rangement d'un site (magasin, cour, chambre froide), facultative :\nun site sans zone n'en voit rien. Un inventaire peut \u00eatre fait par zone ; \u00e0\nla validation, les inventaires des autres zones en attente sont additionn\u00e9s."
         },
         {
             "name": "Subscription",
