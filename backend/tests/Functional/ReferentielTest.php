@@ -92,8 +92,34 @@ class ReferentielTest extends AppApiTestCase
         self::assertSame(0, $r->toArray()['moneyBalance']);
         self::assertSame('a_jour', $r->toArray()['state']);
 
-        $this->login(TestData::VENDEUR)->request('POST', '/api/customers', ['json' => ['name' => 'X', 'type' => 'bar']]);
+        // Point 17 : le caissier crée un client, sans crédit ; il ne modifie pas une fiche.
+        $vendeur = $this->login(TestData::VENDEUR);
+        $c = $vendeur->request('POST', '/api/customers', ['json' => ['name' => 'Cantine du lycée', 'type' => 'other', 'typeDetail' => 'Cantine scolaire', 'phone' => '+2290197000099', 'creditLimit' => 500000]]);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(0, $c->toArray()['creditLimit']);
+        self::assertSame('Cantine scolaire', $c->toArray()['typeDetail']);
+        $vendeur->request('PATCH', $c->toArray()['@id'], ['json' => ['creditLimit' => 1000], 'headers' => ['content-type' => 'application/merge-patch+json']]);
         self::assertResponseStatusCodeSame(403);
+
+        // Précision gardée seulement pour « Autre ».
+        $bar = $this->login(TestData::GERANT)->request('POST', '/api/customers', ['json' => ['name' => 'Bar Deux', 'type' => 'bar', 'typeDetail' => 'ignoré']])->toArray();
+        self::assertNull($bar['typeDetail']);
+    }
+
+    public function testTelephoneDejaEnregistreRefuse(): void
+    {
+        $this->login(TestData::VENDEUR)->request('POST', '/api/customers', ['json' => ['name' => 'Autre Bon Coin', 'type' => 'maquis', 'phone' => '+2290197000001']]);
+        self::assertResponseStatusCodeSame(409);
+        self::assertStringContainsString('Ce client existe déjà : Maquis Le Bon Coin', $this->getClient()->getResponse()->getContent(false));
+
+        // Hors ligne : la création passe, le gérant est alerté du doublon.
+        $r = $this->login(TestData::VENDEUR, ['device' => TestData::CAISSE])->request('POST', '/api/sync', ['json' => ['operations' => [[
+            'id' => (string) \Symfony\Component\Uid\Uuid::v7(), 'type' => 'customer.create', 'occurredAt' => (new \DateTimeImmutable())->format(\DATE_ATOM),
+            'payload' => ['id' => (string) \Symfony\Component\Uid\Uuid::v7(), 'name' => 'Bon Coin bis', 'type' => 'maquis', 'phone' => '+2290197000001', 'creditLimit' => 9000],
+        ]]]])->toArray();
+        self::assertSame('applied', $r['results'][0]['status'], json_encode($r));
+        self::assertSame(1, $this->compter('dp_alert', "type = 'duplicate_customer'"));
+        self::assertSame(0, (int) $this->em()->getConnection()->fetchOne("SELECT credit_limit FROM dp_customer WHERE name = 'Bon Coin bis'"));
     }
 
     public function testRechercheEtTri(): void

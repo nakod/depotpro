@@ -138,6 +138,7 @@ export interface SiteProduct extends Ref {
 export interface Customer extends Ref {
   name: string;
   type: string;
+  typeDetail?: string | null;
   district: string | null;
   phone: string | null;
   creditLimit: number;

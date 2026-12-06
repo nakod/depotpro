@@ -55,6 +55,7 @@ Ce document liste les règles **vérifiées par le code** (et couvertes par les 
 - **Lecture** : le prix d'achat, les marges, le stock, le seuil et les traces ne sont **jamais** renvoyés au vendeur ni au magasinier (`GET /api/site_products`). Les rapports consolidés regroupent par produit générique.
 - Suppression **logique** des produits génériques (`deleted_at`) ; une fiche du site se retire par `active = false`, jamais supprimée si elle a des mouvements.
 - Verrou optimiste : la fiche du site renvoie `version` ; une modification avec une version dépassée répond 409.
+- **Clients** (points 6 et 17, `CustomerService`) : types maquis, bar, hôtel, buvette, boutique, événementiel, particulier et **autre** (précision facultative `type_detail`, gardée seulement pour « Autre »). Le **caissier crée** un client (`POST /customers`, `ROLE_SELLER`) avec un **plafond forcé à 0** ; seul le gérant et plus modifient une fiche (`PATCH`). Un **téléphone déjà enregistré** dans la compagnie est refusé (**409** « Ce client existe déjà : … ») ; hors ligne, la création est acceptée à la synchro et une alerte `duplicate_customer` prévient le gérant.
 - Chaque `dp_customer_ledger_entry` porte le `site_id` où l'opération a eu lieu ; la dette et les casiers dus du client se lisent au total (compagnie) et par site.
 
 ## 4. Stocks et comptes clients (journaux)

@@ -73,6 +73,7 @@ export const TYPES_CLIENT: Record<string, string> = {
   shop: 'Boutique',
   events: 'Événementiel',
   individual: 'Particulier',
+  other: 'Autre',
 };
 
 export const CATEGORIES: Record<string, string> = {

@@ -24,6 +24,7 @@ enum AlertType: string
     case CODE_REQUEST = 'code_request';
     case CASH_OFFLINE_SALE = 'cash_offline_sale';
     case STOCK_COUNT_CORRECTED = 'stock_count_corrected';
+    case DUPLICATE_CUSTOMER = 'duplicate_customer';
 
     public function label(): string
     {
@@ -44,6 +45,7 @@ enum AlertType: string
             self::CODE_REQUEST => 'Demande de nouveau code',
             self::CASH_OFFLINE_SALE => 'Vente hors ligne sans caisse',
             self::STOCK_COUNT_CORRECTED => 'Inventaire corrigé par une opération synchronisée',
+            self::DUPLICATE_CUSTOMER => 'Client en double',
         };
     }
 }

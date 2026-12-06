@@ -2006,7 +2006,7 @@ export interface components {
          */
         "Alert-alert.read_id": {
             /** @enum {string} */
-            type?: "low_stock" | "count_discrepancy" | "receipt_discrepancy" | "cash_discrepancy" | "credit_limit_exceeded" | "off_hours" | "negative_stock" | "suspicious_device_time" | "rejected_operation" | "unmatched_payment" | "late_customer" | "sale_cancellation" | "daily_report" | "code_request" | "cash_offline_sale" | "stock_count_corrected";
+            type?: "low_stock" | "count_discrepancy" | "receipt_discrepancy" | "cash_discrepancy" | "credit_limit_exceeded" | "off_hours" | "negative_stock" | "suspicious_device_time" | "rejected_operation" | "unmatched_payment" | "late_customer" | "sale_cancellation" | "daily_report" | "code_request" | "cash_offline_sale" | "stock_count_corrected" | "duplicate_customer";
             /** @enum {string} */
             severity?: "info" | "warning" | "critical";
             message?: string;
@@ -2031,7 +2031,7 @@ export interface components {
          */
         "Alert.jsonld-alert.read_id": components["schemas"]["HydraItemBaseSchema"] & {
             /** @enum {string} */
-            type?: "low_stock" | "count_discrepancy" | "receipt_discrepancy" | "cash_discrepancy" | "credit_limit_exceeded" | "off_hours" | "negative_stock" | "suspicious_device_time" | "rejected_operation" | "unmatched_payment" | "late_customer" | "sale_cancellation" | "daily_report" | "code_request" | "cash_offline_sale" | "stock_count_corrected";
+            type?: "low_stock" | "count_discrepancy" | "receipt_discrepancy" | "cash_discrepancy" | "credit_limit_exceeded" | "off_hours" | "negative_stock" | "suspicious_device_time" | "rejected_operation" | "unmatched_payment" | "late_customer" | "sale_cancellation" | "daily_report" | "code_request" | "cash_offline_sale" | "stock_count_corrected" | "duplicate_customer";
             /** @enum {string} */
             severity?: "info" | "warning" | "critical";
             message?: string;
@@ -2886,7 +2886,9 @@ export interface components {
              * @default maquis
              * @enum {string}
              */
-            type: "maquis" | "bar" | "hotel" | "refreshment_stand" | "shop" | "events" | "individual";
+            type: "maquis" | "bar" | "hotel" | "refreshment_stand" | "shop" | "events" | "individual" | "other";
+            /** @description Type « Autre » : précision facultative (ex. « Cantine scolaire »). */
+            typeDetail?: string | null;
             district?: string | null;
             phone?: string | null;
             /** @default 0 */
@@ -2932,7 +2934,9 @@ export interface components {
              * @default maquis
              * @enum {string}
              */
-            type: "maquis" | "bar" | "hotel" | "refreshment_stand" | "shop" | "events" | "individual";
+            type: "maquis" | "bar" | "hotel" | "refreshment_stand" | "shop" | "events" | "individual" | "other";
+            /** @description Type « Autre » : précision facultative (ex. « Cantine scolaire »). */
+            typeDetail?: string | null;
             district?: string | null;
             phone?: string | null;
             /** @default 0 */
@@ -2950,7 +2954,9 @@ export interface components {
              * @default maquis
              * @enum {string}
              */
-            type: "maquis" | "bar" | "hotel" | "refreshment_stand" | "shop" | "events" | "individual";
+            type: "maquis" | "bar" | "hotel" | "refreshment_stand" | "shop" | "events" | "individual" | "other";
+            /** @description Type « Autre » : précision facultative (ex. « Cantine scolaire »). */
+            typeDetail?: string | null;
             district?: string | null;
             phone?: string | null;
             /** @default 0 */
@@ -3017,7 +3023,9 @@ export interface components {
              * @default maquis
              * @enum {string}
              */
-            type: "maquis" | "bar" | "hotel" | "refreshment_stand" | "shop" | "events" | "individual";
+            type: "maquis" | "bar" | "hotel" | "refreshment_stand" | "shop" | "events" | "individual" | "other";
+            /** @description Type « Autre » : précision facultative (ex. « Cantine scolaire »). */
+            typeDetail?: string | null;
             district?: string | null;
             phone?: string | null;
             /** @default 0 */

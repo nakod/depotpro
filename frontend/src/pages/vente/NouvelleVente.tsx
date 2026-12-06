@@ -5,7 +5,8 @@ import { api } from '@/api/http';
 import { ApiError, messageErreur } from '@/api/errors';
 import type { CashSession, Categorie, Customer, Hydra, Sale, SiteProduct } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { FicheClient } from '@/pages/gerant/Clients';
+import { NouveauClientDrawer } from '@/components/NouveauClientDrawer';
+import { libelleType } from '@/pages/clients/Clients';
 import { AmountInput } from '@/components/AmountInput';
 import { AsyncButton } from '@/components/AsyncButton';
 import { CategoryChips, TOUTES_CATEGORIES } from '@/components/CategoryChips';
@@ -87,7 +88,7 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
     lines: { name: string; quantity: number; prix: number }[]; date: string; seller: string; site: string; horsLigne: boolean;
   } | null>(null);
   const [motif, setMotif] = useState('');
-  const [clientDrawer, setClientDrawer] = useState(false);
+  const [clientDrawer, setClientDrawer] = useState<string | null>(null);
   const gerant = profil === 'manager';
 
   const { data: produits = [] } = useQuery({ queryKey: ['catalogue-vente'], queryFn: () => api<Hydra<SiteProduct>>('/api/site_products', { query: { itemsPerPage: 200, active: true } }).then((r) => r.member) });
@@ -284,12 +285,12 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
                 getSub={(c) => [c.type, c.phone].filter(Boolean).join(' · ')}
                 getPhone={(c) => c.phone}
                 onPick={(c) => maj({ clientId: c.id })}
-                onCreate={() => setClientDrawer(true)}
+                onCreate={(texte) => setClientDrawer(texte)}
                 hint={client ? undefined : 'Aucun client choisi = vente au comptoir (ni crédit, ni casiers au compte).'}
               />
               {client ? (
                 <div className="picker" style={{ marginTop: 10 }}>
-                  <div className="chosen"><span className="ini">{client.name.slice(0, 2).toUpperCase()}</span><span><b>{client.name}</b><span>{client.type} · doit {fcfa(client.moneyBalance)} · plafond {fcfa(client.creditLimit)}</span></span><button type="button" className="btn sm" onClick={() => maj({ clientId: '' })}>Changer</button></div>
+                  <div className="chosen"><span className="ini">{client.name.slice(0, 2).toUpperCase()}</span><span><b>{client.name}</b><span>{libelleType(client)}{client.phone ? ` · ${client.phone}` : ''} · doit {fcfa(client.moneyBalance)} · plafond {fcfa(client.creditLimit)}</span></span><button type="button" className="btn sm" onClick={() => maj({ clientId: '' })}>Changer</button></div>
                 </div>
               ) : null}
               {!gerant ? <div className="banner info" style={{ marginTop: 10 }}>Un client créé par le caissier n’a pas de crédit : le plafond reste à 0 jusqu’à l’accord du gérant.</div> : null}
@@ -323,7 +324,21 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
           />
         )}
       </EditorLayout>
-      {clientDrawer ? <FicheClient onClose={() => setClientDrawer(false)} onDone={async () => { await qc.invalidateQueries({ queryKey: ['clients-vente'] }); void rafraichirReferentiel(['clients']); }} /> : null}
+      <NouveauClientDrawer
+        open={clientDrawer !== null}
+        texte={clientDrawer ?? ''}
+        onClose={() => setClientDrawer(null)}
+        clients={clients}
+        gerant={gerant}
+        enLigne={online}
+        onChoisir={(c) => maj({ clientId: c.id })}
+        onCree={async (c) => {
+          qc.setQueryData<Customer[]>(['clients-vente'], (l) => [...(l ?? []), c]);
+          maj({ clientId: c.id });
+          toast(`${c.name} créé et choisi pour la vente.`);
+          if (online) void rafraichirReferentiel(['clients']);
+        }}
+      />
       <Drawer titre="Ouvrir ma caisse" open={ouvert} onClose={() => setOuvert(false)} footer={<><button className="btn" type="button" onClick={() => setOuvert(false)}>Annuler</button><AsyncButton className="btn pri" type="button" onClick={ouvrirCaisse}>Ouvrir la caisse</AsyncButton></>}>
         <p className="muted">Fond de caisse au début du service. 0 est accepté.</p>
         <div className="field"><label htmlFor="fond-vente">Fond de caisse (FCFA)</label><AmountInput id="fond-vente" label="Fond de caisse" value={fond} onChange={setFond} /></div>

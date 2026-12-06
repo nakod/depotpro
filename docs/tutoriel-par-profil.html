@@ -190,7 +190,7 @@ footer{max-width:900px;margin:16px auto 0;color:var(--muted);font-size:12px;text
 <strong>Erreur sur un ticket</strong> : vous ne pouvez pas l'annuler vous-même ; prévenez le gérant.</p>
 </blockquote>
 <h3 id="consulter-le-solde-dun-client">Consulter le solde d'un client</h3>
-<p><strong>Clients</strong> : ce que chaque client doit en argent (<strong>Doit</strong>), en <strong>Emballages</strong>, son <strong>Crédit disponible</strong> et son <strong>État</strong> (à jour, en retard, plafond dépassé). Lecture seule.</p>
+<p><strong>Clients</strong> : ce que chaque client doit (<strong>Doit</strong>), la part de son plafond utilisée et son <strong>État</strong> (Plafond dépassé, Proche du plafond, À jour, Ne doit rien). Touchez un client pour <strong>encaisser un paiement</strong> (votre caisse doit être ouverte ; jamais plus que ce qu'il doit). <strong>Nouveau client</strong> : nom, téléphone, type (dont <strong>Autre</strong>, avec une précision), quartier ; il n'a pas de crédit tant que le gérant n'a pas fixé son plafond. Un téléphone déjà enregistré est refusé (« Ce client existe déjà »).</p>
 <h3 id="cloturer-sa-caisse-fin-de-vacation">Clôturer sa caisse (fin de vacation)</h3>
 <ol>
 <li><strong>Ma caisse</strong> : vous voyez les <strong>Ventes de la session</strong> et les montants attendus (espèces, MTN MoMo, Moov Money, ventes à crédit).</li>
@@ -253,13 +253,13 @@ footer{max-width:900px;margin:16px auto 0;color:var(--muted);font-size:12px;text
 <li><strong>Tickets récents</strong> : pour annuler un ticket erroné, touchez <strong>Annuler</strong> et indiquez le motif. Le stock et le compte du client sont rétablis ; rien n'est effacé, l'annulation est tracée.</li>
 </ul>
 <h3 id="gerer-les-clients-et-le-credit">Gérer les clients et le crédit</h3>
-<p><strong>Clients</strong> : <strong>Total des créances</strong>, <strong>Emballages dus</strong>, <strong>Clients à risque</strong>.</p>
+<p><strong>Clients</strong> : cartes <strong>Tous</strong>, <strong>Doivent</strong>, <strong>Plafond dépassé</strong> (nombre et total dû), jauge du plafond par client.</p>
 <ul>
-<li><strong>Nouveau client</strong> : nom, type (maquis, bar, hôtel…), quartier, téléphone, <strong>Plafond de crédit (FCFA)</strong>.</li>
+<li><strong>Nouveau client</strong> : nom, téléphone, type (maquis, bar, hôtel… ou <strong>Autre</strong> avec une précision), quartier, <strong>Plafond de crédit (FCFA)</strong>. Un téléphone déjà enregistré est refusé.</li>
 <li><strong>Encaisser un paiement</strong> : un client vient régler sa dette ; montant, mode de paiement (référence pour MoMo / Moov).</li>
-<li><strong>Retour d'emballages</strong> : un client rapporte des casiers vides qu'il devait.</li>
+<li><strong>Plafond de crédit</strong> : modifiable dans le détail du client, par le gérant seulement. Les casiers vides rapportés se saisissent dans une vente (vides en trop = retour de casiers).</li>
 <li><strong>Relancer (WhatsApp)</strong> : envoie un rappel au client en retard.</li>
-<li><strong>Derniers mouvements</strong> : l'historique du client.</li>
+<li>Les clients créés par un caissier arrivent avec un plafond à 0 : fixez-le dans leur fiche.</li>
 </ul>
 <h3 id="stocks-et-seuils-dalerte">Stocks et seuils d'alerte</h3>
 <p><strong>Produits</strong> → <strong>État du stock</strong> : cartes <strong>Tous</strong>, <strong>Stock suffisant</strong>, <strong>Stock bas</strong>, <strong>Rupture</strong> ; pleins, vides, seuil, prix d'achat et de vente, statut, valeur d'achat en pied de tableau. Touchez un produit pour changer ses <strong>prix</strong> et son <strong>seuil d'alerte</strong> (les nouveaux prix s'appliquent aux prochaines ventes et aux prochains achats de ce site). <strong>Nouveau produit</strong> ajoute un produit au catalogue ; l'onglet <strong>Mouvements</strong> montre le journal (ventes, achats, inventaires, casse, retours de vides).</p>

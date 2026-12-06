@@ -15,6 +15,7 @@ enum CustomerType: string
     case SHOP = 'shop';
     case EVENTS = 'events';
     case INDIVIDUAL = 'individual';
+    case OTHER = 'other';
 
     public function label(): string
     {
@@ -26,6 +27,7 @@ enum CustomerType: string
             self::SHOP => 'Boutique',
             self::EVENTS => 'Événementiel',
             self::INDIVIDUAL => 'Particulier',
+            self::OTHER => 'Autre',
         };
     }
 }

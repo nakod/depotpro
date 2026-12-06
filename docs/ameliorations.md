@@ -11,7 +11,7 @@ Points relevés en revue, à corriger plus tard (pas urgents). Chaque point indi
 | 3 | Motif d'une intervention du Support : liste de motifs au lieu d'un texte libre | À faire |
 | 4 | Œil pour afficher / masquer le mot de passe ou le code saisi | À faire |
 | 5 | Menu latéral : le bouton profil (en bas) ouvre un sous-menu avec les « Réglages » | À faire |
-| 6 | Type de client : ajouter l'option « Autre » | À faire |
+| 6 | Type de client : ajouter l'option « Autre » | Fait (lot 7) |
 | 7 | « Approvisionnement » devient « Achats » : liste des achats, bouton « Nouvel achat » en haut à droite | À faire |
 | 8 | « Ventes » : liste des ventes, bouton « Nouvelle vente » (choix des produits, puis paiements) | À faire |
 | 9 | Maquettes des pages « Nouvelle vente » et « Nouvel achat » à partir de captures d'écran | Maquettes faites (`docs/template/`), à valider |
@@ -22,7 +22,7 @@ Points relevés en revue, à corriger plus tard (pas urgents). Chaque point indi
 | 14 | Abonnement : « Achats » dans le pack Essentiel | À décider |
 | 15 | Prix : appliquer un changement de prix à plusieurs sites | À décider |
 | 16 | Caissier sur plusieurs sites : une seule caisse ouverte à la fois | À décider |
-| 17 | Fournisseurs et clients partagés : qui crée, qui modifie ; création d'un client par le caissier | À décider |
+| 17 | Fournisseurs et clients partagés : qui crée, qui modifie ; création d'un client par le caissier | Clients faits (lot 7) ; fournisseurs : page à dessiner |
 | 18 | Création d'un produit : en ligne seulement | À décider |
 | 19 | Inventaire : validation par le propriétaire seul dans un petit dépôt | Fait (lot 5) : propriétaire seul, pas le directeur |
 | 20 | Consigne par produit (question terrain) | À vérifier sur le terrain |
@@ -980,6 +980,8 @@ Chaque lot : serveur, puis PWA, puis tests, puis documentation (`REGLES-METIERS.
 **Fait (6 décembre 2026).** `pages/produits/Produits.tsx` remplace `gerant/Stocks.tsx` et `magasin/Stock.tsx` : onglets État du stock / Mouvements, cartes Tous / Stock suffisant / Stock bas / Rupture, recherche sans accents et filtre catégorie, pied avec totaux et valeur d'achat, `?f=bas`, détail avec prix et seuil modifiables, « Nouveau produit » et « Faire un inventaire » ; magasinier : catalogue seul et bandeau. Serveur : `GET /stock_movements` réservé au gérant et plus (le magasinier recevait jusqu'ici le journal). Tests : `StockTest` (403 du magasinier), `Produits.test.ts`.
 
 **Lot 7 — Clients** (points 6, 17 ; maquette `clients.html`) : *serveur* : aujourd'hui `POST /api/customers` est réservé au gérant ; l'ouvrir au caissier (`ROLE_SELLER`), le serveur forçant alors le plafond à 0, et refuser un téléphone déjà enregistré dans la compagnie (409 avec le nom du client existant) ; `PATCH` reste au gérant. *PWA* : cartes **Tous / Doivent / Plafond dépassé** (nombre + total dû) ; recherche nom, quartier, téléphone ; colonnes Client (nom + type · téléphone), Quartier, Doit, **Plafond utilisé** (jauge verte, orange au-delà de 80 %, rouge au-delà de 100 %, « N % de plafond »), État (Plafond dépassé, Proche du plafond, À jour, Ne doit rien). Détail : type, téléphone, quartier, plafond, **Doit** ; bloc « Encaisser un paiement » (montant, mode, bouton « Tout ce qu'il doit : … » ; refus si plus que la dette) ; plafond modifiable **par le gérant seulement** ; « Relancer » (WhatsApp, `POST /api/customers/{id}/reminders`). « Nouveau client » : même panneau que dans la vente, doublon de téléphone refusé, plafond saisi par le gérant, 0 pour le caissier. Encaissement par un caissier : exige sa caisse ouverte (point 11).
+
+**Fait (6 décembre 2026).** Serveur : `CustomerType::OTHER` et `dp_customer.type_detail`, `CustomerService` (plafond 0 pour un client créé par le caissier, téléphone déjà connu → 409 avec le nom, synchro acceptée avec alerte `duplicate_customer`, choix par défaut du § 22.8), `POST /customers` ouvert au caissier, `customer.create` hors ligne ouvert au caissier. PWA : `pages/clients/Clients.tsx` (remplace `gerant/Clients.tsx` et `vente/SoldesClients.tsx`) et `components/NouveauClientDrawer.tsx`, aussi utilisé par la vente (doublon signalé pendant la saisie, « Le choisir », pré-remplissage nom ou téléphone, création hors ligne). Tests : `ReferentielTest` (caissier, « Autre », doublon, synchro), `Clients.test.ts`. Retiré de la page Clients faute de maquette : le retour d'emballages isolé et l'historique du client (le retour de casiers se fait dans la vente).
 
 **Lot 8 — Caisse** (point 11 ; maquette `caisse.html`) :
 

@@ -20501,7 +20501,8 @@
                             "daily_report",
                             "code_request",
                             "cash_offline_sale",
-                            "stock_count_corrected"
+                            "stock_count_corrected",
+                            "duplicate_customer"
                         ]
                     },
                     "severity": {
@@ -20587,7 +20588,8 @@
                                     "daily_report",
                                     "code_request",
                                     "cash_offline_sale",
-                                    "stock_count_corrected"
+                                    "stock_count_corrected",
+                                    "duplicate_customer"
                                 ]
                             },
                             "severity": {
@@ -22585,7 +22587,16 @@
                             "refreshment_stand",
                             "shop",
                             "events",
-                            "individual"
+                            "individual",
+                            "other"
+                        ]
+                    },
+                    "typeDetail": {
+                        "maxLength": 100,
+                        "description": "Type \u00ab Autre \u00bb : pr\u00e9cision facultative (ex. \u00ab Cantine scolaire \u00bb).",
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "district": {
@@ -22692,7 +22703,16 @@
                             "refreshment_stand",
                             "shop",
                             "events",
-                            "individual"
+                            "individual",
+                            "other"
+                        ]
+                    },
+                    "typeDetail": {
+                        "maxLength": 100,
+                        "description": "Type \u00ab Autre \u00bb : pr\u00e9cision facultative (ex. \u00ab Cantine scolaire \u00bb).",
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "district": {
@@ -22736,7 +22756,16 @@
                             "refreshment_stand",
                             "shop",
                             "events",
-                            "individual"
+                            "individual",
+                            "other"
+                        ]
+                    },
+                    "typeDetail": {
+                        "maxLength": 100,
+                        "description": "Type \u00ab Autre \u00bb : pr\u00e9cision facultative (ex. \u00ab Cantine scolaire \u00bb).",
+                        "type": [
+                            "string",
+                            "null"
                         ]
                     },
                     "district": {
@@ -22873,7 +22902,16 @@
                                     "refreshment_stand",
                                     "shop",
                                     "events",
-                                    "individual"
+                                    "individual",
+                                    "other"
+                                ]
+                            },
+                            "typeDetail": {
+                                "maxLength": 100,
+                                "description": "Type \u00ab Autre \u00bb : pr\u00e9cision facultative (ex. \u00ab Cantine scolaire \u00bb).",
+                                "type": [
+                                    "string",
+                                    "null"
                                 ]
                             },
                             "district": {

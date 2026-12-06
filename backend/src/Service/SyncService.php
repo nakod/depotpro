@@ -55,6 +55,7 @@ class SyncService
         private readonly CashService $caisse,
         private readonly PurchaseReceiptService $receptions,
         private readonly StockCountService $inventaires,
+        private readonly CustomerService $clients,
         private readonly AlertService $alertes,
         private readonly Log $log,
         #[Autowire('%app.ecart_horloge_tolere%')] private readonly int $ecartHorloge,
@@ -172,7 +173,7 @@ class SyncService
                 return $this->caisse->ouvrir($in->openingFloat, null !== $in->id ? Uuid::fromString($in->id) : null, $in->occurredAt)->getId()->toRfc4122();
             }),
             'cash.close' => $this->exiger('ROLE_SELLER', fn () => $this->close($payload)),
-            'customer.create' => $this->exiger('ROLE_MANAGER', fn () => $this->creerClient($payload)),
+            'customer.create' => $this->exiger('ROLE_SELLER', fn () => $this->creerClient($payload)),
             'crate_return.create' => $this->context->isGranted('ROLE_SELLER') || $this->context->isGranted('ROLE_STOREKEEPER')
                 ? $this->retour($payload)
                 : throw new AccessDeniedHttpException('Votre rôle ne permet pas cette opération.'),
@@ -207,6 +208,7 @@ class SyncService
         if (\is_string($id) && Uuid::isValid($id)) {
             $customer->setId(Uuid::fromString($id));
         }
+        $this->clients->preparer($customer, null, true);
         $this->validate($customer);
         $this->em->persist($customer);
         $this->em->flush();

@@ -118,7 +118,7 @@ Votre menu : **Ventes** (liste des ventes, bouton **Nouvelle vente**), **Ma cais
 
 ### Consulter le solde d'un client
 
-**Clients** : ce que chaque client doit en argent (**Doit**), en **Emballages**, son **Crédit disponible** et son **État** (à jour, en retard, plafond dépassé). Lecture seule.
+**Clients** : ce que chaque client doit (**Doit**), la part de son plafond utilisée et son **État** (Plafond dépassé, Proche du plafond, À jour, Ne doit rien). Touchez un client pour **encaisser un paiement** (votre caisse doit être ouverte ; jamais plus que ce qu'il doit). **Nouveau client** : nom, téléphone, type (dont **Autre**, avec une précision), quartier ; il n'a pas de crédit tant que le gérant n'a pas fixé son plafond. Un téléphone déjà enregistré est refusé (« Ce client existe déjà »).
 
 ### Clôturer sa caisse (fin de vacation)
 
@@ -193,13 +193,13 @@ Vous pilotez le dépôt au quotidien. Votre menu : **Accueil**, **Ventes**, **Ac
 
 ### Gérer les clients et le crédit
 
-**Clients** : **Total des créances**, **Emballages dus**, **Clients à risque**.
+**Clients** : cartes **Tous**, **Doivent**, **Plafond dépassé** (nombre et total dû), jauge du plafond par client.
 
-- **Nouveau client** : nom, type (maquis, bar, hôtel…), quartier, téléphone, **Plafond de crédit (FCFA)**.
+- **Nouveau client** : nom, téléphone, type (maquis, bar, hôtel… ou **Autre** avec une précision), quartier, **Plafond de crédit (FCFA)**. Un téléphone déjà enregistré est refusé.
 - **Encaisser un paiement** : un client vient régler sa dette ; montant, mode de paiement (référence pour MoMo / Moov).
-- **Retour d'emballages** : un client rapporte des casiers vides qu'il devait.
+- **Plafond de crédit** : modifiable dans le détail du client, par le gérant seulement. Les casiers vides rapportés se saisissent dans une vente (vides en trop = retour de casiers).
 - **Relancer (WhatsApp)** : envoie un rappel au client en retard.
-- **Derniers mouvements** : l'historique du client.
+- Les clients créés par un caissier arrivent avec un plafond à 0 : fixez-le dans leur fiche.
 
 ### Stocks et seuils d'alerte
 

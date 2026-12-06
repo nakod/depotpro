@@ -42,7 +42,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             security: "is_granted('ROLE_MANAGER')", name: 'customers_unpaid', paginationEnabled: false),
         new GetCollection(),
         new Get(),
-        new Post(security: "is_granted('ROLE_MANAGER')", processor: CustomerProcessor::class),
+        // Le caissier crée un client (plafond forcé à 0, point 17) ; seul le gérant modifie une fiche.
+        new Post(security: "is_granted('ROLE_SELLER')", processor: CustomerProcessor::class),
         new Patch(security: "is_granted('ROLE_MANAGER')", processor: CustomerProcessor::class),
         new Delete(security: "is_granted('ROLE_MANAGER')", processor: SoftDeleteProcessor::class),
         new Post(uriTemplate: '/customers/{id}/crate-returns', input: CrateReturnInput::class,
@@ -78,6 +79,12 @@ class Customer extends BaseEntity implements CompanyScopedInterface, SoftDeletab
     #[ORM\Column(type: Types::STRING, length: 20, enumType: CustomerType::class)]
     #[Groups(['customer:read', 'customer:write'])]
     private CustomerType $type = CustomerType::MAQUIS;
+
+    /** Type « Autre » : précision facultative (ex. « Cantine scolaire »). */
+    #[ORM\Column(type: Types::STRING, length: 100, nullable: true)]
+    #[Groups(['customer:read', 'customer:write'])]
+    #[Assert\Length(max: 100)]
+    private ?string $typeDetail = null;
 
     #[ORM\Column(type: Types::STRING, length: 100, nullable: true)]
     #[Groups(['customer:read', 'customer:write'])]
@@ -138,6 +145,18 @@ class Customer extends BaseEntity implements CompanyScopedInterface, SoftDeletab
     public function setDistrict(?string $district): static
     {
         $this->district = $district;
+
+        return $this;
+    }
+
+    public function getTypeDetail(): ?string
+    {
+        return $this->typeDetail;
+    }
+
+    public function setTypeDetail(?string $typeDetail): static
+    {
+        $this->typeDetail = null === $typeDetail || '' === trim($typeDetail) ? null : trim($typeDetail);
 
         return $this;
     }

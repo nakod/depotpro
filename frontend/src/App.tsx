@@ -22,7 +22,7 @@ import { Deverrouiller } from '@/pages/auth/Deverrouiller';
 import { MonCompte } from '@/pages/auth/MonCompte';
 import { Appareils } from '@/pages/gerant/Appareils';
 import { Caisse } from '@/pages/gerant/Caisse';
-import { Clients } from '@/pages/gerant/Clients';
+import { Clients } from '@/pages/clients/Clients';
 import { Parametres } from '@/pages/gerant/Parametres';
 import { Rapports } from '@/pages/gerant/Rapports';
 import { TableauDeBord } from '@/pages/gerant/TableauDeBord';
@@ -36,7 +36,6 @@ import { Interventions } from '@/pages/proprietaire/Interventions';
 import { Diagnostic } from '@/pages/support/Diagnostic';
 import { RechercheSupport } from '@/pages/support/Recherche';
 import { MaCaisse } from '@/pages/vente/MaCaisse';
-import { SoldesClients } from '@/pages/vente/SoldesClients';
 import { Ventes } from '@/pages/vente/Ventes';
 import { NouvelleVente } from '@/pages/vente/NouvelleVente';
 import { Achats } from '@/pages/achats/Achats';
@@ -86,7 +85,7 @@ export const venteRoutes = [
   { index: true, element: <Ventes nouveau="/vente/nouvelle" /> },
   { path: 'nouvelle', element: <NouvelleVente liste="/vente" profil="seller" /> },
   { path: 'caisse', element: <MaCaisse /> },
-  { path: 'clients', element: <SoldesClients /> },
+  { path: 'clients', element: <Clients /> },
   { path: 'compte', element: <MonCompte /> },
 ];
 
