@@ -73,6 +73,10 @@ Inspirées des captures de `docs/achat-vente/` (liste avec cartes de statut, bou
 - **En-tête** : la croix pour fermer, le nom du dépôt, et les étapes à droite (masquées sur téléphone). Le titre de l'écran (« Nouvelle vente », « Nouvel achat ») et « Brouillon gardé sur l'appareil » sont dans la page, juste au-dessus de la première section (Client ou Fournisseur).
 - **Catégories** : une seule ligne qui défile au doigt. « Tous » reste fixé à gauche, la catégorie choisie reste visible, un dégradé à droite signale la suite. Quand tout ne tient pas (cas courant sur téléphone), un bouton ☰ « Catégories » ouvre la liste complète avec le nombre de produits. Seules les catégories qui ont des produits sur le site apparaissent.
 
+## Paniers en attente (vente)
+
+Le bouton « Mettre en attente » (barre du bas de `nouvelle-vente.html`) range le panier et repart sur une vente vide ; la pastille « En attente (n) » de l'en-tête ouvre la liste pour **reprendre** ou supprimer un panier. Reprendre pendant qu'une vente est en cours met celle-ci en attente. Au plus 5 paniers, avant le paiement seulement, gardés sur l'appareil. `caisse.html` : le caissier est prévenu (et les paniers sont supprimés à la clôture) ; le gérant voit le journal « Paniers mis de côté » sur la page Caisses. Voir le point 26 de `docs/ameliorations.md`.
+
 ## Sous-menus du menu latéral
 
 Trois blocs ont un sous-menu, sur le modèle d'un menu à flèche : **Ventes** (Ventes, Clients), **Achats** (Achats, Fournisseurs) et **Produits** (Produits, Catégories) ; libellés d'un seul mot et sans icône. Un clic sur la ligne du bloc l'ouvre ou le ferme (flèche › fermé, ⌄ ouvert) ; il s'ouvre d'office quand la page courante en fait partie, et le choix est retenu. La page active est surlignée avec une barre verte à gauche. Menu réduit : seule l'icône reste et un clic ouvre la première page du bloc. Le caissier a le bloc Ventes (ventes et clients) ; le magasinier garde ses entrées simples (pas de fournisseurs ni de catégories). Définition : `MENU` dans `assets/js/depotpro.js` (5e valeur = sous-menu), styles `.nl-grp`, `.nl-sub`, `.nl-c`.

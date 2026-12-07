@@ -257,8 +257,9 @@
     $('#title').textContent = 'Ma caisse';
     $('#sub').textContent = 'Caisse 1 · ' + me + ' · ouverte à 07:02';
     function render() {
-      var c = parseInt(String(st.compte).replace(/\D/g, ''), 10), has = !isNaN(c), ec = has ? c - att : 0;
+      var c = parseInt(String(st.compte).replace(/\D/g, ''), 10), has = !isNaN(c), ec = has ? c - att : 0, np = DP.S.attente().length;
       $('#main').innerHTML =
+        (np ? '<div class="banner warn">' + ico('pause') + '<span><b>' + np + ' panier(s) en attente</b> sur cet appareil. À la clôture, ils sont supprimés et le gérant en est informé.</span><a class="btn sm" href="nouvelle-vente.html">Les voir</a></div>' : '') +
         '<div class="kpis">' + kpi('Espèces attendues', 'wallet', 't-green', money(att), 'Fond de caisse de ' + fcfa(FOND) + ' compris') +
         kpi('MTN MoMo', 'phone', 't-amber', money(t['MTN MoMo']), 'Rapproché avec l\'opérateur') +
         kpi('Moov Money', 'phone', 't-blue', money(t['Moov Money']), 'Rapproché avec l\'opérateur') +
@@ -277,6 +278,8 @@
     }
     function done() {
       var c = parseInt(st.compte.replace(/\D/g, ''), 10);
+      DP.S.attente().forEach(function (e) { DP.S.logAttente({ type: 'cloture', by: me, label: e.label, n: e.n, total: e.total, why: 'Supprimé à la clôture de caisse' }); });
+      DP.S.setAttente([]);
       $('#main').innerHTML = '<div class="done"><div class="ok">' + ico('check') + '</div><h2>Caisse clôturée</h2><p>Espèces comptées : <b>' + fcfa(c) + '</b>' +
         (c !== att ? ' · écart de ' + fcfa(c - att) + ' signalé au gérant' : ' · compte juste') + '.</p><p>Le résumé de la journée est envoyé au gérant.</p>' +
         '<div class="acts"><button type="button" class="btn big" data-soon="Imprimer le résumé">' + ico('print') + 'Imprimer le résumé</button><a class="btn pri big" href="ventes.html">' + ico('back') + 'Retour aux ventes</a></div></div>';
@@ -309,6 +312,20 @@
             '<td>' + (s.clo ? badge('Clôturée à ' + s.clo, 't-grey') : badge('Ouverte', 't-green')) + '</td><td class="num">' + fcfa(s.att) + '</td><td class="num">' + fcfa(s.t['MTN MoMo'] + s.t['Moov Money']) + '</td>' +
             '<td class="num">' + fcfa(s.t['Crédit']) + '</td><td class="num">' + (s.cpt == null ? '—' : s.cpt ? '<b style="color:var(--red)">' + fcfa(s.cpt) + '</b>' : 'Juste') + '</td></tr>';
         }).join('')) + '</div>';
+    /* Paniers mis en attente, repris ou supprimés sans vente (journal tenu par la caisse) */
+    (function () {
+      var j = DP.S.journal(), TY = { attente: ['Mis en attente', 't-amber'], reprise: ['Repris', 't-green'], supprime: ['Supprimé sans vente', 't-red'], cloture: ['Supprimé à la clôture', 't-red'] };
+      function hh(iso) { var d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+      var bad = j.filter(function (e) { return e.type === 'supprime' || e.type === 'cloture'; });
+      $('#main').insertAdjacentHTML('beforeend', '<section class="card" style="margin-top:14px"><div class="card-h"><div><h2>Paniers mis de côté</h2><p class="sub">Paniers mis en attente par les caissiers aujourd\'hui</p></div>' +
+        (bad.length ? '<span class="badge t-red">' + bad.length + ' supprimé(s) sans vente · ' + fcfa(sum(bad, function (e) { return e.total; })) + '</span>' : '<span class="badge t-green">Aucun panier supprimé</span>') + '</div>' +
+        '<div class="tbl"><div class="tbl-scroll"><table><thead><tr><th>Heure</th><th>Caissier</th><th>Panier</th><th class="num">Casiers</th><th class="num">Montant</th><th>Événement</th></tr></thead><tbody>' +
+        (j.length ? j.slice(0, 12).map(function (e) {
+          var t = TY[e.type] || [e.type, 't-grey'];
+          return '<tr><td>' + hh(e.at) + '</td><td>' + esc(e.by) + '</td><td>' + esc(e.label) + '</td><td class="num">' + e.n + '</td><td class="num">' + fcfa(e.total) + '</td><td>' + badge(t[0], t[1]) + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="nores">Rien à signaler.</td></tr>') + '</tbody></table></div></div>' +
+        '<p class="hint" style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">Un panier supprimé sans vente peut cacher une vente encaissée à côté : vérifiez ceux qui reviennent souvent chez le même caissier.</p></section>');
+    })();
     $('#tbl').addEventListener('click', function (e) {
       var tr = e.target.closest('[data-i]'); if (!tr) return; var s = SESS[+tr.getAttribute('data-i')];
       DP.openDrawer(s.n + ' · ' + s.par, '<div class="rows"><div class="row"><span>Ouverte à</span><b>' + s.ouv + '</b></div><div class="row"><span>Fond de caisse</span><b>' + fcfa(FOND) + '</b></div>' +

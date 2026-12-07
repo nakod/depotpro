@@ -28,6 +28,7 @@ Points relevés en revue, à corriger plus tard (pas urgents). Chaque point indi
 | 20 | Consigne par produit (question terrain) | À vérifier sur le terrain |
 | 21 | Inventaire : stock attendu à l'heure du comptage, complet ou partiel, recomptage, zones | Fait (lot 5) |
 | 25 | Paiement d'une vente : présentation « Pavé numérique » pour tablette et téléphone | Maquette faite (7 décembre 2026) ; PWA à faire |
+| 26 | Vente : mettre un panier en attente et servir un autre client | Maquette et PWA faites (7 décembre 2026) ; journal du gérant : appareil seul pour l'instant, serveur à décider |
 | 22 | **Implémentation des nouvelles interfaces** (`docs/template/`) : cahier de réalisation par lots, à suivre pour les points 4 à 21 | Lots 0 et 1 faits ; lots 2 à 12 à faire |
 | 23 | Menu latéral à sous-menus (Ventes, Achats, Produits) ; pages Fournisseurs et Catégories | Maquettes et PWA faits (7 décembre 2026) |
 | 24 | Création d'un produit : catégorie en recherche avec liste, création de la catégorie dans un panneau, retour au produit | Maquette et PWA faites (7 décembre 2026) |
@@ -823,6 +824,25 @@ Appliquer aussi à :  ☐ Tous mes sites   ☐ Cotonou-Fidjrossè   ☐ Porto-No
 - Un interrupteur « Pavé numérique | Clavier » en haut de l'étape ; le choix est retenu sur l'appareil. Sur téléphone, les modes passent en grille de deux colonnes au-dessus du pavé.
 
 **Fichiers concernés.** Maquette : `docs/template/assets/js/ventes.js` (`step2`, `stepPad`, `step2Clavier`), `assets/css/depotpro.css` (`.pp-*`). PWA (à faire) : `src/components/PaymentRows.tsx` (variante pavé, vente seulement dans un premier temps ; l'achat suit si le gérant le demande).
+
+---
+
+## 26. Vente : paniers en attente (mettre de côté, servir un autre client, reprendre)
+
+**Constat** (7 décembre 2026). Un client oublie quelque chose (un casier à rapporter, de la monnaie, un produit), ou un autre arrive pendant qu'il cherche. Aujourd'hui il n'y a **qu'un brouillon par caissier** : pour servir quelqu'un d'autre, il faut vider la vente. Les caisses des supermarchés ont un mécanisme connu : **mise en attente du ticket** (hold / recall).
+
+**Décisions** (appareil seul, avec suivi pour le gérant).
+
+- **Mettre en attente** : bouton dans la barre du bas de « Nouvelle vente » (étape Produits, panier non vide). Le panier est rangé avec son client, ses vides rendus et son mode de consigne ; l'écran repart sur une vente vide. Nom automatique : le client choisi, sinon « Client 1 », « Client 2 »…
+- **Pastille « En attente (n) »** dans l'en-tête (visible à l'étape Produits quand il y a au moins un panier) : panneau avec la liste (nom, casiers, total, heure de mise de côté), **Reprendre** et **corbeille** (confirmation en deux clics).
+- **Reprendre** recharge le panier. Si une vente est déjà en cours, elle part **en attente à son tour** : rien n'est perdu. À la reprise, le stock est revérifié (message « Stock insuffisant maintenant : … »).
+- **Limites** : 5 paniers au plus par appareil ; seulement **avant le paiement** (une fois les montants saisis, on valide ou on revient à l'étape Produits). Un panier en attente **ne réserve pas le stock** (la vente suivante peut le prendre).
+- **Stockage** : sur l'appareil (comme le brouillon, point 8 et 22.6), donc **hors ligne**. Pas de partage entre caisses dans cette version.
+- **Clôture de caisse** : la page Ma caisse prévient (« N paniers en attente… ») ; à la clôture, les paniers restants sont **supprimés et signalés au gérant**.
+- **Suivi du gérant** (page Caisses) : journal des mises en attente, reprises et suppressions sans vente (heure, caissier, panier, casiers, montant), avec le total des paniers supprimés. Un panier créé puis supprimé peut cacher une vente encaissée à côté : à surveiller chez un même caissier.
+- **Achats** : le magasinier qui compte deux livraisons en parallèle pourrait avoir le même mécanisme (à voir après la vente).
+
+**Fichiers concernés.** Maquette : `docs/template/assets/js/ventes.js` (`park`, `recall`, `drop`, `openWait`), `assets/js/saisie.js` (`attente`, `journal`, `logAttente`), `assets/js/pages.js` (bandeau et clôture de Ma caisse, journal de Caisses), `assets/css/depotpro.css` (`.wait-*`). PWA (**faite le 7 décembre 2026**) : `src/offline/paniers.ts` (paniers par compte et journal), `src/components/PaniersAttenteDrawer.tsx`, `src/pages/vente/NouvelleVente.tsx` (bouton, pastille, reprise), `src/layout/EditorLayout.tsx` (emplacements `enteteDroite` et `avantVider`), `src/pages/vente/MaCaisse.tsx` (bandeau, suppression à la clôture), `src/pages/gerant/Caisses.tsx` (journal) ; **limite actuelle** : le journal est gardé sur l'appareil, donc le gérant ne voit que les événements faits sur son propre appareil. Pour qu'il voie ceux des caisses des caissiers, il faut les envoyer au serveur (proposition : table `dp_basket_event` rattachée au site, ouverte en écriture au caissier et au gérant, en lecture au gérant, envoyée par la file hors ligne `basket_event.create`) : **à décider**.
 
 ---
 

@@ -301,6 +301,25 @@
   }
 
   /* Brouillon gardé sur l'appareil (hors ligne) */
+  /* Paniers mis en attente (vente) : plusieurs paniers gardés sur l'appareil pendant qu'on sert un autre client.
+     Un journal garde la trace des mises en attente, reprises et suppressions sans vente (rapport du gérant). */
+  var ATT = 'dp-tpl-vente-attente', JRN = 'dp-tpl-vente-journal', ATT_MAX = 5;
+  function read(k, def) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? def : v; } catch (e) { return def; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* rien */ } }
+  function attente() { return read(ATT, []); }
+  function setAttente(a) { write(ATT, a); }
+  function journal() {
+    var j = read(JRN, null);
+    if (j) return j;
+    function at(h, m) { var d = new Date(); d.setHours(h, m, 0, 0); return d.toISOString(); }
+    return [
+      { at: at(10, 41), type: 'attente', by: 'Arnaud K.', label: 'Client 1', n: 4, total: 31200 },
+      { at: at(9, 14), type: 'supprime', by: 'Sandra H.', label: 'Client 2', n: 3, total: 22400, why: 'Panier supprimé sans vente' },
+      { at: at(8, 33), type: 'reprise', by: 'Arnaud K.', label: 'Maquis La Paillote', n: 6, total: 44200 }
+    ];
+  }
+  function logAttente(e) { e.at = new Date().toISOString(); var j = journal(); j.unshift(e); write(JRN, j.slice(0, 50)); }
+
   function saveDraft(key, data) {
     try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) { /* stockage indisponible */ }
     var s = DP.$('#saved');
@@ -312,6 +331,6 @@
   function now() { return new Date().toLocaleDateString('fr-FR') + ' ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 
   DP.S = { cats: cats, chips: chips, chipsBox: chipsBox, chipsSync: chipsSync, tiles: tiles, qty: qty, steps: steps, pick: pick, norm: norm,
-    comboHtml: comboHtml, comboInit: comboInit, newProduct: newProduct, newCategory: newCategory, catsDispo: catsDispo, addCat: addCat,
+    attente: attente, setAttente: setAttente, journal: journal, logAttente: logAttente, ATT_MAX: ATT_MAX, comboHtml: comboHtml, comboInit: comboInit, newProduct: newProduct, newCategory: newCategory, catsDispo: catsDispo, addCat: addCat,
     saveDraft: saveDraft, loadDraft: loadDraft, dropDraft: dropDraft, now: now };
 })();

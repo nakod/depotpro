@@ -607,3 +607,15 @@ a.kpi:hover{border-color:#BFD9CE}
 /* Même carte centrée pour la clôture de caisse (page avec menu) */
 .content:has(#main>.done) #main{min-height:calc(100vh - 170px);display:grid;place-items:center}
 .content .done{width:100%;max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 26px;box-shadow:0 8px 24px rgba(16,35,28,.06)}
+
+/* ---------- Paniers en attente (vente) ---------- */
+.wait-pill{gap:7px;border-color:#E4B97A;background:var(--amber-s);color:#7A4600;font-weight:700}
+.wait-pill svg{width:15px;height:15px}
+.wait-pill b{background:#C2410C;color:#fff;border-radius:99px;padding:0 7px;font-size:12px;line-height:18px}
+.wait-list{display:flex;flex-direction:column;gap:10px}
+.wait-item{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.wait-item .wi-t{min-width:0}
+.wait-item .wi-t b{display:block}
+.wait-item .wi-t span{display:block;font-size:12.5px;color:var(--muted)}
+.wait-item .wi-a{display:flex;gap:6px;flex:none}
+.wait-item .btn.danger{background:var(--red);border-color:var(--red);color:#fff}

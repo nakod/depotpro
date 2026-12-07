@@ -156,10 +156,82 @@
       save(); render(S.step === 1);
     }
 
+    /* ---- Paniers en attente : mettre de côté, servir un autre client, reprendre ---- */
+    var WHO = r === 'manager' ? DP.ROLES.manager.nom : DP.ROLES.seller.nom;
+    function hhmm(iso) { var d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    function nextLabel(list) {
+      if (!S.client.comptoir) return S.client.nom;
+      var mx = 0; list.forEach(function (e) { var m = /^Client (\d+)$/.exec(e.label); if (m) mx = Math.max(mx, +m[1]); });
+      return 'Client ' + (mx + 1);
+    }
+    function snapshot(label) {
+      var c = calc();
+      return { id: 'p' + Date.now(), label: label, client: S.client.id, cart: S.cart, order: S.order, vides: S.vides, emb: S.emb, at: new Date().toISOString(), n: c.n, total: c.total, by: WHO };
+    }
+    function resetSale() { S.cart = {}; S.order = []; S.vides = 0; S.emb = 'payer'; S.client = DP.CLIENTS[0]; S.q = ''; S.cat = 'Tous'; S.pay = {}; S.refs = {}; S.motif = ''; S.step = 1; }
+    function park() {
+      var c = calc(), list = DP.S.attente();
+      if (!c.n) return;
+      if (list.length >= DP.S.ATT_MAX) { DP.toast('Déjà ' + DP.S.ATT_MAX + ' paniers en attente : reprenez ou supprimez-en un avant d\'en mettre un autre de côté.'); return; }
+      var e = snapshot(nextLabel(list));
+      list.push(e); DP.S.setAttente(list);
+      DP.S.logAttente({ type: 'attente', by: WHO, label: e.label, n: e.n, total: e.total });
+      resetSale(); save(); render();
+      DP.toast('Panier « ' + e.label + ' » mis en attente. Vous pouvez servir un autre client.');
+    }
+    function recall(id) {
+      var list = DP.S.attente(), e = list.filter(function (x) { return x.id === id; })[0];
+      if (!e) return;
+      list = list.filter(function (x) { return x.id !== id; });
+      var c = calc(), msg = '';
+      if (c.n) {   // une vente est en cours : elle part en attente à son tour, rien n'est perdu
+        var cur = snapshot(nextLabel(list)); list.push(cur); msg = ' La vente en cours est passée en attente (« ' + cur.label + ' »).';
+        DP.S.logAttente({ type: 'attente', by: WHO, label: cur.label, n: cur.n, total: cur.total });
+      }
+      DP.S.setAttente(list);
+      resetSale();
+      S.cart = e.cart; S.order = e.order; S.vides = e.vides || 0; S.emb = e.emb || 'payer';
+      S.client = DP.CLIENTS.filter(function (x) { return x.id === e.client; })[0] || DP.CLIENTS[0];
+      DP.S.logAttente({ type: 'reprise', by: WHO, label: e.label, n: e.n, total: e.total });
+      save(); DP.closeDrawer(true); render();
+      var low = S.order.filter(function (pid) { return S.cart[pid] > DP.prod(pid).stock; }).map(function (pid) { return DP.prod(pid).nom; });
+      DP.toast('Panier « ' + e.label + ' » repris.' + msg + (low.length ? ' Stock insuffisant maintenant : ' + low.join(', ') + '.' : ''));
+    }
+    function drop(id) {
+      var list = DP.S.attente(), e = list.filter(function (x) { return x.id === id; })[0];
+      if (!e) return;
+      DP.S.setAttente(list.filter(function (x) { return x.id !== id; }));
+      DP.S.logAttente({ type: 'supprime', by: WHO, label: e.label, n: e.n, total: e.total, why: 'Panier supprimé sans vente' });
+      DP.toast('Panier « ' + e.label + ' » supprimé. Le gérant en est informé.');
+    }
+    function openWait() {
+      function body() {
+        var list = DP.S.attente();
+        return '<p class="sub" style="margin:0">Paniers mis de côté sur cet appareil. Ils ne réservent pas le stock : les quantités sont revérifiées à la reprise.</p>' +
+          (list.length ? '<div class="wait-list">' + list.map(function (e) {
+            return '<div class="wait-item"><div class="wi-t"><b>' + esc(e.label) + '</b><span>' + e.n + ' casier(s) · ' + fcfa(e.total) + ' · de côté depuis ' + hhmm(e.at) + '</span></div>' +
+              '<div class="wi-a"><button type="button" class="btn pri sm" data-recall="' + e.id + '">' + ico('back') + 'Reprendre</button>' +
+              '<button type="button" class="btn sm" data-drop="' + e.id + '" aria-label="Supprimer le panier ' + esc(e.label) + '" title="Supprimer">' + ico('trash') + '</button></div></div>';
+          }).join('') + '</div>' : '<p class="nores" style="padding:14px">Aucun panier en attente.</p>') +
+          '<div class="banner info">' + ico('info') + '<span>Au plus ' + DP.S.ATT_MAX + ' paniers. Un panier supprimé sans vente est signalé au gérant.</span></div>';
+      }
+      var d = DP.openDrawer('Paniers en attente', body(), '<button type="button" class="btn" data-close>Fermer</button>');
+      d.addEventListener('click', function (ev) {
+        var rc = ev.target.closest('[data-recall]'), dr = ev.target.closest('[data-drop]');
+        if (rc) { recall(rc.getAttribute('data-recall')); }
+        else if (dr) {
+          if (dr.getAttribute('data-sure') !== '1') { dr.setAttribute('data-sure', '1'); dr.classList.add('danger'); dr.innerHTML = 'Confirmer'; return; }
+          drop(dr.getAttribute('data-drop')); $('.drawer-b', d).innerHTML = body(); top();
+        }
+      });
+    }
+
     /* ---- En-tête ---- */
     function top() {
+      var n = DP.S.attente().length;
       $('#ed-top').innerHTML = '<a class="x" href="ventes.html" aria-label="Fermer et revenir aux ventes">' + ico('x') + '</a>' +
         '<span class="ed-site">' + esc(DP.SITE.nom) + '</span><span class="spacer"></span>' +
+        (n && S.step === 1 ? '<button type="button" class="btn sm wait-pill" id="wait-open" title="Paniers mis de côté">' + ico('pause') + 'En attente<b>' + n + '</b></button>' : '') +
         DP.S.steps(['Produits', 'Paiement', 'Terminé'], S.step);
     }
 
@@ -400,7 +472,7 @@
       if (S.step === 1) {
         bb.innerHTML = '<div class="tot"><span>Total</span><b>' + fcfa(c.total) + '</b></div>' +
           '<button type="button" class="btn see" id="see">' + ico('receipt') + 'Ticket (' + c.n + ')</button><span class="spacer"></span>' +
-          (c.n ? '<button type="button" class="btn ghost" id="clear">Vider</button>' : '') +
+          (c.n ? '<button type="button" class="btn" id="park" title="Mettre ce panier de côté pour servir un autre client">' + ico('pause') + 'Mettre en attente</button><button type="button" class="btn ghost" id="clear">Vider</button>' : '') +
           '<button type="button" class="btn pri big" id="next"' + (c.n ? '' : ' disabled') + '>Continuer : paiement</button>';
       } else if (S.step === 2) {
         bb.innerHTML = '<button type="button" class="btn big" id="prev">' + ico('back') + '<span>Retour</span></button>' +
@@ -455,6 +527,8 @@
       else if ((b = t.closest('[data-rest]'))) { var k = b.getAttribute('data-rest'); S.pay[k] = String(amt(k) + payState().rest); render(); }
       else if (t.closest('#new-prod') || t.closest('[data-new-prod]')) newProduct(S.q.trim());
       else if (t.closest('#reset-client')) { S.client = DP.CLIENTS[0]; S.emb = 'payer'; save(); render(); }
+      else if (t.closest('#park')) { park(); }
+      else if (t.closest('#wait-open')) { openWait(); }
       else if (t.closest('#clear')) { S.cart = {}; S.order = []; S.vides = 0; save(); render(); }
       else if (t.closest('#see')) { $('#ed-side').classList.add('open'); }
       else if (t.closest('[data-close-paper]')) { $('#ed-side').classList.remove('open'); }
