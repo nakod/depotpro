@@ -7,6 +7,7 @@ import { chiffres, erreurCode } from '@/auth/code';
 import { telechargerUtilisateurs } from '@/auth/device';
 import { espaceDe } from '@/auth/roles';
 import { Icon } from '@/theme/icons';
+import { PasswordInput } from '@/components/PasswordInput';
 import { AsyncButton } from '@/components/AsyncButton';
 
 /**
@@ -61,13 +62,13 @@ export function ChangerCode() {
         </p>
         <div className="field">
           <label htmlFor="n">Nouveau {mot}</label>
-          <input id="n" className="input" type="password" value={nouveau} onChange={(e) => { setErreur(null); setNouveau(saisir(e.target.value)); }}
+          <PasswordInput id="n" nature={platform ? 'mot de passe' : 'code'} value={nouveau} onChange={(v) => { setErreur(null); setNouveau(saisir(v)); }}
             inputMode={platform ? undefined : 'numeric'} maxLength={platform ? undefined : 4} autoComplete="new-password" autoFocus
             style={platform ? undefined : { letterSpacing: '0.5em', fontSize: 22, textAlign: 'center' }} />
         </div>
         <div className="field">
           <label htmlFor="c">Confirmez le {mot}</label>
-          <input id="c" className="input" type="password" value={confirmation} onChange={(e) => { setErreur(null); setConfirmation(saisir(e.target.value)); }}
+          <PasswordInput id="c" nature={platform ? 'mot de passe' : 'code'} value={confirmation} onChange={(v) => { setErreur(null); setConfirmation(saisir(v)); }}
             inputMode={platform ? undefined : 'numeric'} maxLength={platform ? undefined : 4} autoComplete="new-password"
             style={platform ? undefined : { letterSpacing: '0.5em', fontSize: 22, textAlign: 'center' }} />
         </div>

@@ -4,6 +4,7 @@ import { ApiError } from '@/api/errors';
 import { useAuth } from '@/auth/AuthProvider';
 import { chiffres, erreurCode } from '@/auth/code';
 import { telechargerUtilisateurs } from '@/auth/device';
+import { PasswordInput } from '@/components/PasswordInput';
 import { useToast } from '@/components/Toast';
 import { Head } from '@/components/ui';
 import { InstallCard } from './Install';
@@ -61,9 +62,9 @@ export function MonCompte() {
               ? '8 caractères minimum.'
               : '4 chiffres, pour vous connecter et rouvrir l’application sans réseau. Code perdu ? Déconnectez-vous et choisissez « Code oublié ».'}
           </p>
-          <div className="field"><label htmlFor="an">{platform ? 'Mot de passe actuel' : 'Code actuel'}</label><input id="an" className="input" type="password" value={ancien} onChange={(e) => setAncien(saisir(e.target.value))} autoComplete="current-password" {...numerique} /></div>
-          <div className="field"><label htmlFor="nv">Nouveau {mot}</label><input id="nv" className="input" type="password" value={nouveau} onChange={(e) => setNouveau(saisir(e.target.value))} autoComplete="new-password" {...numerique} /></div>
-          <div className="field"><label htmlFor="cf">Confirmation</label><input id="cf" className="input" type="password" value={confirmation} onChange={(e) => setConfirmation(saisir(e.target.value))} autoComplete="new-password" {...numerique} /></div>
+          <div className="field"><label htmlFor="an">{platform ? 'Mot de passe actuel' : 'Code actuel'}</label><PasswordInput id="an" nature={platform ? 'mot de passe' : 'code'} value={ancien} onChange={(v) => setAncien(saisir(v))} autoComplete="current-password" {...numerique} /></div>
+          <div className="field"><label htmlFor="nv">Nouveau {mot}</label><PasswordInput id="nv" nature={platform ? 'mot de passe' : 'code'} value={nouveau} onChange={(v) => setNouveau(saisir(v))} autoComplete="new-password" {...numerique} /></div>
+          <div className="field"><label htmlFor="cf">Confirmation</label><PasswordInput id="cf" nature={platform ? 'mot de passe' : 'code'} value={confirmation} onChange={(v) => setConfirmation(saisir(v))} autoComplete="new-password" {...numerique} /></div>
           {erreur ? <span className="err" role="alert">{erreur}</span> : null}
           <AsyncButton className="btn pri" type="submit" busy={envoi} disabled={lectureSeule || !ancien || !nouveau || !confirmation}>Modifier</AsyncButton>
         </form>

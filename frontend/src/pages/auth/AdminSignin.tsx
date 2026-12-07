@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { ApiError } from '@/api/errors';
 import { useAuth } from '@/auth/AuthProvider';
 import { IdentifiantInput } from '@/components/IdentifiantInput';
+import { PasswordInput } from '@/components/PasswordInput';
 import { Icon } from '@/theme/icons';
 import { AsyncButton } from '@/components/AsyncButton';
 
@@ -47,12 +48,12 @@ export function AdminSignin() {
         </div>
         <div>
           <h2 style={{ margin: 0 }}>Connexion plateforme</h2>
-          <p className="muted" style={{ margin: '4px 0 0' }}>Réservée au Super-admin et au Support.</p>
+          <p className="muted" style={{ margin: '4px 0 0' }}>Réservée au support.</p>
         </div>
         <IdentifiantInput value={identifier} onChange={setIdentifier} autoFocus />
         <div className="field">
           <label htmlFor="pw">Mot de passe</label>
-          <input className="input" id="pw" type="password" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} autoComplete="current-password" required />
+          <PasswordInput id="pw" value={motDePasse} onChange={setMotDePasse} autoComplete="current-password" required />
         </div>
         {erreur ? <div className="err" role="alert">{erreur}</div> : null}
         <AsyncButton className="btn pri block" type="submit" busy={envoi} disabled={!identifier || !motDePasse}>
