@@ -32,6 +32,8 @@
     x: '<path d="M6 6l12 12M18 6L6 18"/>',
     back: '<path d="M10 4L3 12l7 8M3 12h18"/>',
     chev: '<path d="M6 9l6 6 6-6"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+    tag: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
     swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
     collapse: '<path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/>',
     print: '<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="7"/>',
@@ -158,17 +160,22 @@
     manager: { label: 'Gérant', nom: 'Koffi A.', ini: 'KA' }
   };
 
-  // Menu latéral simplifié (point 12) : [clé, libellé, icône, badge]
+  // Menu latéral (point 12) : [clé, libellé, icône, badge, sous-menu]. Un bloc à sous-menu s'ouvre et se
+  // ferme au clic sur sa ligne (flèche › / ⌄) ; il est ouvert d'office quand la page courante en fait partie.
+  // Sous-menu : [clé, libellé, icône].
+  var LISTE_VENTES = [['ventes', 'Ventes', 'list'], ['clients', 'Clients', 'users']];
   var MENU = {
-    seller: [['ventes', 'Ventes', 'cart'], ['caisse', 'Ma caisse', 'wallet'], ['clients', 'Clients', 'users']],
+    seller: [['ventes', 'Ventes', 'cart', 0, LISTE_VENTES], ['caisse', 'Ma caisse', 'wallet']],
     storekeeper: [['produits', 'Produits', 'crate'], ['achats', 'Achats', 'truck'], ['inventaire', 'Inventaire', 'scale'], ['casse', 'Casse', 'alert']],
-    manager: [['accueil', 'Accueil', 'home'], ['ventes', 'Ventes', 'cart'], ['achats', 'Achats', 'truck', 3], ['produits', 'Produits', 'crate'],
-      ['inventaire', 'Inventaire', 'scale', 1], ['clients', 'Clients', 'users'], ['fournisseurs', 'Fournisseurs', 'factory'],
-      ['caisses', 'Caisses', 'wallet'], ['rapports', 'Rapports', 'chart']]
+    manager: [['accueil', 'Accueil', 'home'],
+      ['ventes', 'Ventes', 'cart', 0, LISTE_VENTES],
+      ['achats', 'Achats', 'truck', 3, [['achats', 'Achats', 'list'], ['fournisseurs', 'Fournisseurs', 'factory']]],
+      ['produits', 'Produits', 'crate', 0, [['produits', 'Produits', 'list'], ['categories', 'Catégories', 'tag']]],
+      ['inventaire', 'Inventaire', 'scale', 1], ['caisses', 'Caisses', 'wallet'], ['rapports', 'Rapports', 'chart']]
   };
   // Pages déjà dessinées ; les autres affichent « page à venir »
   var PAGES = { accueil: 'accueil.html', ventes: 'ventes.html', achats: 'achats.html', inventaire: 'inventaire.html', produits: 'produits.html',
-    clients: 'clients.html', caisse: 'caisse.html', caisses: 'caisse.html', rapports: 'rapports.html' };
+    fournisseurs: 'fournisseurs.html', categories: 'categories.html', clients: 'clients.html', caisse: 'caisse.html', caisses: 'caisse.html', rapports: 'rapports.html' };
 
   function store(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
@@ -207,26 +214,44 @@
   }
 
   /* Panneau latéral : openDrawer(titre, htmlCorps, htmlPied) → élément du panneau */
-  function openDrawer(title, body, foot) {
-    closeDrawer();
+  var drawerBack = null;   // appelée quand le panneau est fermé sans validation (retour au panneau précédent)
+  function openDrawer(title, body, foot, onClose) {
+    closeDrawer(true);
+    drawerBack = onClose || null;
     var veil = document.createElement('div'); veil.className = 'veil'; veil.id = 'veil';
     var d = document.createElement('aside');
     d.className = 'drawer'; d.id = 'drawer'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'drawer-t');
     d.innerHTML = '<div class="drawer-h"><button type="button" class="x" data-close aria-label="Fermer">' + ico('x') + '</button><h2 id="drawer-t">' + esc(title) + '</h2></div>' +
       '<div class="drawer-b">' + body + '</div>' + (foot ? '<div class="drawer-f">' + foot + '</div>' : '');
     document.body.appendChild(veil); document.body.appendChild(d);
-    veil.addEventListener('click', closeDrawer);
-    $$('[data-close]', d).forEach(function (b) { b.addEventListener('click', closeDrawer); });
+    veil.addEventListener('click', function () { closeDrawer(); });
+    $$('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { closeDrawer(); }); });
     requestAnimationFrame(function () { veil.classList.add('open'); d.classList.add('open'); var f = $('input,select,button.pitem', $('.drawer-b', d)); if (f) f.focus(); });
     return d;
   }
-  function closeDrawer() {
-    var d = $('#drawer'), v = $('#veil');
+  function closeDrawer(silent) {
+    var d = $('#drawer'), v = $('#veil'), back = drawerBack;
+    drawerBack = null;
     if (d) d.remove(); if (v) v.remove();
+    if (d && silent !== true && back) back();   // fermé sans valider : on revient au panneau d'avant
   }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeDrawer(); var m = $('.me-menu'); if (m) m.hidden = true; }
   });
+
+  /* Bloc du menu avec sous-menu : la ligne ouvre / ferme la liste ; en menu réduit, elle ouvre la première page. */
+  function navGroup(m, cur, b) {
+    var kids = m[4], active = kids.some(function (k) { return cur.indexOf(k[0]) >= 0; });
+    var open = active || store('dp-tpl-open-' + m[0]) === '1';
+    var first = b + PAGES[kids[0][0]];
+    return '<div class="nl-grp' + (open ? ' open' : '') + '" data-grp="' + m[0] + '">' +
+      '<a class="nl nl-p' + (active ? ' has-on' : '') + '" href="' + first + '" data-toggle aria-expanded="' + open + '" title="' + m[1] + '">' +
+      ico(m[2]) + '<span>' + m[1] + '</span>' + (m[3] ? '<span class="pill" aria-label="' + m[3] + ' à valider">' + m[3] + '</span>' : '') + '<span class="caret">' + ico('chev') + '</span></a>' +
+      '<div class="nl-sub">' + kids.map(function (k) {
+        var on = cur.indexOf(k[0]) >= 0;
+        return '<a class="nl-c' + (on ? ' on' : '') + '" href="' + (PAGES[k[0]] ? b + PAGES[k[0]] : '#') + '"' + (on ? ' aria-current="page"' : '') + '><span>' + k[1] + '</span></a>';
+      }).join('') + '</div></div>';
+  }
 
   /* ---------- Mise en page : menu latéral + barre du haut ---------- */
   function layout() {
@@ -234,6 +259,7 @@
     if (!host) return;
     var r = role(), who = ROLES[r], cur = (document.body.getAttribute('data-menu') || '').split(' '), b = base();
     var nav = MENU[r].map(function (m) {
+      if (m[4]) return navGroup(m, cur, b);
       var href = PAGES[m[0]] ? b + PAGES[m[0]] : '#';
       return '<a class="nl' + (cur.indexOf(m[0]) >= 0 ? ' on' : '') + '" href="' + href + '"' + (PAGES[m[0]] ? '' : ' data-soon="' + m[1] + '"') + (cur.indexOf(m[0]) >= 0 ? ' aria-current="page"' : '') + ' title="' + m[1] + '">' +
         ico(m[2]) + '<span>' + m[1] + '</span>' + (m[3] ? '<span class="pill" aria-label="' + m[3] + ' à valider">' + m[3] + '</span>' : '') + '</a>';
@@ -275,6 +301,15 @@
     }
     setMini(root.classList.contains('nav-mini'));
     tg.addEventListener('click', function () { setMini(!root.classList.contains('nav-mini')); });
+    $$('[data-toggle]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (root.classList.contains('nav-mini')) return;   // menu réduit : le lien ouvre la première page
+        e.preventDefault();
+        var g = a.parentNode, open = !g.classList.contains('open');
+        g.classList.toggle('open', open); a.setAttribute('aria-expanded', String(open));
+        store('dp-tpl-open-' + g.getAttribute('data-grp'), open ? '1' : '0');
+      });
+    });
     $('.burger').addEventListener('click', function (e) { e.stopPropagation(); $('#side').classList.toggle('open'); });
     document.addEventListener('click', function (e) { var s = $('#side'); if (s && s.classList.contains('open') && !s.contains(e.target)) s.classList.remove('open'); });
   }
@@ -296,7 +331,7 @@
     var allowed = (document.body.getAttribute('data-roles') || '').split(' ').filter(Boolean);
     if (!allowed.length || allowed.indexOf(role()) >= 0) return true;
     var c = $('#content') || $('.editor') || document.body;
-    var first = MENU[role()].filter(function (m) { return PAGES[m[0]]; })[0];
+    var first = MENU[role()].map(function (m) { return m[4] ? m[4][0] : m; }).filter(function (m) { return PAGES[m[0]]; })[0];
     c.innerHTML = '<div class="noaccess"><div class="ini" style="width:56px;height:56px">' + ico('lock') + '</div><h2 style="margin:0">Vous n\'avez pas accès à cette page</h2>' +
       '<p style="margin:0;color:var(--muted)">Elle n\'est pas prévue pour le profil ' + ROLES[role()].label + '. Demandez à votre gérant si vous en avez besoin.</p>' +
       (first ? '<a class="btn pri" href="' + base() + PAGES[first[0]] + '">Aller à « ' + first[1] + ' »</a>' : '') + '</div>';

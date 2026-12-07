@@ -390,7 +390,127 @@
     });
   }
 
-  var PAGES = { accueil: accueil, produits: produits, clients: clients, caisse: caisse, rapports: rapports, parametres: parametres, connexion: connexion };
+
+  /* ---------- Fournisseurs (gérant) : liste, fiche, règlement d'une dette, nouveau fournisseur ---------- */
+  function fournisseurs() {
+    var all = DP.FOURNISSEURS, st = { f: 'tous', q: '' };
+    function renderStats() {
+      var g = [['tous', 'Tous', all], ['dus', 'Dû', all.filter(function (f) { return f.dette > 0; })]];
+      $('#stats').innerHTML = g.map(function (x) {
+        return '<button type="button" class="stat' + (st.f === x[0] ? ' on' : '') + '" data-f="' + x[0] + '" aria-pressed="' + (st.f === x[0]) + '"><span class="l">' + x[1] + '<span class="n">' + x[2].length + '</span></span>' +
+          '<span class="v">' + fcfa(sum(x[2], function (f) { return f.dette; })) + '</span></button>';
+      }).join('');
+    }
+    function renderTable() {
+      var q = norm(st.q);
+      var l = all.filter(function (f) { return (st.f === 'tous' || f.dette > 0) && (!q || norm(f.nom + ' ' + f.tel).indexOf(q) >= 0); });
+      $('#tbl').innerHTML = l.length ? table('<th>Fournisseur</th><th>Livraison</th><th class="num">Dû</th><th>État</th>',
+        l.map(function (f) {
+          return '<tr class="click" tabindex="0" data-id="' + f.id + '"><td><span class="main-t">' + esc(f.nom) + '</span><span class="sub-t">' + esc(f.tel) + '</span></td><td>' + esc(f.jours) + '</td>' +
+            '<td class="num"><b>' + fcfa(f.dette) + '</b></td><td>' + (f.dette > 0 ? badge('À payer', 't-amber') : badge('À jour', 't-green')) + '</td></tr>';
+        }).join('')) : '<p class="nores">Aucun fournisseur ne correspond.</p>';
+    }
+    function detail(f) {
+      var d = DP.openDrawer(f.nom,
+        '<div class="rows"><div class="row total"><span>Dû par ' + esc(DP.SITE.nom) + '</span><b>' + fcfa(f.dette) + '</b></div></div>' +
+        '<div class="field"><label for="f-nom">Nom *</label><input class="input" id="f-nom" value="' + esc(f.nom) + '"></div>' +
+        '<div class="field"><label for="f-tel">Téléphone</label><input class="input" id="f-tel" inputmode="tel" value="' + esc(f.tel) + '"></div>' +
+        '<div class="field"><label for="f-j">Jours de livraison</label><input class="input" id="f-j" value="' + esc(f.jours) + '" placeholder="Ex. lundi et jeudi"></div>' +
+        (f.dette ? '<div class="box"><div class="box-t"><b>Régler une dette</b></div>' +
+          '<div class="grid2"><div class="field"><label for="d-mt">Montant payé</label><input class="input" id="d-mt" inputmode="numeric" placeholder="FCFA"></div>' +
+          '<div class="field"><label for="d-mo">Mode</label><select class="input" id="d-mo"><option>Espèces</option><option>MTN MoMo</option><option>Moov Money</option><option>Virement</option></select></div></div>' +
+          '<button type="button" class="btn" id="d-all">Tout ce que je dois : ' + fcfa(f.dette) + '</button></div>' : '') +
+        '<div class="banner info">' + ico('info') + '<span>Le fournisseur est commun à tous les sites de la compagnie ; la dette affichée est celle de ce site.</span></div>',
+        '<button type="button" class="btn" data-close>Annuler</button><button type="button" class="btn pri" id="d-ok">' + ico('check') + 'Enregistrer</button>');
+      var a = $('#d-all', d); if (a) a.addEventListener('click', function () { $('#d-mt', d).value = f.dette; });
+      $('#d-ok', d).addEventListener('click', function () {
+        var nom = $('#f-nom', d).value.trim();
+        if (nom.length < 2) { DP.toast('Le nom est obligatoire.'); return; }
+        var mt = $('#d-mt', d) ? parseInt($('#d-mt', d).value.replace(/\D/g, ''), 10) || 0 : 0;
+        if (mt > f.dette) { DP.toast('Le montant dépasse ce que vous devez (' + fcfa(f.dette) + ').'); return; }
+        f.nom = nom; f.tel = $('#f-tel', d).value.trim(); f.jours = $('#f-j', d).value.trim() || 'Non précisé';
+        if (mt) f.dette -= mt;
+        DP.closeDrawer(); renderStats(); renderTable();
+        DP.toast(nom + (mt ? ' : ' + fcfa(mt) + ' réglés (' + $('#d-mo', d).value + ').' : ' : fiche enregistrée.'));
+      });
+    }
+    $('#sub').textContent = 'Ce que ' + DP.SITE.nom + ' doit à ses fournisseurs';
+    renderStats(); renderTable();
+    $('#stats').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (b) { st.f = b.getAttribute('data-f'); renderStats(); renderTable(); } });
+    $('#q').addEventListener('input', function () { st.q = this.value; renderTable(); });
+    $('#tbl').addEventListener('click', function (e) { var tr = e.target.closest('[data-id]'); if (tr) detail(all.filter(function (f) { return String(f.id) === tr.getAttribute('data-id'); })[0]); });
+    $('#tbl').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('[data-id]')) e.target.click(); });
+    $('#new').addEventListener('click', function () {
+      var d = DP.openDrawer('Nouveau fournisseur',
+        '<div class="field"><label for="n-nom">Nom du fournisseur *</label><input class="input" id="n-nom" placeholder="Ex. Brasserie du Littoral"></div>' +
+        '<div class="field"><label for="n-tel">Téléphone *</label><input class="input" id="n-tel" inputmode="tel" placeholder="+229 01 …"><span class="hint">Le numéro sert à retrouver le fournisseur.</span></div>' +
+        '<div class="field"><label for="n-j">Jours de livraison</label><input class="input" id="n-j" placeholder="Ex. lundi et jeudi"></div>' +
+        '<div class="banner info">' + ico('info') + '<span>Le fournisseur sera visible par tous les sites de la compagnie.</span></div>',
+        '<button type="button" class="btn" data-close>Annuler</button><button type="button" class="btn pri" id="n-ok">' + ico('check') + 'Enregistrer</button>');
+      $('#n-ok', d).addEventListener('click', function () {
+        var nom = $('#n-nom', d).value.trim(), tel = $('#n-tel', d).value.trim();
+        if (nom.length < 2 || tel.replace(/\D/g, '').length < 8) { DP.toast('Le nom et le téléphone sont obligatoires.'); return; }
+        var dup = all.filter(function (f) { return f.tel.replace(/\D/g, '').slice(-8) === tel.replace(/\D/g, '').slice(-8); })[0];
+        if (dup) { DP.toast('Ce numéro appartient déjà à ' + dup.nom + '.'); return; }
+        all.push({ id: Date.now(), nom: nom, tel: tel, jours: $('#n-j', d).value.trim() || 'Non précisé', dette: 0 });
+        DP.closeDrawer(); renderStats(); renderTable(); DP.toast('Fournisseur ' + nom + ' créé.');
+      });
+    });
+  }
+
+  /* ---------- Catégories (gérant) : liste, produits de la catégorie, renommer, nouvelle catégorie ---------- */
+  function categories() {
+    var names = [], st = { q: '' };
+    DP.S.catsDispo().forEach(function (n) { names.push(n); });
+    var cats = names.map(function (n) { return { nom: n, actif: true }; });
+    function prods(c) { return DP.PRODUITS.filter(function (p) { return p.cat === c.nom; }); }
+    function renderTable() {
+      var q = norm(st.q);
+      var l = cats.filter(function (c) { return !q || norm(c.nom).indexOf(q) >= 0; });
+      $('#tbl').innerHTML = l.length ? table('<th>Catégorie</th><th class="num">Produits</th><th class="num">Casiers en stock</th><th>État</th>',
+        l.map(function (c) {
+          var l2 = prods(c), bas = l2.filter(low).length;
+          return '<tr class="click" tabindex="0" data-nom="' + esc(c.nom) + '"><td><span class="main-t">' + esc(c.nom) + '</span>' + (bas ? '<span class="sub-t">' + bas + ' produit(s) sous le seuil</span>' : '') + '</td>' +
+            '<td class="num">' + l2.length + '</td><td class="num">' + sum(l2, function (p) { return p.stock; }) + '</td><td>' + (c.actif ? badge('Active', 't-green') : badge('Masquée', 't-grey')) + '</td></tr>';
+        }).join('')) : '<p class="nores">Aucune catégorie ne correspond.</p>';
+    }
+    function detail(c) {
+      var l = prods(c);
+      var d = DP.openDrawer(c.nom,
+        '<div class="field"><label for="c-nom">Nom de la catégorie *</label><input class="input" id="c-nom" value="' + esc(c.nom) + '"></div>' +
+        '<label class="chk"><input type="checkbox" id="c-on"' + (c.actif ? ' checked' : '') + '> Proposée à la vente et à l\'achat</label>' +
+        '<div class="box"><div class="box-t"><b>Produits de cette catégorie</b><span style="font-size:12.5px;color:var(--muted)">' + l.length + '</span></div>' +
+        (l.length ? '<div class="rows">' + l.map(function (p) { return '<div class="row"><span>' + esc(p.nom + ' · ' + p.fmt.split(' · ')[0]) + '</span><b>' + p.stock + ' casiers</b></div>'; }).join('') + '</div>' : '<p class="nores" style="padding:10px">Aucun produit.</p>') + '</div>',
+        '<button type="button" class="btn" data-close>Annuler</button><button type="button" class="btn pri" id="c-ok">' + ico('check') + 'Enregistrer</button>');
+      $('#c-ok', d).addEventListener('click', function () {
+        var nom = $('#c-nom', d).value.trim();
+        if (nom.length < 2) { DP.toast('Le nom est obligatoire.'); return; }
+        if (nom !== c.nom && cats.some(function (x) { return norm(x.nom) === norm(nom); })) { DP.toast('Cette catégorie existe déjà.'); return; }
+        l.forEach(function (p) { p.cat = nom; });
+        c.nom = nom; c.actif = $('#c-on', d).checked;
+        DP.closeDrawer(); renderTable(); DP.toast('Catégorie « ' + nom + ' » enregistrée.');
+      });
+    }
+    $('#sub').textContent = 'Les familles de produits de ' + DP.SITE.nom;
+    renderTable();
+    $('#q').addEventListener('input', function () { st.q = this.value; renderTable(); });
+    $('#tbl').addEventListener('click', function (e) { var tr = e.target.closest('[data-nom]'); if (tr) detail(cats.filter(function (c) { return c.nom === tr.getAttribute('data-nom'); })[0]); });
+    $('#tbl').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('[data-nom]')) e.target.click(); });
+    $('#new').addEventListener('click', function () {
+      var d = DP.openDrawer('Nouvelle catégorie',
+        '<div class="field"><label for="n-nom">Nom de la catégorie *</label><input class="input" id="n-nom" placeholder="Ex. Boissons chaudes"></div>',
+        '<button type="button" class="btn" data-close>Annuler</button><button type="button" class="btn pri" id="n-ok">' + ico('check') + 'Créer</button>');
+      $('#n-ok', d).addEventListener('click', function () {
+        var nom = $('#n-nom', d).value.trim();
+        if (nom.length < 2) { DP.toast('Le nom est obligatoire.'); return; }
+        if (cats.some(function (x) { return norm(x.nom) === norm(nom); })) { DP.toast('Cette catégorie existe déjà.'); return; }
+        DP.S.addCat(nom); cats.push({ nom: nom, actif: true });
+        DP.closeDrawer(); renderTable(); DP.toast('Catégorie « ' + nom + ' » créée.');
+      });
+    });
+  }
+
+  var PAGES = { accueil: accueil, produits: produits, fournisseurs: fournisseurs, categories: categories, clients: clients, caisse: caisse, rapports: rapports, parametres: parametres, connexion: connexion };
   document.addEventListener('DOMContentLoaded', function () {
     var p = PAGES[document.body.getAttribute('data-page')];
     if (!p) return;

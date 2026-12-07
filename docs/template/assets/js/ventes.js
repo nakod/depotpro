@@ -281,7 +281,65 @@
             '<div class="field"><label for="motif">Motif du dépassement</label><input class="input" id="motif" value="' + esc(S.motif) + '" placeholder="Obligatoire"></div>'
           : '<div class="banner err">' + ico('alert') + '<span>Plafond dépassé de ' + fcfa(after - cl.plafond) + '. Seul le gérant peut accepter cette vente à crédit.</span></div>') : '');
     }
+    /* Deux présentations du paiement, mêmes montants : « Pavé » (touches 7 8 9…, pour tablette et téléphone, pas
+       besoin du clavier de l'appareil) et « Clavier » (une ligne par mode, pour ordinateur). Le choix est retenu. */
+    function padView() {
+      var v = DP.store ? DP.store('dp-tpl-payview') : null;
+      try { v = localStorage.getItem('dp-tpl-payview'); } catch (e) { /* rien */ }
+      return v === 'pad' || v === 'clavier' ? v : (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 'pad' : 'clavier');
+    }
     function step2() {
+      var v = padView();
+      return '<div class="pp-view"><span>Saisie du paiement</span><div class="seg" role="group" aria-label="Présentation du paiement">' +
+        '<button type="button" data-view="pad" class="' + (v === 'pad' ? 'on' : '') + '" aria-pressed="' + (v === 'pad') + '">Pavé numérique</button>' +
+        '<button type="button" data-view="clavier" class="' + (v === 'clavier' ? 'on' : '') + '" aria-pressed="' + (v === 'clavier') + '">Clavier</button></div></div>' +
+        (v === 'pad' ? stepPad() : step2Clavier());
+    }
+
+    /* Paiement au pavé : montant à payer, modes à gauche (touche = mode actif), pavé à droite, « Le reste » et montants rapides. */
+    function stepPad() {
+      var c = calc(), cl = S.client, p = payState();
+      if (!S.pad || (S.pad === 'À crédit' && cl.comptoir)) S.pad = 'Espèces';
+      var k = S.pad, v = amt(k), mi = 0;
+      MODES.forEach(function (m, i) { if (m[0] === k) mi = i; });
+      var modes = MODES.map(function (m) {
+        var n = m[0], a = amt(n), dis = n === 'À crédit' && cl.comptoir;
+        return '<button type="button" class="pp-mode' + (n === k ? ' on' : '') + (a ? ' has' : '') + '" data-mode="' + n + '"' + (dis ? ' disabled' : '') + ' aria-pressed="' + (n === k) + '">' +
+          '<i style="background:' + m[2] + ';color:' + m[3] + '">' + m[1] + '</i><span><b>' + n + '</b><small>' + (dis ? 'Choisissez d\'abord un client' : a ? fcfa(a) : 'Touchez, puis tapez le montant') + '</small></span></button>';
+      }).join('');
+      var keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', 'C', '0', '00'].map(function (x) {
+        return '<button type="button" class="pp-key' + (x === 'C' ? ' c' : '') + '" data-key="' + x + '"' + (x === 'C' ? ' aria-label="Tout effacer"' : '') + '>' + x + '</button>';
+      }).join('') + '<button type="button" class="pp-key back" data-key="⌫" aria-label="Effacer le dernier chiffre">' + ico('back') + '</button>' +
+        '<button type="button" class="pp-key rest" data-rest="' + k + '"' + (!p.rest ? ' disabled' : '') + ' title="Mettre dans ce mode ce qui reste à payer"><span>Le reste</span><small>' + fcfa(p.rest) + '</small></button>';
+      var quick = '';
+      if (k === 'Espèces') {
+        var step = c.total < 20000 ? 1000 : 5000, base = Math.max(0, c.total - p.other), q2 = [];
+        [Math.ceil(base / step) * step, Math.ceil(base / 10000) * 10000, Math.ceil(base / 10000) * 10000 + 10000, Math.ceil(base / 50000) * 50000].forEach(function (x) { if (x > base && q2.indexOf(x) < 0) q2.push(x); });
+        if (base > 0) quick = '<div class="pp-quick">' + ['<button type="button" data-recu="' + base + '">Montant exact</button>'].concat(q2.slice(0, 3).map(function (x) { return '<button type="button" data-recu="' + x + '">' + fcfa(x) + '</button>'; })).join('') + '</div>';
+      }
+      var cls = 'change', lab, val;
+      if (p.over) { cls += ' neg'; lab = 'Trop saisi hors espèces'; val = p.other - c.total; }
+      else if (p.rest) { cls += ' neg'; lab = p.paid ? 'Reste à payer' : 'À répartir'; val = p.rest; }
+      else if (p.change) { lab = 'Monnaie à rendre'; val = p.change; }
+      else { lab = 'Compte juste'; val = 0; }
+      var extra = '';
+      if ((k === 'MTN MoMo' || k === 'Moov Money') && v) {
+        extra = '<div class="field"><label for="ref-' + mi + '">Référence de la transaction ' + k + '</label><input class="input" id="ref-' + mi + '" data-ref="' + k + '" value="' + esc(S.refs[k] || '') + '" placeholder="Ex. 2512041834221" autocomplete="off"><span class="hint">Rapprochée automatiquement avec l\'opérateur.</span></div>';
+      }
+      if (k === 'À crédit' && v) extra = creditInfo(c, v);
+      return '<div class="pp">' +
+        '<div class="pp-modes" role="group" aria-label="Mode de paiement">' + modes + '</div>' +
+        '<div class="pp-main">' +
+          '<div class="pp-top"><div class="pp-due"><span>À payer</span><b>' + fcfa(c.total) + '</b></div>' +
+          '<div class="pp-cur"><span>' + k + ' · montant</span><b>' + (v ? fcfa(v).replace(/\s*FCFA$/, '') : '0') + ' <small>FCFA</small></b></div></div>' +
+          quick +
+          '<div class="pp-keys">' + keys + '</div>' +
+          '<div class="' + cls + '" id="change"><span>' + lab + '</span><b>' + fcfa(val) + '</b></div>' +
+          (extra ? '<div class="pp-extra">' + extra + '</div>' : '') +
+        '</div></div>';
+    }
+
+    function step2Clavier() {
       var c = calc(), cl = S.client, p = payState();
       var h = '<div class="pay-amount"><span>À payer</span><b>' + fcfa(c.total) + '</b></div>' +
         '<section class="box"><div class="box-t"><b>Comment le client paie-t-il ?</b><span style="font-size:12.5px;color:var(--muted)">Remplissez une ligne, ou plusieurs si le client partage</span></div><div class="pay-rows">';
@@ -380,6 +438,15 @@
       else if ((b = t.closest('[data-del]'))) { setQty(b.getAttribute('data-del'), 0); }
       else if ((b = t.closest('[data-cat]'))) { S.cat = b.getAttribute('data-cat'); renderTiles(); }
       else if ((b = t.closest('[data-emb]'))) { S.emb = b.getAttribute('data-emb'); save(); render(true); }
+      else if ((b = t.closest('[data-view]'))) { try { localStorage.setItem('dp-tpl-payview', b.getAttribute('data-view')); } catch (x) { /* rien */ } render(); }
+      else if ((b = t.closest('[data-mode]'))) { S.pad = b.getAttribute('data-mode'); render(); }
+      else if ((b = t.closest('[data-key]'))) {
+        var kk = S.pad || 'Espèces', cur = String(S.pay[kk] || ''), key = b.getAttribute('data-key');
+        if (key === 'C') cur = '';
+        else if (key === '⌫') cur = cur.slice(0, -1);
+        else if (cur.length < 9 && !(key === '00' && !cur)) cur = (cur === '0' ? '' : cur) + key;
+        S.pay[kk] = cur; render();
+      }
       else if ((b = t.closest('[data-recu]'))) { S.pay['Espèces'] = b.getAttribute('data-recu'); render(); }
       else if ((b = t.closest('[data-clr]'))) {
         var kc = b.getAttribute('data-clr'); S.pay[kc] = '';

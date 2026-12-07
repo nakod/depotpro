@@ -10,6 +10,18 @@
     return c;
   }
 
+  /* Catégories proposées à la création d'un produit : celles des produits + celles créées dans la session. */
+  var EXTRA = [];
+  function catsDispo() {
+    var c = cats().slice(1);
+    EXTRA.forEach(function (x) { if (c.indexOf(x) < 0) c.push(x); });
+    return c;
+  }
+  function addCat(nom) {
+    if (catsDispo().some(function (x) { return norm(x) === norm(nom); })) return false;
+    EXTRA.push(nom); return true;
+  }
+
   function chips(cur) {
     return cats().map(function (c) {
       return '<button type="button" class="chip' + (c === cur ? ' on' : '') + '" data-cat="' + esc(c) + '" aria-pressed="' + (c === cur) + '">' + esc(c) + '</button>';
@@ -169,16 +181,18 @@
     }
     function search() {
       var q = inp.value.trim();
-      if (q.length < min) {
+      if (!q && o.all) { q = ''; }
+      else if (q.length < min) {
         if (!q) { close(); return; }
         lb.innerHTML = '<div class="combo-msg">Saisissez au moins ' + min + ' caractères…</div>'; res = []; open(); return;
       }
       var nq = norm(q), dq = q.replace(/\D/g, '');
       res = o.items.filter(function (it) {
+        if (!q) return true;
         if (o.skip && o.skip(it)) return false;
         var l = o.line(it);
         return norm(l.t).indexOf(nq) >= 0 || (dq.length >= 3 && String(l.tel || '').replace(/\D/g, '').indexOf(dq) >= 0);
-      }).slice(0, 8);
+      }).slice(0, o.all ? 12 : 8);
       lb.innerHTML = res.map(function (it, i) {
         var l = o.line(it);
         return '<div class="combo-opt" role="option" id="' + o.id + '-o' + i + '" data-i="' + i + '" aria-selected="false">' +
@@ -192,7 +206,8 @@
     function choose(i) { var it = res[i]; if (!it) return; close(); inp.value = ''; o.onPick(it); }
 
     inp.addEventListener('input', search);
-    inp.addEventListener('focus', function () { if (inp.value.trim()) search(); });
+    inp.addEventListener('focus', function () { if (inp.value.trim() || o.all) search(); });
+    inp.addEventListener('click', function () { if (o.all && lb.hidden) search(); });
     inp.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown' && res.length) { e.preventDefault(); if (lb.hidden) search(); setActive((active + 1) % res.length); }
       else if (e.key === 'ArrowUp' && res.length) { e.preventDefault(); setActive((active - 1 + res.length) % res.length); }
@@ -214,34 +229,75 @@
   /* Nouveau produit (points 10 et 18) : un panneau avec les champs, rien de plus.
      Catégorie existante ou nouvelle. Le serveur vérifie les doublons et rattache le produit
      à la liste commune s'il y existe déjà. newProduct(texteCherché, onCreated(produit)) */
-  function newProduct(prefill, onCreated) {
-    var cats = DP.S.cats().slice(1);
+  function newProduct(prefill, onCreated, saved) {
+    var s = saved || { nom: prefill || '', fmt: '', cat: '', pa: '', pv: '', cons: true };
     var d = DP.openDrawer('Nouveau produit',
-      '<div class="field"><label for="np-nom">Nom *</label><input class="input" id="np-nom" value="' + esc(prefill || '') + '" placeholder="Ex. Flag"></div>' +
-      '<div class="field"><label for="np-fmt">Format *</label><input class="input" id="np-fmt" placeholder="Ex. 65 cl · casier 12"></div>' +
-      '<div class="field"><label for="np-cat">Catégorie</label><select class="input" id="np-cat">' +
-        cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '<option value="__new">+ Nouvelle catégorie…</option></select>' +
-        '<input class="input" id="np-newcat" placeholder="Nom de la nouvelle catégorie" hidden></div>' +
-      '<div class="grid2"><div class="field"><label for="np-pa">Prix d\'achat *</label><input class="input" id="np-pa" inputmode="numeric" placeholder="FCFA"></div>' +
-      '<div class="field"><label for="np-pv">Prix de vente *</label><input class="input" id="np-pv" inputmode="numeric" placeholder="FCFA"></div></div>' +
-      '<label class="chk"><input type="checkbox" id="np-cons" checked><span>Casier consigné</span></label>' +
+      '<div class="field"><label for="np-nom">Nom *</label><input class="input" id="np-nom" value="' + esc(s.nom) + '" placeholder="Ex. Flag"></div>' +
+      '<div class="field"><label for="np-fmt">Format *</label><input class="input" id="np-fmt" value="' + esc(s.fmt) + '" placeholder="Ex. 65 cl · casier 12"></div>' +
+      '<div class="field"><span class="lbl">Catégorie *</span><div id="np-catbox"></div></div>' +
+      '<div class="grid2"><div class="field"><label for="np-pa">Prix d\'achat *</label><input class="input" id="np-pa" inputmode="numeric" value="' + esc(s.pa) + '" placeholder="FCFA"></div>' +
+      '<div class="field"><label for="np-pv">Prix de vente *</label><input class="input" id="np-pv" inputmode="numeric" value="' + esc(s.pv) + '" placeholder="FCFA"></div></div>' +
+      '<label class="chk"><input type="checkbox" id="np-cons"' + (s.cons ? ' checked' : '') + '><span>Casier consigné</span></label>' +
       '<div id="np-err"></div>',
       '<button type="button" class="btn" data-close>Annuler</button><button type="button" class="btn pri" id="np-ok">' + ico('check') + 'Créer et ajouter</button>');
-    var cat = $('#np-cat', d), newcat = $('#np-newcat', d);
-    cat.addEventListener('change', function () { newcat.hidden = cat.value !== '__new'; if (!newcat.hidden) newcat.focus(); });
+
+    function snapshot() {
+      s.nom = $('#np-nom', d).value; s.fmt = $('#np-fmt', d).value; s.pa = $('#np-pa', d).value; s.pv = $('#np-pv', d).value; s.cons = $('#np-cons', d).checked;
+    }
+    /* Catégorie : recherche avec liste (comme le fournisseur d'un achat). Rien de trouvé : « Ajouter une catégorie »
+       ouvre le panneau de la catégorie ; en annulant, on revient ici avec tout ce qui était saisi. */
+    function catBox() {
+      var box = $('#np-catbox', d);
+      if (s.cat) {
+        box.innerHTML = '<div class="picker"><div class="chosen"><span class="ini">' + esc(s.cat.slice(0, 2).toUpperCase()) + '</span><span><b>' + esc(s.cat) + '</b></span></div>' +
+          '<button type="button" class="btn" id="np-cat-reset">' + ico('x') + '<span>Changer</span></button></div>';
+        $('#np-cat-reset', d).addEventListener('click', function () { s.cat = ''; catBox(); var q = $('#np-cat-q', d); if (q) q.focus(); });
+        return;
+      }
+      var cfg = {
+        id: 'np-cat', label: 'Catégorie', min: 1, all: true, items: catsDispo(), newLabel: 'Ajouter une catégorie',
+        placeholder: 'Rechercher une catégorie',
+        line: function (c) { var n = DP.PRODUITS.filter(function (p) { return p.cat === c; }).length; return { t: c, s: n + ' produit(s)' }; },
+        onPick: function (c) { s.cat = c; catBox(); },
+        onNew: function (q) { snapshot(); newCategory(q, function (created) { if (created) s.cat = created; newProduct(prefill, onCreated, s); }); }
+      };
+      box.innerHTML = comboHtml(cfg);
+      comboInit(cfg);
+    }
+    catBox();
     d.addEventListener('input', function () { $('#np-err', d).innerHTML = ''; });
-    setTimeout(function () { (prefill ? $('#np-fmt', d) : $('#np-nom', d)).focus(); }, 50);
+    setTimeout(function () { (s.cat || s.fmt ? $('#np-pa', d) : s.nom ? $('#np-fmt', d) : $('#np-nom', d)).focus(); }, 50);
     $('#np-ok', d).addEventListener('click', function () {
-      var nom = $('#np-nom', d).value.trim(), fmt = $('#np-fmt', d).value.trim(), c = cat.value === '__new' ? newcat.value.trim() : cat.value;
-      var pa = parseInt($('#np-pa', d).value.replace(/\D/g, ''), 10) || 0, pv = parseInt($('#np-pv', d).value.replace(/\D/g, ''), 10) || 0;
-      var err = !nom ? 'Le nom est obligatoire.' : !fmt ? 'Le format est obligatoire.' : !c ? 'Donnez un nom à la nouvelle catégorie.' : !pa || !pv ? 'Les deux prix sont obligatoires.' : '';
+      snapshot();
+      var nom = s.nom.trim(), fmt = s.fmt.trim(), c = s.cat;
+      var pa = parseInt(s.pa.replace(/\D/g, ''), 10) || 0, pv = parseInt(s.pv.replace(/\D/g, ''), 10) || 0;
+      var err = !nom ? 'Le nom est obligatoire.' : !fmt ? 'Le format est obligatoire.' : !c ? 'Choisissez la catégorie, ou ajoutez-la.' : !pa || !pv ? 'Les deux prix sont obligatoires.' : '';
       var dup = DP.PRODUITS.filter(function (p) { return DP.S.norm(p.nom + p.fmt).replace(/\W/g, '') === DP.S.norm(nom + fmt).replace(/\W/g, ''); })[0];
       if (!err && dup) err = 'Ce produit est déjà dans le catalogue : ' + dup.nom + ' ' + dup.fmt + '.';
       if (err) { $('#np-err', d).innerHTML = '<div class="banner err">' + ico('alert') + '<span>' + esc(err) + '</span></div>'; return; }
-      var p = { id: 'n' + Date.now(), nom: nom, fmt: fmt, cat: c, achat: pa, prix: pv, stock: 0, seuil: 20, consigne: $('#np-cons', d).checked, c: ['#E3F3EC', '#0F7B5F'], ab: nom.slice(0, 2).toUpperCase() };
-      DP.PRODUITS.push(p); DP.closeDrawer();
+      var p = { id: 'n' + Date.now(), nom: nom, fmt: fmt, cat: c, achat: pa, prix: pv, stock: 0, seuil: 20, consigne: s.cons, c: ['#E3F3EC', '#0F7B5F'], ab: nom.slice(0, 2).toUpperCase() };
+      DP.PRODUITS.push(p); DP.closeDrawer(true);
       if (onCreated) onCreated(p);
     });
+  }
+
+  /* Nouvelle catégorie : panneau par-dessus la création d'un produit. done(nom) à la création, done(null) si on annule
+     (bouton Annuler, croix, fond ou Échap) : l'appelant rouvre alors le panneau d'avant. */
+  function newCategory(prefill, done) {
+    var d = DP.openDrawer('Nouvelle catégorie',
+      '<div class="field"><label for="nc-nom">Nom de la catégorie *</label><input class="input" id="nc-nom" value="' + esc(prefill || '') + '" placeholder="Ex. Boissons chaudes"></div><div id="nc-err"></div>',
+      '<button type="button" class="btn" data-close>Annuler</button><button type="button" class="btn pri" id="nc-ok">' + ico('check') + 'Créer</button>',
+      function () { done(null); });
+    var inp = $('#nc-nom', d);
+    setTimeout(function () { inp.focus(); inp.select(); }, 50);
+    function ok() {
+      var nom = inp.value.trim();
+      var err = nom.length < 2 ? 'Le nom est obligatoire.' : !DP.S.addCat(nom) ? 'Cette catégorie existe déjà.' : '';
+      if (err) { $('#nc-err', d).innerHTML = '<div class="banner err">' + ico('alert') + '<span>' + esc(err) + '</span></div>'; return; }
+      DP.closeDrawer(true); done(nom);
+    }
+    $('#nc-ok', d).addEventListener('click', ok);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
   }
 
   /* Brouillon gardé sur l'appareil (hors ligne) */
@@ -256,6 +312,6 @@
   function now() { return new Date().toLocaleDateString('fr-FR') + ' ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 
   DP.S = { cats: cats, chips: chips, chipsBox: chipsBox, chipsSync: chipsSync, tiles: tiles, qty: qty, steps: steps, pick: pick, norm: norm,
-    comboHtml: comboHtml, comboInit: comboInit, newProduct: newProduct,
+    comboHtml: comboHtml, comboInit: comboInit, newProduct: newProduct, newCategory: newCategory, catsDispo: catsDispo, addCat: addCat,
     saveDraft: saveDraft, loadDraft: loadDraft, dropDraft: dropDraft, now: now };
 })();

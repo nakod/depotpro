@@ -36,6 +36,17 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nl.on{background:#1F4A3B;color:#fff}
 .nl svg{width:19px;height:19px;flex:none}
 .nl .pill{margin-left:auto;background:#C2410C;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px}
+.nl .caret{margin-left:auto;display:grid;place-items:center}
+.nl .pill+.caret{margin-left:8px}
+.nl .caret svg{width:16px;height:16px;transition:transform .2s;transform:rotate(-90deg);opacity:.8}
+.nl-grp.open>.nl-p .caret svg{transform:none}
+.nl-p.has-on{color:#fff}
+.nl-sub{display:none;flex-direction:column;gap:2px;margin:2px 0 6px 20px;padding-left:8px;border-left:1px solid #2C5446}
+.nl-grp.open>.nl-sub{display:flex}
+.nl-c{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--sidetxt);text-decoration:none;font-weight:500;font-size:13.5px;white-space:nowrap}
+.nl-c:hover{background:var(--side2);color:#fff}
+.nl-c.on{background:#1F4A3B;color:#fff;font-weight:600}
+.nl-c.on::before{content:"";position:absolute;left:-9px;top:6px;bottom:6px;width:3px;border-radius:3px;background:#5FD3A8}
 .side-foot{margin-top:auto;position:relative}
 .me{width:100%;display:flex;align-items:center;gap:10px;padding:10px 8px;border:0;border-top:1px solid #22443A;background:transparent;color:inherit;cursor:pointer;text-align:left;border-radius:0 0 9px 9px}
 .me:hover,.me[aria-expanded="true"]{background:var(--side2)}
@@ -367,6 +378,7 @@ tfoot td{font-weight:700;background:#FAFBFB;border-top:1px solid var(--line)}
   .nav-mini .site-pick span,.nav-mini .site-pick svg:last-child{display:none}
   .nav-mini .nl{justify-content:center;padding:11px 0;position:relative}
   .nav-mini .nl span{display:none}
+  .nav-mini .nl-sub{display:none!important}
   .nav-mini .nl:has(.pill)::after{content:"";position:absolute;top:7px;right:12px;width:8px;height:8px;border-radius:50%;background:#C2410C}
   .nav-mini .me{justify-content:center;padding:10px 0}
   .nav-mini .me>span:not(.avatar),.nav-mini .me>svg{display:none}
@@ -539,3 +551,59 @@ a.kpi:hover{border-color:#BFD9CE}
   .side,.appbar,.bottombar,.ed-top,.no-print,.nl-toggle{display:none!important}
   body{background:#fff}
 }
+
+/* ---------- Paiement au pavé numérique (tablette, téléphone) ---------- */
+.pp-view{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pp-view>span{font-size:13px;font-weight:600;color:var(--muted)}
+.pp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px;align-items:start}
+.pp-modes{display:flex;flex-direction:column;gap:8px}
+.pp-mode{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:left;font:inherit;min-height:64px}
+.pp-mode i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;flex:none}
+.pp-mode b{display:block}
+.pp-mode small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.pp-mode.has small{color:var(--green-d);font-weight:700;font-size:13px}
+.pp-mode.on{border-color:var(--green);background:var(--green-s);box-shadow:0 0 0 2px #BFE3D3 inset}
+.pp-mode:disabled{opacity:.5;cursor:not-allowed}
+.pp-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pp-top{display:grid;grid-template-columns:1fr 1.4fr;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.pp-top span{display:block;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.pp-top b{display:block;font-family:"Space Grotesk",sans-serif;font-size:30px;font-variant-numeric:tabular-nums;margin-top:2px}
+.pp-top small{font-size:14px;color:var(--muted);font-weight:600}
+.pp-due{padding:12px 14px;background:var(--bg);color:var(--muted)}
+.pp-due b{color:#64756E}
+.pp-cur{padding:12px 14px;text-align:right}
+.pp-cur span{color:var(--green)}
+.pp-cur b{color:var(--green-d);font-size:38px}
+.pp-quick{display:flex;flex-wrap:wrap;gap:8px}
+.pp-quick button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #BFD9CE;background:var(--green-s);color:var(--green-d);font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+.pp-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pp-keys .back{grid-column:4;grid-row:1}
+.pp-keys .rest{display:flex;align-items:center;justify-content:center;grid-column:4;grid-row:2 / span 3;flex-direction:column;gap:4px;background:var(--green);border-color:var(--green);color:#fff;font-size:18px;font-weight:700}
+.pp-keys .rest small{font-size:12px;font-weight:600;opacity:.9}
+.pp-keys .rest:disabled{background:#E3EAE7;border-color:#E3EAE7;color:#9AA8A2;cursor:not-allowed}
+.pp-keys .rest:active{background:var(--green-d)}
+.pp-key{min-height:64px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:26px;font-weight:600;font-family:inherit;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pp-key:active{background:var(--green-s);border-color:var(--green)}
+.pp-key.c{color:var(--red);font-size:20px}
+.pp-key.back{color:var(--muted)}
+.pp-key{text-align:center}
+.pp-key.back svg{width:26px;height:26px}
+.pp-extra{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:10px}
+@media (max-width:860px){
+  .pp{grid-template-columns:minmax(0,1fr)}
+  .pp-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pp-mode{padding:10px;gap:10px}
+  .pp-mode small{display:none}
+  .pp-mode.has small{display:block}
+  .pp-key{min-height:62px}
+}
+
+/* ---------- Écran de fin d'une saisie (vente, achat, inventaire) : carte centrée, comme la page de maintenance ---------- */
+.editor:has(.done) .ed-body{grid-template-columns:minmax(0,1fr);align-items:center;padding-bottom:40px}
+.editor:has(.done) .ed-side{display:none}
+.editor:has(.done) .ed-main{align-items:center}
+.editor .done{width:100%;max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 26px;box-shadow:0 8px 24px rgba(16,35,28,.06)}
+
+/* Même carte centrée pour la clôture de caisse (page avec menu) */
+.content:has(#main>.done) #main{min-height:calc(100vh - 170px);display:grid;place-items:center}
+.content .done{width:100%;max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 26px;box-shadow:0 8px 24px rgba(16,35,28,.06)}

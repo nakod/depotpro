@@ -27,7 +27,10 @@ Points relevés en revue, à corriger plus tard (pas urgents). Chaque point indi
 | 19 | Inventaire : validation par le propriétaire seul dans un petit dépôt | Fait (lot 5) : propriétaire seul, pas le directeur |
 | 20 | Consigne par produit (question terrain) | À vérifier sur le terrain |
 | 21 | Inventaire : stock attendu à l'heure du comptage, complet ou partiel, recomptage, zones | Fait (lot 5) |
+| 25 | Paiement d'une vente : présentation « Pavé numérique » pour tablette et téléphone | Maquette faite (7 décembre 2026) ; PWA à faire |
 | 22 | **Implémentation des nouvelles interfaces** (`docs/template/`) : cahier de réalisation par lots, à suivre pour les points 4 à 21 | Lots 0 et 1 faits ; lots 2 à 12 à faire |
+| 23 | Menu latéral à sous-menus (Ventes, Achats, Produits) ; pages Fournisseurs et Catégories | Maquettes et PWA faits (7 décembre 2026) |
+| 24 | Création d'un produit : catégorie en recherche avec liste, création de la catégorie dans un panneau, retour au produit | Maquette et PWA faites (7 décembre 2026) |
 
 ---
 
@@ -504,7 +507,7 @@ Tableau JSON, une entrée par création ou modification, ajoutée par le serveur
 | Utilisateurs, Appareils, Paramètres, Ma compagnie, Mon compte | **Menu profil** (point 5) |
 | Interventions support (propriétaire) | **Aide du support**, menu profil |
 | Journal d'audit | **Historique**, menu profil |
-| Fournisseurs (dans les paramètres ou le référentiel) | **Fournisseurs**, entrée du gérant |
+| Fournisseurs (dans les paramètres ou le référentiel) | **Fournisseurs**, sous-menu d'Achats (point 23) |
 
 **Notes.**
 
@@ -766,6 +769,63 @@ Appliquer aussi à :  ☐ Tous mes sites   ☐ Cotonou-Fidjrossè   ☐ Porto-No
 
 ---
 
+## 23. Menu latéral à sous-menus ; pages Fournisseurs et Catégories
+
+**Demande** (7 décembre 2026). Regrouper dans le menu latéral les listes qui vont ensemble, sur le modèle d'un menu à flèche (ligne parent avec › / ⌄, sous-entrées décalées, page active surlignée), pour réduire le nombre d'entrées (point 12) sans cacher de page.
+
+**Décisions.**
+
+| Bloc | Sous-menu |
+|---|---|
+| **Ventes** | Ventes · Clients |
+| **Achats** | Achats · Fournisseurs |
+| **Produits** | Produits · Catégories |
+
+- **Libellés d'un seul mot et sans icône** dans le sous-menu (« Liste des ventes » prenait trop de place dans un menu de 220 px).
+- Un clic sur la ligne du bloc l'**ouvre ou le ferme** ; le bloc qui contient la page courante s'ouvre tout seul ; l'état ouvert / fermé est retenu sur l'appareil. La page active a une **barre verte à gauche**.
+- **Menu réduit** (icônes seules) : un clic sur le bloc ouvre sa première page, le sous-menu n'est pas affiché. Sur téléphone, le menu s'ouvre en entier et les blocs se plient normalement.
+- Le **compteur « à valider »** reste sur la ligne parent (Achats).
+- **Par profil** : le gérant (et le propriétaire / directeur dans un site) a les trois blocs ; le caissier a Ventes (Ventes, Clients) et Ma caisse ; le magasinier garde Produits, Achats, Inventaire, Casse sans sous-menu (il ne gère ni fournisseurs ni catégories). Clients et Fournisseurs ne sont plus au premier niveau : le gérant passe de 9 à 7 entrées.
+
+**Nouvelles pages (gérant).**
+
+- **Fournisseurs** : cartes Tous / Dû, recherche, tableau (téléphone, livraison, dû, état), fiche modifiable (nom, téléphone, jours de livraison), **règlement d'une dette** (mode, référence hors espèces, jamais plus que la dette), création avec contrôle du doublon de téléphone. Création aussi depuis « Nouvel achat » (même panneau). Serveur : `POST /api/suppliers` et `PATCH` réservés au gérant.
+- **Catégories** : tableau (produits, casiers en stock, produits sous le seuil, état), panneau avec les produits de la catégorie, création avec contrôle du doublon (sans accents ni casse). **Renommer ou masquer une catégorie reste réservé à l'équipe DépôtPro** (le serveur refuse le `PATCH` aux autres rôles) : le panneau du gérant est en lecture seule ; la maquette montre le renommage tel qu'il serait si on ouvrait ce droit au gérant (à décider).
+
+**Fichiers concernés.** Maquettes : `docs/template/assets/js/depotpro.js` (`MENU`, 5e valeur = sous-menu), `assets/css/depotpro.css` (`.nl-grp`, `.nl-sub`, `.nl-c`), `fournisseurs.html`, `categories.html`, `assets/js/pages.js`. PWA : `src/navigation.ts` (`enfants`), `src/layout/AppLayout.tsx`, `src/theme/style.css`, `src/pages/fournisseurs/Fournisseurs.tsx`, `src/pages/categories/Categories.tsx`, `src/components/NouveauFournisseurDrawer.tsx`, `src/App.tsx` (routes `fournisseurs` et `categories`). **Fait le 7 décembre 2026** (maquettes puis PWA).
+
+---
+
+## 24. Création d'un produit : la catégorie se cherche dans une liste
+
+**Demande** (7 décembre 2026). Dans le panneau « Nouveau produit » (point 10), le choix de la catégorie par une liste déroulante simple devient une **recherche avec liste** (même principe que le fournisseur d'un achat ou le client d'une vente), et une catégorie qui n'existe pas se crée sans perdre ce qui est saisi.
+
+**Comportement.**
+
+- Champ **Catégorie \*** : on clique ou on tape ; la liste montre les catégories (avec le nombre de produits), la partie trouvée est en gras ; flèches et Entrée au clavier ; une fois choisie, la catégorie s'affiche avec un bouton « Changer ».
+- Rien de trouvé, ou bouton **+** : « **Ajouter une catégorie « … »** » ouvre le panneau **Nouvelle catégorie** (nom pré-rempli) **par-dessus** le produit.
+- **Annuler** (bouton, croix, clic à côté ou Échap) : on **revient au panneau du produit** avec nom, format, prix et consigne tels qu'ils étaient, comme un navigateur qui revient à la page précédente. **Créer** : retour au produit avec la nouvelle catégorie déjà choisie.
+- La catégorie est obligatoire (message « Choisissez la catégorie, ou ajoutez-la. »). Le filtre « Toutes les catégories » de la liste Produits reste une liste simple.
+- Droits : seul le gérant crée un produit et une catégorie (point 18 : en ligne seulement).
+
+**Fichiers concernés.** Maquette : `docs/template/assets/js/saisie.js` (`newProduct`, `newCategory`, option `all` du champ de recherche), `assets/js/depotpro.js` (`openDrawer` accepte une fonction de retour appelée à la fermeture sans validation). PWA : `src/components/NewProductDrawer.tsx` (champ `Combo` avec liste complète au clic, sous-panneau « Nouvelle catégorie » dont l'annulation ramène au produit) et `src/components/Combo.tsx` (option `tout`). **Fait le 7 décembre 2026.** La nouvelle catégorie est créée avec le produit (`newCategory`), comme avant.
+
+---
+
+## 25. Paiement d'une vente : pavé numérique
+
+**Constat** (7 décembre 2026). Sur tablette ou téléphone, taper un montant dans un champ ouvre le clavier de l'appareil, qui cache la moitié de l'écran et oblige à viser de petites zones. Les logiciels de caisse (références : caisses sur tablette dans `D:\APPLICATIONS\WARICA\CAISSE`) donnent un **pavé de grosses touches** à côté du montant et du mode de paiement.
+
+**Proposition.** Deux présentations de la même étape « Paiement » (mêmes montants, mêmes règles : monnaie seulement sur les espèces, référence MTN / Moov, plafond de crédit) :
+
+- **Pavé numérique** (par défaut sur écran tactile) : à gauche les **modes** (Espèces, MTN MoMo, Moov Money, À crédit) comme des touches avec leur montant ; le mode touché est « actif ». À droite le bandeau **À payer / montant du mode actif**, les **montants rapides** en espèces (exact, billets suivants), le pavé **7 8 9 / 4 5 6 / 1 2 3 / C 0 00**, **⌫** et une grande touche **Le reste** (met dans le mode actif ce qui manque). Touches de 64 px minimum, aucun clavier système. « Monnaie à rendre » ou « Reste à payer » sous le pavé ; la référence d'une transaction MTN / Moov et le détail du crédit s'affichent sous le pavé.
+- **Clavier** (par défaut sur ordinateur) : une ligne par mode, comme avant.
+- Un interrupteur « Pavé numérique | Clavier » en haut de l'étape ; le choix est retenu sur l'appareil. Sur téléphone, les modes passent en grille de deux colonnes au-dessus du pavé.
+
+**Fichiers concernés.** Maquette : `docs/template/assets/js/ventes.js` (`step2`, `stepPad`, `step2Clavier`), `assets/css/depotpro.css` (`.pp-*`). PWA (à faire) : `src/components/PaymentRows.tsx` (variante pavé, vente seulement dans un premier temps ; l'achat suit si le gérant le demande).
+
+---
+
 ## 22. Implémentation des nouvelles interfaces (maquettes `docs/template/`)
 
 **But.** Faire passer dans la PWA (`frontend/`) et l'API (`backend/`) les écrans validés dans `docs/template/`, avec les décisions des points 4 à 21. Ce point est le **cahier de réalisation** : un développeur (ou un autre modèle) doit pouvoir le suivre lot par lot sans autre information. Chaque lot sera ensuite **contrôlé** avec la liste de la fin (§ 22.9).
@@ -826,7 +886,7 @@ Si un point n'est tranché par aucune des trois : prendre le choix « par défau
 
 Anciennes routes à **rediriger** (pas d'erreur 404 pour un favori) : `/gerant/vente` → `/gerant/ventes/nouvelle`, `/gerant/reception` et `/magasin/reception` → `…/achats/nouveau`, `/gerant/stocks` et `/magasin` → `…/produits`, `/gerant/validations` → `/gerant/achats?statut=a_valider`, `/gerant/caisse` → `/gerant/caisses`, `/gerant/alertes` → `/gerant` (la cloche ouvre la liste), `/vente` (ancienne saisie) → `/vente` devient la **liste** des ventes.
 
-Pas encore dessinées (garder l'écran actuel, avec le nouveau menu) : Fournisseurs, Casse, Utilisateurs, Appareils, Mon compte, Choisir un site, écrans du propriétaire « Tous les sites », de l'équipe DépôtPro. **Ne pas les inventer** ; l'entrée Fournisseurs reste masquée tant que la page n'existe pas.
+Pas encore dessinées (garder l'écran actuel, avec le nouveau menu) : Casse, Utilisateurs, Appareils, Mon compte, Choisir un site, écrans du propriétaire « Tous les sites », de l'équipe DépôtPro. **Ne pas les inventer** ; l'entrée Fournisseurs a été ajoutée depuis (point 23).
 
 ### 22.3 Socle commun (lot 0, à faire en premier)
 
