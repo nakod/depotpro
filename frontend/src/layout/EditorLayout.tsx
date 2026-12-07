@@ -21,6 +21,8 @@ export function EditorLayout({
   total,
   libelleTotal = 'Total',
   libelleDocument = 'Document',
+  enteteDroite,
+  avantVider,
   onVider,
   actions,
 }: {
@@ -34,6 +36,10 @@ export function EditorLayout({
   total?: ReactNode;
   libelleTotal?: string;
   libelleDocument?: string;
+  /** Avant les étapes, à droite de l'en-tête (ex. pastille « En attente »). */
+  enteteDroite?: ReactNode;
+  /** Dans la barre du bas, avant « Vider » (ex. « Mettre en attente »). */
+  avantVider?: ReactNode;
   onVider?: () => void;
   actions?: ReactNode;
 }) {
@@ -48,6 +54,7 @@ export function EditorLayout({
         </Link>
         <span className="ed-site">{site}</span>
         <span className="spacer" />
+        {enteteDroite}
         {etapes && etape ? <Steps etapes={etapes} etape={etape} /> : null}
       </header>
       <div className="ed-body">
@@ -89,6 +96,7 @@ export function EditorLayout({
             </button>
           ) : null}
           <span className="spacer" />
+          {avantVider}
           {onVider ? (
             <button type="button" className="btn ghost" onClick={onVider}>
               Vider

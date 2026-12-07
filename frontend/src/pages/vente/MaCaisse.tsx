@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EcranFin } from '@/components/EcranFin';
+import { listerAttente, viderALaCloture } from '@/offline/paniers';
 import { Icon } from '@/theme/icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api, ouvrirPdf } from '@/api/http';
 import { ApiError, messageErreur } from '@/api/errors';
@@ -41,7 +42,11 @@ export function MaCaisse() {
   const [fond, setFond] = useState(() => (me?.activeSite?.settings?.defaultFloat ? String(me.activeSite.settings.defaultFloat) : ''));
   const [compte, setCompte] = useState('');
   const [explication, setExplication] = useState('');
-  const [cloture, setCloture] = useState<{ id: string; compte: number; ecart: number } | null>(null);
+  const [cloture, setCloture] = useState<{ id: string; compte: number; ecart: number; paniers: number } | null>(null);
+  const [nbAttente, setNbAttente] = useState(0);
+  useEffect(() => {
+    void listerAttente(me?.phone ?? '').then((l) => setNbAttente(l.length));
+  }, [me?.phone]);
 
   const courante = useQuery({
     queryKey: ['caisse', 'courante'],
@@ -92,7 +97,10 @@ export function MaCaisse() {
     try {
       if (online) await api(`/api/cash_sessions/${session.id}/close`, { method: 'POST', body });
       else await enqueue('cash.close', { session: session['@id'], ...body, occurredAt: new Date().toISOString() });
-      setCloture({ id: session.id, compte: compteN, ecart: etat.ecart });
+      // Paniers en attente : supprimés à la clôture et signalés au gérant (point 26).
+      const paniers = await viderALaCloture(me?.phone ?? '', me?.fullName ?? '');
+      setNbAttente(0);
+      setCloture({ id: session.id, compte: compteN, ecart: etat.ecart, paniers });
       setCompte('');
       setExplication('');
       await qc.invalidateQueries({ queryKey: ['caisse'] });
@@ -108,6 +116,7 @@ export function MaCaisse() {
         <h2>Caisse clôturée</h2>
         <p>Espèces comptées : <b>{fcfa(cloture.compte)}</b>{cloture.ecart ? ` · écart de ${fcfa(cloture.ecart)} signalé au gérant` : ' · compte juste'}.</p>
         <p>Le résumé de la journée est envoyé au gérant.</p>
+        {cloture.paniers ? <p>{cloture.paniers} panier(s) en attente supprimé(s) : le gérant en est informé.</p> : null}
         <div className="acts">
           {online ? <AsyncButton type="button" className="btn big" onClick={() => ouvrirPdf(`/api/cash_sessions/${cloture.id}/report.pdf`)}>Imprimer le résumé</AsyncButton> : null}
           <Link className="btn pri big" to="/vente" onClick={() => setCloture(null)}>Retour aux ventes</Link>
@@ -135,6 +144,13 @@ export function MaCaisse() {
   return (
     <>
       <Head titre="Ma caisse" sousTitre={`${session.sellerName ?? me?.fullName ?? ''} · ouverte à ${time(session.openedAt)}`} />
+      {nbAttente ? (
+        <div className="banner warn">
+          <Icon name="pause" />
+          <span><b>{nbAttente} panier(s) en attente</b> sur cet appareil. À la clôture, ils sont supprimés et le gérant en est informé.</span>
+          <Link className="btn sm" to="/vente/nouvelle">Les voir</Link>
+        </div>
+      ) : null}
       <div className="kpis g4">
         <Kpi label="Espèces attendues" icon="wallet" value={fcfa(attendu)} note={`Fond de caisse de ${fcfa(session.openingFloat)} compris`} />
         <Kpi label="MTN MoMo" icon="phone" tone="t-amber" value={fcfa(r?.expected.mtn_momo ?? 0)} note="Rapproché avec l’opérateur" />

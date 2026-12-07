@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ouvrirPdf } from '@/api/http';
 import { messageErreur } from '@/api/errors';
@@ -9,6 +9,7 @@ import { Drawer } from '@/components/Drawer';
 import { ListPage } from '@/components/ListPage';
 import { useToast } from '@/components/Toast';
 import { Kpi } from '@/components/ui';
+import { lireJournal, LIBELLES_EVENEMENT, resumeJournal, type EvenementPanier } from '@/offline/paniers';
 import { fcfa, MODES_PAIEMENT, time } from '@/lib/format';
 
 /**
@@ -67,6 +68,12 @@ export function Caisses() {
     }
   };
 
+  const [journal, setJournal] = useState<EvenementPanier[]>([]);
+  useEffect(() => {
+    void lireJournal().then(setJournal);
+  }, []);
+  const resume = resumeJournal(journal);
+
   return (
     <>
       <ListPage<CashSession>
@@ -102,6 +109,22 @@ export function Caisses() {
             <div className="row total"><span>Total</span><b>{fcfa(horsCaisse.reduce((a, h) => a + h.amount, 0))}</b></div>
           </div>
         ) : <p className="nores">Rien d’encaissé hors caisse aujourd’hui.</p>}
+      </section>
+      <section className="card" style={{ marginTop: 14 }}>
+        <div className="card-h">
+          <div><h2>Paniers mis de côté</h2><p className="sub">Mises en attente, reprises et suppressions sans vente faites sur cet appareil</p></div>
+          {resume.supprimes ? <span className="badge t-red">{resume.supprimes} supprimé(s) sans vente · {fcfa(resume.montant)}</span> : <span className="badge t-green">Aucun panier supprimé</span>}
+        </div>
+        {journal.length ? (
+          <div className="tbl"><div className="tbl-scroll"><table>
+            <thead><tr><th>Heure</th><th>Caissier</th><th>Panier</th><th className="num">Casiers</th><th className="num">Montant</th><th>Événement</th></tr></thead>
+            <tbody>{journal.slice(0, 12).map((e) => {
+              const [lib, tone] = LIBELLES_EVENEMENT[e.type];
+              return <tr key={e.id}><td>{time(e.at)}</td><td>{e.by}</td><td>{e.label}</td><td className="num">{e.n}</td><td className="num">{fcfa(e.total)}</td><td><span className={`badge ${tone}`}>{lib}</span></td></tr>;
+            })}</tbody>
+          </table></div></div>
+        ) : <p className="nores">Rien à signaler.</p>}
+        <p className="hint" style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>Un panier supprimé sans vente peut cacher une vente encaissée à côté : vérifiez ceux qui reviennent souvent chez le même caissier.</p>
       </section>
       <Drawer titre={detail ? `Caisse · ${detail.sellerName ?? ''}` : 'Caisse'} open={!!detail} onClose={() => setDetail(null)} footer={detail ? <>
         <AsyncButton type="button" className="btn" onClick={() => ouvrirPdf(`/api/cash_sessions/${detail.id}/report.pdf`)}>Imprimer</AsyncButton>

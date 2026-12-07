@@ -23,6 +23,8 @@ import { useToast } from '@/components/Toast';
 import { fcfa, nb } from '@/lib/format';
 import { uuidv7 } from '@/lib/uuid';
 import { cleBrouillon, ecrire, effacer, lire } from '@/offline/db';
+import { consigner, ecrireAttente, listerAttente, prochainLibelle, refusMiseEnAttente, sans, stockInsuffisant, type PanierAttente } from '@/offline/paniers';
+import { PaniersAttenteDrawer } from '@/components/PaniersAttenteDrawer';
 import { enqueue } from '@/offline/queue';
 import { rafraichirReferentiel } from '@/offline/referentiel';
 import { useOnline } from '@/offline/useOnline';
@@ -93,6 +95,8 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
   const [motif, setMotif] = useState('');
   const [clientDrawer, setClientDrawer] = useState<string | null>(null);
   const [nouveauProduit, setNouveauProduit] = useState<string | null>(null);
+  const [attente, setAttente] = useState<PanierAttente[]>([]);
+  const [attenteOuverte, setAttenteOuverte] = useState(false);
   const gerant = profil === 'manager';
 
   const { data: produits = [] } = useQuery({ queryKey: ['catalogue-vente'], queryFn: () => api<Hydra<SiteProduct>>('/api/site_products', { query: { itemsPerPage: 200, active: true } }).then((r) => r.member) });
@@ -149,6 +153,70 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
     if (n > 0) panier[id] = n;
     else delete panier[id];
     maj({ panier });
+  };
+
+  // ---- Paniers en attente (point 26) ----
+  useEffect(() => {
+    void listerAttente(me?.phone ?? '').then(setAttente);
+  }, [me?.phone]);
+  const persister = async (liste: PanierAttente[]) => {
+    setAttente(liste);
+    await ecrireAttente(me?.phone ?? '', liste);
+  };
+  const casiersDuPanier = lignes.reduce((a, l) => a + l.quantity, 0);
+  const instantane = (liste: PanierAttente[]): PanierAttente => ({
+    id: uuidv7(),
+    label: prochainLibelle(liste, client?.name),
+    clientId: d.clientId,
+    panier: d.panier,
+    returned: d.returned,
+    crateMode: d.crateMode,
+    n: casiersDuPanier,
+    total,
+    at: new Date().toISOString(),
+    by: me?.fullName ?? '',
+  });
+  const mettreEnAttente = async () => {
+    const refus = refusMiseEnAttente(attente, lignes.length);
+    if (refus) return toast(refus);
+    const p = instantane(attente);
+    await persister([...attente, p]);
+    await consigner({ type: 'attente', by: p.by, label: p.label, n: p.n, total: p.total });
+    setD(VIDE);
+    setStep(1);
+    setMotif('');
+    toast(`Panier « ${p.label} » mis en attente. Vous pouvez servir un autre client.`);
+  };
+  const reprendre = async (id: string) => {
+    const p = attente.find((x) => x.id === id);
+    if (!p) return;
+    let liste = sans(attente, id);
+    let suite = '';
+    if (lignes.length) {
+      // une vente est en cours : elle part en attente à son tour, rien n'est perdu
+      const courant = instantane(liste);
+      liste = [...liste, courant];
+      suite = ` La vente en cours est passée en attente (« ${courant.label} »).`;
+      await consigner({ type: 'attente', by: courant.by, label: courant.label, n: courant.n, total: courant.total });
+    }
+    await persister(liste);
+    await consigner({ type: 'reprise', by: p.by, label: p.label, n: p.n, total: p.total });
+    setD({ ...VIDE, panier: p.panier, clientId: p.clientId, returned: p.returned, crateMode: p.crateMode });
+    setStep(1);
+    setMotif('');
+    setAttenteOuverte(false);
+    const bas = stockInsuffisant(p.panier, (pid) => {
+      const prod = produits.find((x) => x.id === pid);
+      return prod ? { nom: prod.name, plein: prod.fullCrates ?? null } : undefined;
+    });
+    toast(`Panier « ${p.label} » repris.${suite}${bas.length ? ` Stock insuffisant maintenant : ${bas.join(', ')}.` : ''}`);
+  };
+  const supprimer = async (id: string) => {
+    const p = attente.find((x) => x.id === id);
+    if (!p) return;
+    await persister(sans(attente, id));
+    await consigner({ type: 'supprime', by: me?.fullName ?? '', label: p.label, n: p.n, total: p.total });
+    toast(`Panier « ${p.label} » supprimé. Le gérant en est informé.`);
   };
 
   const ouvrirCaisse = async () => {
@@ -247,6 +315,19 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
         libelleTotal={step === 1 ? 'Total' : 'À payer'}
         libelleDocument={`Ticket${step === 1 ? ` (${nb(casiers)})` : ''}`}
         onVider={lignes.length ? () => setD(VIDE) : undefined}
+        enteteDroite={step === 1 && attente.length ? (
+          <button type="button" className="btn sm wait-pill" title="Paniers mis de côté" onClick={() => setAttenteOuverte(true)}>
+            <Icon name="pause" />
+            En attente
+            <b>{attente.length}</b>
+          </button>
+        ) : undefined}
+        avantVider={step === 1 && lignes.length ? (
+          <button type="button" className="btn" title="Mettre ce panier de côté pour servir un autre client" onClick={() => void mettreEnAttente()}>
+            <Icon name="pause" />
+            Mettre en attente
+          </button>
+        ) : undefined}
         actions={
           step === 1 ? (
             <AsyncButton type="button" className="btn pri big" disabled={!peutContinuerVente(lignes.length, caisseOk)} onClick={() => setStep(2)}>Continuer : paiement</AsyncButton>
@@ -387,6 +468,7 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
           }}
         />
       ) : null}
+      <PaniersAttenteDrawer open={attenteOuverte} onClose={() => setAttenteOuverte(false)} liste={attente} onReprendre={(id) => void reprendre(id)} onSupprimer={(id) => void supprimer(id)} />
       <NouveauClientDrawer
         open={clientDrawer !== null}
         texte={clientDrawer ?? ''}

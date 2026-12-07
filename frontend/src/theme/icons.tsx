@@ -31,6 +31,7 @@ const I = {
   logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>',
   back: '<path d="M10 4L3 12l7 8M3 12h18"/>',
   chev: '<path d="M6 9l6 6 6-6"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
   swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
   store: '<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18"/><path d="M9 20v-6h6v6"/>',
   download: '<path d="M12 3v12M6 10l6 6 6-6M4 21h16"/>',
