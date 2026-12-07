@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Icon } from '@/theme/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { api, ouvrirPdf } from '@/api/http';
@@ -103,13 +104,22 @@ export function Ventes({ nouveau }: { nouveau: string }) {
       <ListPage<Sale>
         titre="Ventes"
         sousTitre={gerant ? "Toutes les ventes du site · aujourd'hui" : "Mes ventes d'aujourd'hui"}
-        action={<Link className="btn pri" to={nouveau}>+ Nouvelle vente</Link>}
-        stats={<StatCards actif={filtre} onChange={(k) => setFiltre(k as typeof filtre)} items={[
+        action={<Link className="btn pri big" to={nouveau}><Icon name="plus" />Nouvelle vente</Link>}
+        stats={<>
+          {gerant ? (
+            <div className="banner info"><Icon name="info" /><span>Vous vendez <b>sans caisse</b> (gérant). L’argent encaissé sera suivi dans le rapport du jour, ligne « Encaissé hors caisse ».</span></div>
+          ) : caisse ? (
+            <div className="banner ok"><Icon name="wallet" /><span><b>Caisse ouverte</b> · fond de caisse {fcfa(caisse.openingFloat)}</span></div>
+          ) : (
+            <div className="banner warn"><Icon name="wallet" /><span><b>Votre caisse n’est pas ouverte.</b> Ouvrez-la avant de vendre.</span><button type="button" className="btn pri sm" onClick={() => setOuverture(true)}>Ouvrir ma caisse</button></div>
+          )}
+          <StatCards actif={filtre} onChange={(k) => setFiltre(k as typeof filtre)} items={[
           { key: 'toutes', label: 'Toutes', count: compte('toutes').n, value: fcfa(compte('toutes').total) },
           { key: 'payee', label: 'Payées', count: compte('payee').n, value: fcfa(compte('payee').total) },
           { key: 'credit', label: 'À crédit', count: compte('credit').n, value: fcfa(compte('credit').total) },
           { key: 'annulee', label: 'Annulées', count: compte('annulee').n, value: fcfa(compte('annulee').total) },
-        ]} />}
+        ]} />
+        </>}
         toolbar={
           <>
             <div className="search"><input className="input" aria-label="Rechercher" placeholder="N° de ticket ou client" value={q} onChange={(e) => setQ(e.target.value)} /></div>
@@ -143,18 +153,6 @@ export function Ventes({ nouveau }: { nouveau: string }) {
         vide="Aucune vente ne correspond."
         pied={<tr><td colSpan={gerant ? 6 : 5}>{totaux.length} vente(s) · {totaux.reduce((a, v) => a + v.depositedCrates, 0)} casiers</td><td className="num">{fcfa(totaux.reduce((a, v) => a + v.total, 0))}</td></tr>}
       />
-
-      {!gerant && !caisse ? (
-        <div className="banner warn" style={{ marginTop: 12 }}>
-          <b>Votre caisse n’est pas ouverte.</b> Ouvrez-la avant de vendre.
-          <button type="button" className="btn pri sm" onClick={() => setOuverture(true)}>Ouvrir ma caisse</button>
-        </div>
-      ) : null}
-      {gerant ? (
-        <div className="banner info" style={{ marginTop: 12 }}>
-          Vous vendez <b>sans caisse</b>. L’argent encaissé sera suivi dans le rapport du jour, ligne « Encaissé hors caisse ».
-        </div>
-      ) : null}
 
       <Drawer titre="Ouvrir ma caisse" open={ouverture} onClose={() => setOuverture(false)} footer={<><button className="btn" type="button" onClick={() => setOuverture(false)}>Annuler</button><AsyncButton className="btn pri" type="button" onClick={ouvrirCaisse}>Ouvrir la caisse</AsyncButton></>}>
         <p className="muted">Comptez la monnaie présente au début du service. 0 est accepté.</p>

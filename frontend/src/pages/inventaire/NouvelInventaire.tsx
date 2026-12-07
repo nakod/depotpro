@@ -6,6 +6,8 @@ import { messageErreur } from '@/api/errors';
 import type { Hydra, SiteProduct, StockCount, StockZone } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { AsyncButton } from '@/components/AsyncButton';
+import { EcranFin } from '@/components/EcranFin';
+import { Icon } from '@/theme/icons';
 import { Drawer } from '@/components/Drawer';
 import { useToast } from '@/components/Toast';
 import { Dot } from '@/components/ui';
@@ -97,10 +99,10 @@ export function corpsInventaire(id: string, d: Draft, produits: SiteProduct[], z
 function Compteur({ p, champ, valeur, onChange, unite }: { p: SiteProduct; champ: 'f' | 'e'; valeur: number | null; onChange: (champ: 'f' | 'e', v: number | null) => void; unite: string }) {
   return (
     <span className="qty">
-      <button type="button" aria-label={`Un ${unite} de moins (${p.name})`} onClick={() => onChange(champ, valeur === null ? 0 : valeur - 1)}>−</button>
+      <button type="button" aria-label={`Un ${unite} de moins (${p.name})`} onClick={() => onChange(champ, valeur === null ? 0 : valeur - 1)}><Icon name="minus" /></button>
       <input type="text" inputMode="numeric" autoComplete="off" placeholder="—" value={valeur ?? ''} aria-label={`${unite}s comptés ${p.name} ${p.format ?? ''}`}
         onChange={(e) => { const d = e.target.value.replace(/\D/g, ''); onChange(champ, d === '' ? null : parseInt(d, 10)); }} />
-      <button type="button" aria-label={`Un ${unite} de plus (${p.name})`} onClick={() => onChange(champ, valeur === null ? 1 : valeur + 1)}>+</button>
+      <button type="button" aria-label={`Un ${unite} de plus (${p.name})`} onClick={() => onChange(champ, valeur === null ? 1 : valeur + 1)}><Icon name="plus" /></button>
     </span>
   );
 }
@@ -198,16 +200,16 @@ export function NouvelInventaire({ liste }: { liste: string }) {
 
   if (fin) {
     return (
-      <div className="done">
-        <div className="ok">✓</div>
+      <EcranFin>
+        <div className="ok"><Icon name="check" /></div>
         <h2>{recomptage ? `Recomptage de ${fin.number} envoyé` : `Inventaire ${fin.number} envoyé`}</h2>
         <p>{fin.n} produit(s) · {fin.f} casier(s) plein(s) · {fin.e} vide(s){nomZone ? ` · ${nomZone}` : ''}.</p>
         <p>Le stock ne bouge qu’à la validation, par une autre personne que vous. {gerant ? '' : 'Le gérant peut vous renvoyer des lignes à recompter.'}</p>
         <div className="acts">
-          <Link className="btn big" to={liste}>Retour aux inventaires</Link>
-          <Link className="btn pri big" to={liste.replace(/\/?$/, '/nouveau')} onClick={() => { setFin(null); setStep(1); }}>+ Nouvel inventaire</Link>
+          <Link className="btn big" to={liste}><Icon name="back" />Retour aux inventaires</Link>
+          <Link className="btn pri big" to={liste.replace(/\/?$/, '/nouveau')} onClick={() => { setFin(null); setStep(1); }}><Icon name="plus" />Nouvel inventaire</Link>
         </div>
-      </div>
+      </EcranFin>
     );
   }
 
@@ -218,10 +220,10 @@ export function NouvelInventaire({ liste }: { liste: string }) {
 
   const comptage = (
     <>
-      {recomptage ? <div className="banner warn">Le gérant vous demande de recompter ces produits. Comptez à nouveau, sans vous fier au premier chiffre.</div> : null}
+      {recomptage ? <div className="banner warn"><Icon name="alert" /><span>Le gérant vous demande de recompter ces produits. Comptez à nouveau, sans vous fier au premier chiffre.</span></div> : null}
       <section className="box card" aria-labelledby="t-c">
         <div className="box-t"><b id="t-c">{recomptage ? 'Produits à recompter' : 'Comptage'}</b><span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{recomptage ? source?.number ?? '' : libellePerimetre}{nomZone ? ` · ${nomZone}` : ''}</span></div>
-        <div className="search" style={{ maxWidth: 'none' }}><input className="input" aria-label="Rechercher un produit" placeholder="Rechercher ou scanner un code-barres" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <div className="search" style={{ maxWidth: 'none' }}><Icon name="search" /><input className="input" aria-label="Rechercher un produit" placeholder="Rechercher ou scanner un code-barres" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         <div className="pick-cats">
           {([['todo', 'À compter', aFaire.length], ['ok', 'Comptés', faits.length], ['tous', 'Tous', perimetreProduits.length]] as const).map(([k, lib, n]) => (
             <button key={k} type="button" className={`chip${vue === k ? ' on' : ''}`} aria-pressed={vue === k} onClick={() => { setVue(k); setGarder({}); }}>{lib} <small>{n}</small></button>
@@ -253,7 +255,7 @@ export function NouvelInventaire({ liste }: { liste: string }) {
 
   const perimetre = (
     <>
-      <div className="banner info"><span><b>Comptage à l’aveugle</b> : comptez ce qui est vraiment là. Vous ne verrez pas le stock attendu ; {gerant ? 'une autre personne' : 'le gérant'} comparera et validera.</span></div>
+      <div className="banner info"><Icon name="info" /><span><b>Comptage à l’aveugle</b> : comptez ce qui est vraiment là. Vous ne verrez pas le stock attendu ; {gerant ? 'une autre personne' : 'le gérant'} comparera et validera.</span></div>
       <section className="box card" aria-labelledby="t-sc">
         <div className="box-t"><b id="t-sc">Que comptez-vous ?</b></div>
         <div className="scopes">
@@ -325,14 +327,15 @@ export function NouvelInventaire({ liste }: { liste: string }) {
         libelleTotal={debut ? 'À compter' : 'Comptés'}
         total={debut ? `${perimetreProduits.length} produits` : `${faits.length} / ${perimetreProduits.length}`}
         onVider={debut ? undefined : () => maj({ counts: {} })}
+        libelleDocument="Feuille"
         document={debut ? undefined : feuille}
         actions={debut ? (
-          <button type="button" className="btn pri big" disabled={!okPerimetre} title={okPerimetre ? '' : 'Choisissez au moins une catégorie'} onClick={() => { setStep(2); setVue('tous'); setGarder({}); }}>Commencer le comptage</button>
+          <button type="button" className="btn pri big" disabled={!okPerimetre} title={okPerimetre ? '' : 'Choisissez au moins une catégorie'} onClick={() => { setStep(2); setVue('tous'); setGarder({}); }}><Icon name="scale" />Commencer le comptage</button>
         ) : (
           <>
-            {recomptage ? null : <button type="button" className="btn big" onClick={() => setStep(1)}>Périmètre</button>}
+            {recomptage ? null : <button type="button" className="btn big" onClick={() => setStep(1)}><Icon name="back" /><span>Périmètre</span></button>}
             <AsyncButton type="button" className="btn pri big" disabled={envoi || (!faits.length && !Object.keys(d.counts).length)} onClick={envoyer}>
-              {envoi ? 'Envoi…' : recomptage ? 'Envoyer le recomptage' : 'Envoyer pour validation'}
+              <Icon name="send" />{envoi ? 'Envoi…' : recomptage ? 'Envoyer le recomptage' : 'Envoyer pour validation'}
             </AsyncButton>
           </>
         )}
@@ -352,7 +355,7 @@ export function NouvelInventaire({ liste }: { liste: string }) {
         <div className="plist">{aFaire.map((p) => (
           <div className="pitem" style={{ cursor: 'default' }} key={p.id}><span className="ini">{p.abbreviation ?? p.name.slice(0, 2)}</span><span><b>{p.name}</b><span>{p.format ?? ''}{d.counts[p.id]?.f !== null && d.counts[p.id] && p.deposit ? ' · vides non comptés' : ''}</span></span></div>
         ))}</div>
-        <div className="banner info">S’il n’y en a vraiment aucun, choisissez « Il n’y en a pas » : ils seront comptés à 0.</div>
+        <div className="banner info"><Icon name="info" /><span>S’il n’y en a vraiment aucun, choisissez « Il n’y en a pas » : ils seront comptés à 0.</span></div>
       </Drawer>
     </>
   );

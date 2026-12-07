@@ -18,6 +18,7 @@ import { AsyncButton } from '@/components/AsyncButton';
 import { AlertBell } from './AlertBell';
 
 const MINI = 'dp-nav-mini';
+const OUVERTS = 'dp.navOuverts';
 
 // Appliqué dès le chargement du module pour éviter un saut du menu à l'affichage.
 try {
@@ -31,6 +32,8 @@ try {
  * bloc du site, menu profil (point 5), barre du haut avec état réseau et
  * cloche des alertes. Sur téléphone : menu en tiroir par ☰.
  */
+const SAISIE = /^\/(vente\/nouvelle|(gerant|magasin)\/(ventes\/nouvelle|achats\/nouveau|inventaire\/nouveau))\/?$/;
+
 export function AppLayout({ profil, siteRequis = false, children }: { profil: Profil; siteRequis?: boolean; children?: ReactNode }) {
   const { me, logout, impersonation, hasRole, sitesActifs } = useAuth();
   const toast = useToast();
@@ -40,6 +43,13 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
   const [mini, setMini] = useState(() => localStorage.getItem(MINI) === '1');
   const [ouvert, setOuvert] = useState(false);
   const [menuProfil, setMenuProfil] = useState(false);
+  const [ouverts, setOuverts] = useState<Record<string, boolean>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(OUVERTS) ?? '{}') as Record<string, boolean>;
+    } catch {
+      return {};
+    }
+  });
   const sideRef = useRef<HTMLElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const profilRef = useRef<HTMLDivElement>(null);
@@ -105,6 +115,20 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
     return location.pathname.startsWith(`${to}/`);
   };
 
+  // Le bloc qui contient la page courante s'ouvre ; le choix de l'utilisateur est retenu.
+  useEffect(() => {
+    const courants = menu.principal.filter((n) => n.enfants?.some((e) => actif(e.to)));
+    if (courants.some((n) => !ouverts[n.to])) setOuverts((o) => ({ ...o, ...Object.fromEntries(courants.map((n) => [n.to, true])) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, profil, enDepot]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(OUVERTS, JSON.stringify(ouverts));
+    } catch {
+      // ignore
+    }
+  }, [ouverts]);
+
   const profilActif = menu.profil.some((n) => actif(n.to));
   const clocheActive = hasRole('ROLE_MANAGER') && (enDepot || profil === 'owner' || profil === 'director');
   const quitter = () => {
@@ -132,6 +156,16 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
     </>
   );
 
+  // Écrans de saisie (vente, achat, inventaire) : plein écran, sans menu latéral.
+  if (!children && !siteRequis && SAISIE.test(location.pathname)) {
+    return (
+      <>
+        <ImpersonationBanner />
+        <Outlet />
+      </>
+    );
+  }
+
   return (
     <>
       <ImpersonationBanner />
@@ -155,6 +189,40 @@ export function AppLayout({ profil, siteRequis = false, children }: { profil: Pr
           {menu.principal.map((n) => {
             const on = actif(n.to);
             const nombre = n.badge ? compteurs[n.badge] : 0;
+            if (n.enfants) {
+              const contient = n.enfants.some((e) => actif(e.to));
+              const ouvert = !!ouverts[n.to];
+              return (
+                <div key={n.to} className={`nl-grp${ouvert ? ' open' : ''}`}>
+                  <Link
+                    to={n.enfants[0]!.to}
+                    className={`nl nl-p${contient ? ' has-on' : ''}`}
+                    title={n.label}
+                    aria-expanded={ouvert}
+                    onClick={(e) => {
+                      if (mini && window.matchMedia('(min-width:861px)').matches) return; // menu réduit : le lien ouvre la première page
+                      e.preventDefault();
+                      setOuverts((o) => ({ ...o, [n.to]: !ouvert }));
+                    }}
+                  >
+                    <Icon name={n.icon} />
+                    <span>{n.label}</span>
+                    {nombre > 0 ? <span className="pill" aria-label={`${nombre} à valider`}>{nombre}</span> : null}
+                    <span className="caret"><Icon name="chev" /></span>
+                  </Link>
+                  <div className="nl-sub">
+                    {n.enfants.map((e) => {
+                      const enCours = actif(e.to);
+                      return (
+                        <Link key={e.to} to={e.to} className={`nl-c${enCours ? ' on' : ''}`} aria-current={enCours ? 'page' : undefined}>
+                          <span>{e.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            }
             return (
               <Link key={n.to} to={n.to} className={`nl${on ? ' on' : ''}`} title={n.label} aria-current={on ? 'page' : undefined}>
                 <Icon name={n.icon} />

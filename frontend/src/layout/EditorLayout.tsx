@@ -20,6 +20,7 @@ export function EditorLayout({
   document,
   total,
   libelleTotal = 'Total',
+  libelleDocument = 'Document',
   onVider,
   actions,
 }: {
@@ -32,6 +33,7 @@ export function EditorLayout({
   document?: ReactNode;
   total?: ReactNode;
   libelleTotal?: string;
+  libelleDocument?: string;
   onVider?: () => void;
   actions?: ReactNode;
 }) {
@@ -83,7 +85,7 @@ export function EditorLayout({
           {document ? (
             <button type="button" className="btn see" onClick={() => setDocumentOuvert(true)}>
               <Icon name="receipt" />
-              Document
+              {libelleDocument}
             </button>
           ) : null}
           <span className="spacer" />

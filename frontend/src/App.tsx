@@ -42,6 +42,8 @@ import { Ventes } from '@/pages/vente/Ventes';
 import { NouvelleVente } from '@/pages/vente/NouvelleVente';
 import { Achats } from '@/pages/achats/Achats';
 import { NouvelAchat } from '@/pages/achats/NouvelAchat';
+import { Fournisseurs } from '@/pages/fournisseurs/Fournisseurs';
+import { Categories } from '@/pages/categories/Categories';
 
 /**
  * Connecté, déverrouillé, code personnel choisi (sinon écran « Choisissez votre
@@ -113,6 +115,8 @@ export const gerantRoutes = [
   { path: 'inventaire', element: <Inventaires nouveau="/gerant/inventaire/nouveau" /> },
   { path: 'inventaire/nouveau', element: <NouvelInventaire liste="/gerant/inventaire" /> },
   { path: 'clients', element: <Clients /> },
+  { path: 'fournisseurs', element: <Fournisseurs /> },
+  { path: 'categories', element: <Categories /> },
   { path: 'caisses', element: <Caisses /> },
   { path: 'rapports', element: <Rapports /> },
   { path: 'utilisateurs', element: <Utilisateurs /> },

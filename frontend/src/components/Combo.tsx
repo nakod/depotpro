@@ -37,6 +37,7 @@ export function Combo<T>({
   createLabel,
   noNew,
   min = 3,
+  tout = false,
   disabled,
 }: {
   id?: string;
@@ -52,6 +53,8 @@ export function Combo<T>({
   createLabel?: (texte: string) => string;
   noNew?: string;
   min?: number;
+  /** Liste complète dès le clic, sans saisie (catégories : peu d'éléments). */
+  tout?: boolean;
   disabled?: boolean;
 }) {
   const auto = useId();
@@ -65,15 +68,16 @@ export function Combo<T>({
   const requete = q.trim();
   const nq = sansAccents(requete);
   const chiffres = requete.replace(/\D/g, '');
-  const resultats = requete.length < min
+  const resultats = requete.length < min && !tout
     ? []
     : items
         .filter((item) => {
+          if (!requete) return true;
           const nom = sansAccents(getLabel(item));
           const tel = getPhone ? String(getPhone(item) ?? '').replace(/\D/g, '') : '';
           return nom.includes(nq) || (chiffres.length >= 3 && tel.includes(chiffres));
         })
-        .slice(0, 8);
+        .slice(0, tout ? 12 : 8);
 
   useEffect(() => {
     if (!ouvert) return undefined;
@@ -121,11 +125,14 @@ export function Combo<T>({
             value={q}
             onChange={(e) => {
               setQ(e.target.value);
-              setActif(e.target.value.trim().length >= min ? 0 : -1);
-              setOuvert(e.target.value.trim().length > 0);
+              setActif(tout || e.target.value.trim().length >= min ? 0 : -1);
+              setOuvert(tout || e.target.value.trim().length > 0);
             }}
             onFocus={() => {
-              if (q.trim()) setOuvert(true);
+              if (tout || q.trim()) setOuvert(true);
+            }}
+            onClick={() => {
+              if (tout) setOuvert(true);
             }}
             onBlur={() => window.setTimeout(fermer, 150)}
             onKeyDown={(e) => {
@@ -156,7 +163,7 @@ export function Combo<T>({
       {hint ? <span className="hint">{hint}</span> : null}
       {ouvert ? (
         <div className="combo-lb" id={`${base}-lb`} role="listbox" aria-label={label}>
-          {requete.length < min ? (
+          {requete.length < min && !tout ? (
             <div className="combo-msg">Saisissez au moins {min} caractères…</div>
           ) : resultats.length ? (
             resultats.map((item, i) => {

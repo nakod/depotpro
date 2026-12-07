@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { ANCIENNES_ROUTES, MENU_GERANT, navigationPour, premierePage, redirectionsDe } from './navigation';
 
 describe('menu par profil (point 12)', () => {
-  it('caissier : Ventes, Ma caisse, Clients ; profil Mon compte', () => {
+  it('caissier : Ventes (avec Clients), Ma caisse ; profil Mon compte', () => {
     const menu = navigationPour('seller', true);
-    expect(menu.principal.map((n) => n.label)).toEqual(['Ventes', 'Ma caisse', 'Clients']);
+    expect(menu.principal.map((n) => n.label)).toEqual(['Ventes', 'Ma caisse']);
+    expect(menu.principal[0]!.enfants!.map((n) => n.label)).toEqual(['Ventes', 'Clients']);
     expect(menu.profil.map((n) => n.label)).toEqual(['Mon compte']);
     expect(menu.principal.some((n) => 'section' in n)).toBe(false);
   });
@@ -13,9 +14,10 @@ describe('menu par profil (point 12)', () => {
     expect(navigationPour('storekeeper', true).principal.map((n) => n.label)).toEqual(['Produits', 'Achats', 'Inventaire', 'Casse']);
   });
 
-  it('gérant : huit entrées du travail courant et les réglages dans le profil', () => {
+  it('gérant : sept entrées du travail courant, trois avec sous-menu et les réglages dans le profil', () => {
     const menu = navigationPour('manager', true);
-    expect(menu.principal.map((n) => n.label)).toEqual(['Accueil', 'Ventes', 'Achats', 'Produits', 'Inventaire', 'Clients', 'Caisses', 'Rapports']);
+    expect(menu.principal.map((n) => n.label)).toEqual(['Accueil', 'Ventes', 'Achats', 'Produits', 'Inventaire', 'Caisses', 'Rapports']);
+    expect(menu.principal.filter((n) => n.enfants).map((n) => `${n.label}: ${n.enfants!.map((e) => e.label).join(' + ')}`)).toEqual(['Ventes: Ventes + Clients', 'Achats: Achats + Fournisseurs', 'Produits: Produits + Catégories']);
     expect(menu.profil.map((n) => n.label)).toEqual(['Mon compte', 'Utilisateurs', 'Appareils', 'Paramètres']);
     expect(menu.principal.find((n) => n.label === 'Achats')?.badge).toBe('achats');
     expect(menu.principal.find((n) => n.label === 'Inventaire')?.badge).toBe('inventaires');

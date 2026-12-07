@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Icon } from '@/theme/icons';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/http';
@@ -248,7 +249,7 @@ export function Inventaires({ nouveau }: { nouveau: string }) {
       <ListPage<StockCount>
         titre="Inventaire"
         sousTitre={gerant ? 'Comptages du site, à valider par une autre personne que le compteur' : 'Vos comptages · vous ne voyez ni le stock attendu ni les écarts'}
-        action={<Link className="btn pri big" to={nouveau}>+ Nouvel inventaire</Link>}
+        action={<Link className="btn pri big" to={nouveau}><Icon name="plus" />Nouvel inventaire</Link>}
         stats={<>
           <div className="banner info">{gerant
             ? <span>Le stock attendu est celui de <b>l’heure où chaque ligne a été comptée</b> : on peut compter pendant que le dépôt vend, les ventes faites ensuite ne créent pas d’écart.</span>

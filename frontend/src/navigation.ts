@@ -11,6 +11,8 @@ export interface NavItem {
   label: string;
   icon: IconName;
   badge?: 'achats' | 'inventaires';
+  /** Sous-menu (un mot, sans icône) : la ligne s'ouvre et se ferme, `to` est sa première page. */
+  enfants?: { to: string; label: string }[];
 }
 
 export interface MenuProfil {
@@ -48,11 +50,10 @@ const REGLAGES_SITE: Record<'owner' | 'director' | 'manager', NavItem[]> = {
 
 export const MENU_GERANT: NavItem[] = [
   { to: '/gerant', label: 'Accueil', icon: 'home' },
-  { to: '/gerant/ventes', label: 'Ventes', icon: 'cart' },
-  { to: '/gerant/achats', label: 'Achats', icon: 'truck', badge: 'achats' },
-  { to: '/gerant/produits', label: 'Produits', icon: 'crate' },
+  { to: '/gerant/ventes', label: 'Ventes', icon: 'cart', enfants: [{ to: '/gerant/ventes', label: 'Ventes' }, { to: '/gerant/clients', label: 'Clients' }] },
+  { to: '/gerant/achats', label: 'Achats', icon: 'truck', badge: 'achats', enfants: [{ to: '/gerant/achats', label: 'Achats' }, { to: '/gerant/fournisseurs', label: 'Fournisseurs' }] },
+  { to: '/gerant/produits', label: 'Produits', icon: 'crate', enfants: [{ to: '/gerant/produits', label: 'Produits' }, { to: '/gerant/categories', label: 'Catégories' }] },
   { to: '/gerant/inventaire', label: 'Inventaire', icon: 'scale', badge: 'inventaires' },
-  { to: '/gerant/clients', label: 'Clients', icon: 'users' },
   { to: '/gerant/caisses', label: 'Caisses', icon: 'wallet' },
   { to: '/gerant/rapports', label: 'Rapports', icon: 'chart' },
 ];
@@ -61,9 +62,8 @@ export const MENU_GERANT: NavItem[] = [
 export const NAVIGATION: Record<Exclude<Profil, 'owner' | 'director'>, MenuProfil> = {
   seller: {
     principal: [
-      { to: '/vente', label: 'Ventes', icon: 'cart' },
+      { to: '/vente', label: 'Ventes', icon: 'cart', enfants: [{ to: '/vente', label: 'Ventes' }, { to: '/vente/clients', label: 'Clients' }] },
       { to: '/vente/caisse', label: 'Ma caisse', icon: 'wallet' },
-      { to: '/vente/clients', label: 'Clients', icon: 'users' },
     ],
     profil: [COMPTE.seller],
   },

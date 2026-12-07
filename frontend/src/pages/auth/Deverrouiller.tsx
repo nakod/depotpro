@@ -46,7 +46,7 @@ export function Deverrouiller() {
 
   const taper = (c: string) => {
     setErreur(null);
-    setPin((p) => (c === '⌫' ? p.slice(0, -1) : p.length < 4 ? p + c : p));
+    setPin((p) => (c === 'C' ? '' : c === '⌫' ? p.slice(0, -1) : p.length < 4 ? p + c : p));
   };
 
   return (
@@ -77,9 +77,9 @@ export function Deverrouiller() {
             </div>
             {erreur ? <p className="err" role="alert" style={{ textAlign: 'center' }}>{erreur}</p> : null}
             <div className="pin-pad">
-              {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((c, i) =>
-                c ? <button key={i} type="button" onClick={() => taper(c)} aria-label={c === '⌫' ? 'Effacer' : c}>{c}</button> : <span key={i} />,
-              )}
+              {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map((c, i) => (
+                <button key={i} type="button" className={c === 'C' ? 'clear' : undefined} onClick={() => taper(c)} aria-label={c === '⌫' ? 'Effacer le dernier chiffre' : c === 'C' ? 'Tout effacer' : c} title={c === 'C' ? 'Tout effacer' : undefined}>{c}</button>
+              ))}
             </div>
             {users.length > 1 ? (
               <button type="button" className="btn sm block" style={{ marginTop: 14 }} onClick={() => { setChoisi(null); setPin(''); }}>Changer d'utilisateur</button>

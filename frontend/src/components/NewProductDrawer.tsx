@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/theme/icons';
+import { AsyncButton } from './AsyncButton';
+import { Combo } from './Combo';
 import { AmountInput } from './AmountInput';
 import { Drawer } from './Drawer';
 
@@ -47,6 +49,9 @@ export function NewProductDrawer({
   const [prixVente, setPrixVente] = useState('');
   const [consigne, setConsigne] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Panneau « Nouvelle catégorie » ouvert par-dessus le produit : texte tapé, null = fermé.
+  const [sousPanneau, setSousPanneau] = useState<string | null>(null);
+  const [erreurCategorie, setErreurCategorie] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const nomRef = useRef<HTMLInputElement>(null);
   const formatRef = useRef<HTMLInputElement>(null);
@@ -57,8 +62,9 @@ export function NewProductDrawer({
     if (!open) return undefined;
     setNom(prefill);
     setFormat('');
-    setCategorie(categories[0]?.id ?? '');
+    setCategorie('');
     setNouvelleCategorie('');
+    setSousPanneau(null);
     setPrixAchat('');
     setPrixVente('');
     setConsigne(true);
@@ -66,10 +72,6 @@ export function NewProductDrawer({
     const minuteur = window.setTimeout(() => (prefill ? formatRef : nomRef).current?.focus(), 60);
     return () => window.clearTimeout(minuteur);
   }, [open]);
-
-  useEffect(() => {
-    if (open && !categorie && categories[0]) setCategorie(categories[0].id);
-  }, [open, categories, categorie]);
 
   const modifie = () => setErreur(null);
 
@@ -80,8 +82,8 @@ export function NewProductDrawer({
         ? 'Le nom est obligatoire.'
         : !format.trim()
           ? 'Le format est obligatoire.'
-          : categorie === '__nouvelle' && !nouvelleCategorie.trim()
-            ? 'Donnez un nom à la nouvelle catégorie.'
+          : !categorie
+            ? 'Choisissez la catégorie, ou ajoutez-la.'
             : !prixAchat || !prixVente
               ? 'Les deux prix sont obligatoires.'
               : null;
@@ -108,20 +110,34 @@ export function NewProductDrawer({
     }
   };
 
+  const choisie = categorie === '__nouvelle' ? nouvelleCategorie : categories.find((c) => c.id === categorie)?.label;
+
+  // « Ajouter une catégorie » : on ne perd rien de ce qui est saisi ; Annuler ramène au produit.
+  const creerCategorie = () => {
+    const nomCategorie = (sousPanneau ?? '').trim();
+    if (nomCategorie.length < 2) return setErreurCategorie('Le nom est obligatoire.');
+    if (categories.some((c) => sansAccents(c.label) === sansAccents(nomCategorie))) return setErreurCategorie('Cette catégorie existe déjà : choisissez-la dans la liste.');
+    setCategorie('__nouvelle');
+    setNouvelleCategorie(nomCategorie);
+    setSousPanneau(null);
+    setErreur(null);
+  };
+
   return (
+    <>
     <Drawer
       titre="Nouveau produit"
-      open={open}
+      open={open && sousPanneau === null}
       onClose={onClose}
       footer={
         <>
           <button type="button" className="btn" onClick={onClose}>
             Annuler
           </button>
-          <button type="button" className="btn pri" disabled={!enLigne || envoi} onClick={creer}>
+          <AsyncButton type="button" className="btn pri" disabled={!enLigne} onClick={creer}>
             <Icon name="check" />
             Créer et ajouter
-          </button>
+          </AsyncButton>
         </>
       }
     >
@@ -141,18 +157,31 @@ export function NewProductDrawer({
         <input ref={formatRef} id="np-format" className="input" placeholder="Ex. 65 cl · casier 12" value={format} onChange={(e) => { setFormat(e.target.value); modifie(); }} />
       </div>
       <div className="field">
-        <label htmlFor="np-cat">Catégorie</label>
-        <select id="np-cat" className="input" value={categorie} onChange={(e) => { setCategorie(e.target.value); modifie(); }}>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.label}
-            </option>
-          ))}
-          <option value="__nouvelle">+ Nouvelle catégorie…</option>
-        </select>
-        {categorie === '__nouvelle' ? (
-          <input className="input" style={{ marginTop: 6 }} aria-label="Nom de la nouvelle catégorie" placeholder="Nom de la nouvelle catégorie" value={nouvelleCategorie} onChange={(e) => { setNouvelleCategorie(e.target.value); modifie(); }} />
-        ) : null}
+        <span className="lbl">Catégorie *</span>
+        {categorie ? (
+          <div className="picker">
+            <div className="chosen">
+              <span className="ini">{(choisie ?? '').slice(0, 2).toUpperCase()}</span>
+              <span><b>{choisie}</b>{categorie === '__nouvelle' ? <span>Nouvelle catégorie, créée avec le produit</span> : null}</span>
+            </div>
+            <button type="button" className="btn" onClick={() => { setCategorie(''); setNouvelleCategorie(''); }}>
+              <Icon name="x" />
+              <span>Changer</span>
+            </button>
+          </div>
+        ) : (
+          <Combo<{ id: string; label: string }>
+            label="Catégorie"
+            placeholder="Rechercher une catégorie"
+            min={1}
+            tout
+            items={categories}
+            getLabel={(c) => c.label}
+            onPick={(c) => { setCategorie(c.id); modifie(); }}
+            onCreate={(texte) => { setErreurCategorie(null); setSousPanneau(texte); }}
+            createLabel={(texte) => `Ajouter une catégorie « ${texte} »`}
+          />
+        )}
       </div>
       <div className="grid2">
         <div className="field">
@@ -169,5 +198,37 @@ export function NewProductDrawer({
         <span>Casier consigné</span>
       </label>
     </Drawer>
+    <Drawer
+      titre="Nouvelle catégorie"
+      open={open && sousPanneau !== null}
+      onClose={() => setSousPanneau(null)}
+      footer={
+        <>
+          <button type="button" className="btn" onClick={() => setSousPanneau(null)}>
+            Annuler
+          </button>
+          <button type="button" className="btn pri" onClick={creerCategorie}>
+            <Icon name="check" />
+            Créer
+          </button>
+        </>
+      }
+    >
+      {erreurCategorie ? (
+        <div className="banner err" role="alert">
+          <Icon name="alert" />
+          <span>{erreurCategorie}</span>
+        </div>
+      ) : null}
+      <div className="field">
+        <label htmlFor="nc-nom">Nom de la catégorie *</label>
+        <input id="nc-nom" className="input" placeholder="Ex. Boissons chaudes" value={sousPanneau ?? ''} onChange={(e) => { setSousPanneau(e.target.value); setErreurCategorie(null); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); creerCategorie(); } }} />
+      </div>
+    </Drawer>
+    </>
   );
+}
+
+function sansAccents(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 }

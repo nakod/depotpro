@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '@/theme/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/http';
 import { messageErreur } from '@/api/errors';
@@ -123,7 +124,7 @@ export function Clients() {
       <ListPage<Customer>
         titre="Clients"
         sousTitre={`Ce que doit chaque maquis, bar ou boutique de ${me?.activeSite?.name ?? ''}`}
-        action={<button type="button" className="btn pri big" disabled={lectureSeule} onClick={() => setNouveau(true)}>+ Nouveau client</button>}
+        action={<button type="button" className="btn pri big" disabled={lectureSeule} onClick={() => setNouveau(true)}><Icon name="plus" />Nouveau client</button>}
         stats={<StatCards actif={filtre} onChange={(k) => setFiltre(k as FiltreClient)} items={([['tous', 'Tous'], ['doivent', 'Doivent'], ['plafond', 'Plafond dépassé']] as [FiltreClient, string][])
           .map(([key, label]) => ({ key, label, count: groupe(key).length, value: fcfa(groupe(key).reduce((a, c) => a + c.moneyBalance, 0)) }))} />}
         toolbar={<div className="search"><input className="input" aria-label="Rechercher" placeholder="Nom, quartier ou téléphone" value={q} onChange={(e) => setQ(e.target.value)} /></div>}

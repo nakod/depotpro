@@ -1,4 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { EcranFin } from '@/components/EcranFin';
+import { Icon } from '@/theme/icons';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { api, ouvrirPdf } from '@/api/http';
@@ -101,8 +103,8 @@ export function MaCaisse() {
 
   if (cloture) {
     return (
-      <div className="done">
-        <div className="ok">✓</div>
+      <EcranFin integre>
+        <div className="ok"><Icon name="check" /></div>
         <h2>Caisse clôturée</h2>
         <p>Espèces comptées : <b>{fcfa(cloture.compte)}</b>{cloture.ecart ? ` · écart de ${fcfa(cloture.ecart)} signalé au gérant` : ' · compte juste'}.</p>
         <p>Le résumé de la journée est envoyé au gérant.</p>
@@ -110,7 +112,7 @@ export function MaCaisse() {
           {online ? <AsyncButton type="button" className="btn big" onClick={() => ouvrirPdf(`/api/cash_sessions/${cloture.id}/report.pdf`)}>Imprimer le résumé</AsyncButton> : null}
           <Link className="btn pri big" to="/vente" onClick={() => setCloture(null)}>Retour aux ventes</Link>
         </div>
-      </div>
+      </EcranFin>
     );
   }
 

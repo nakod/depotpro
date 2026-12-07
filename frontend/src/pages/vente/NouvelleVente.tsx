@@ -12,6 +12,9 @@ import { AsyncButton } from '@/components/AsyncButton';
 import { CategoryChips, TOUTES_CATEGORIES } from '@/components/CategoryChips';
 import { Combo } from '@/components/Combo';
 import { Drawer } from '@/components/Drawer';
+import { EcranFin } from '@/components/EcranFin';
+import { NewProductDrawer } from '@/components/NewProductDrawer';
+import { Icon } from '@/theme/icons';
 import { EditorLayout } from '@/layout/EditorLayout';
 import { etatPaiement, PaymentRows } from '@/components/PaymentRows';
 import { ProductTiles } from '@/components/ProductTiles';
@@ -89,6 +92,7 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
   } | null>(null);
   const [motif, setMotif] = useState('');
   const [clientDrawer, setClientDrawer] = useState<string | null>(null);
+  const [nouveauProduit, setNouveauProduit] = useState<string | null>(null);
   const gerant = profil === 'manager';
 
   const { data: produits = [] } = useQuery({ queryKey: ['catalogue-vente'], queryFn: () => api<Hydra<SiteProduct>>('/api/site_products', { query: { itemsPerPage: 200, active: true } }).then((r) => r.member) });
@@ -199,17 +203,17 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
   if (step === 3 && derniere) {
     return (
       <>
-        <div className="done">
-          <div className="ok">✓</div>
+        <EcranFin>
+          <div className="ok"><Icon name="check" /></div>
           <h2>Vente {derniere.number} enregistrée</h2>
           <p>{derniere.clientName} · {nb(derniere.quantity)} casier(s) · <b>{fcfa(derniere.total)}</b></p>
           {derniere.monnaie > 0 ? <p className="pay-amount"><span>Monnaie à rendre</span><b>{fcfa(derniere.monnaie)}</b></p> : null}
           <p>Le stock est mis à jour{derniere.clientName !== 'Client comptoir' ? ' et le compte du client aussi' : ''}.</p>
           <div className="acts">
-            <button type="button" className="btn big" onClick={() => window.print()}>Imprimer le ticket</button>
-            <button type="button" className="btn big" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Vente ${derniere.number} — ${fcfa(derniere.total)} — ${derniere.site}`)}`, '_blank', 'noopener')}>Envoyer par WhatsApp</button>
-            <Link className="btn big" to={liste}>Retour aux ventes</Link>
-            <button type="button" className="btn pri big" onClick={() => { setDerniere(null); setStep(1); }}>Nouvelle vente</button>
+            <button type="button" className="btn big" onClick={() => window.print()}><Icon name="print" />Imprimer le ticket</button>
+            <button type="button" className="btn big" onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Vente ${derniere.number} — ${fcfa(derniere.total)} — ${derniere.site}`)}`, '_blank', 'noopener')}><Icon name="send" />Envoyer par WhatsApp</button>
+            <Link className="btn big" to={liste}><Icon name="back" />Retour aux ventes</Link>
+            <button type="button" className="btn pri big" style={{ gridColumn: '1/-1' }} onClick={() => { setDerniere(null); setStep(1); }}><Icon name="plus" />Nouvelle vente</button>
           </div>
           <div className="ticket-print" aria-hidden="true">
             <h3>{derniere.site}</h3>
@@ -221,10 +225,15 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
             <div className="l"><span>Monnaie</span><span>{nb(derniere.monnaie)}</span></div>
             <div style={{ textAlign: 'center' }}>Merci de votre visite{derniere.horsLigne ? ' · enregistré hors ligne' : ''}</div>
           </div>
-        </div>
+        </EcranFin>
       </>
     );
   }
+
+  const casiers = lignes.reduce((a, l) => a + l.quantity, 0);
+  const modes = Object.entries(d.pay).filter(([, v]) => parseInt(v || '0', 10) > 0);
+  const nomMode: Record<string, string> = { cash: 'Espèces', mtn_momo: 'MTN MoMo', moov_money: 'Moov Money', credit: 'À crédit' };
+  const maintenant = new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   return (
     <>
@@ -235,37 +244,72 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
         etape={step}
         retour={liste}
         total={fcfa(total)}
-        onVider={() => setD(VIDE)}
+        libelleTotal={step === 1 ? 'Total' : 'À payer'}
+        libelleDocument={`Ticket${step === 1 ? ` (${nb(casiers)})` : ''}`}
+        onVider={lignes.length ? () => setD(VIDE) : undefined}
         actions={
           step === 1 ? (
             <AsyncButton type="button" className="btn pri big" disabled={!peutContinuerVente(lignes.length, caisseOk)} onClick={() => setStep(2)}>Continuer : paiement</AsyncButton>
           ) : (
             <>
-              <button type="button" className="btn big" onClick={() => setStep(1)}>Retour</button>
-              <AsyncButton type="button" className="btn pri big" disabled={!peutValider || envoi} onClick={valider}>{envoi ? 'Enregistrement…' : 'Valider la vente'}</AsyncButton>
+              <button type="button" className="btn big" onClick={() => setStep(1)}><Icon name="back" /><span>Retour</span></button>
+              <AsyncButton type="button" className="btn pri big" disabled={!peutValider || envoi} onClick={valider}><Icon name="check" />{envoi ? 'Enregistrement…' : 'Valider la vente'}</AsyncButton>
             </>
           )
         }
         document={
           <div className="paper">
             <div className="paper-h">
-              <div className="t"><h2>Ticket</h2><span>{me?.activeSite?.name}</span></div>
-              <div className="meta">Client : <b>{client?.name ?? 'Client comptoir'}</b></div>
+              <div className="t"><h2>Ticket</h2></div>
+              <div className="meta">{me?.activeSite?.name} · {maintenant}</div>
+              <div className="meta">Client : <b style={{ color: 'var(--ink)' }}>{client?.name ?? 'Client comptoir'}</b></div>
             </div>
             <div className="paper-b">
               {lignes.length === 0 ? <div className="empty">Touchez un produit pour l’ajouter au ticket.</div> : lignes.map((l) => (
                 <div className="line" key={l.produit.id}>
-                  <div><b>{l.produit.name}</b><span>{l.quantity} × {fcfa(l.produit.salePrice)}</span></div>
-                  <span className="st">{fcfa(l.quantity * l.produit.salePrice)}</span>
+                  <div><b>{l.produit.name}</b> <span className="pu">{(l.produit.format ?? '').split(' · ')[0]} · {fcfa(l.produit.salePrice)}</span></div>
+                  <div className="st">{fcfa(l.quantity * l.produit.salePrice)}</div>
+                  {step === 1 ? (
+                    <div className="ctl">
+                      <QtyStepper label={l.produit.name} value={l.quantity} onChange={(n) => qte(l.produit.id, n)} />
+                      <button type="button" className="trash" aria-label={`Retirer ${l.produit.name}`} onClick={() => qte(l.produit.id, 0)}><Icon name="trash" /></button>
+                    </div>
+                  ) : <div className="pu" style={{ gridColumn: '1/-1' }}>{l.quantity} × {fcfa(l.produit.salePrice)}</div>}
                 </div>
               ))}
+              {consignes > 0 ? (
+                <div className="box" style={{ margin: '10px 0 4px' }}>
+                  <div className="box-t">
+                    <span><b>Casiers vides rendus</b><br /><span className="pu" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{consignes} casier(s) consigné(s) dans cette vente</span></span>
+                    {step === 1 ? <QtyStepper label="casier vide" value={d.returned} onChange={(n) => maj({ returned: n })} /> : <b>{d.returned}</b>}
+                  </div>
+                  {manquants > 0 && client ? (
+                    <div>
+                      <span className="lbl">{manquants} casier(s) manquant(s)</span>
+                      {step === 1 ? (
+                        <div className="seg" style={{ marginTop: 6 }}>
+                          <button type="button" className={d.crateMode === 'pay_deposit' ? 'on' : ''} onClick={() => maj({ crateMode: 'pay_deposit' })}>Payer la consigne<small>{fcfa(manquants * (me?.activeSite?.crateDeposit ?? 3600))}</small></button>
+                          <button type="button" className={d.crateMode === 'on_account' ? 'on' : ''} onClick={() => maj({ crateMode: 'on_account' })}>Au compte du client<small>{manquants} casier(s) dû(s)</small></button>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {d.returned > consignes ? <span className="pu" style={{ fontSize: 12.5, color: 'var(--green-d)' }}>{d.returned - consignes} vide(s) de plus : enregistrés en « retour de casiers ».</span> : null}
+                </div>
+              ) : null}
             </div>
             <div className="paper-f">
               <div className="rows">
-                <div className="row"><span>Produits ({lignes.reduce((a, l) => a + l.quantity, 0)} casier(s))</span><b>{fcfa(subtotal)}</b></div>
-                <div className="row"><span>Consigne</span><b>{fcfa(depositAmount)}</b></div>
+                <div className="row"><span>Produits ({nb(casiers)} casier{casiers > 1 ? 's' : ''})</span><b>{fcfa(subtotal)}</b></div>
+                {depositAmount ? <div className="row"><span>Consigne {manquants} × {fcfa(me?.activeSite?.crateDeposit ?? 3600)}</span><b>{fcfa(depositAmount)}</b></div> : null}
+                {d.crateMode === 'on_account' && manquants > 0 && client ? <div className="row"><span>Casiers au compte du client</span><b>{manquants}</b></div> : null}
                 <div className="row total"><span>Total</span><b>{fcfa(total)}</b></div>
               </div>
+              {step >= 2 && modes.length ? (
+                <div className="rows" style={{ marginTop: 8, borderTop: '1px dashed #CBD4D0', paddingTop: 6 }}>
+                  {modes.map(([m, v]) => <div className="row" key={m}><span>{nomMode[m] ?? m}</span><b>{fcfa(parseInt(v, 10))}</b></div>)}
+                </div>
+              ) : null}
             </div>
           </div>
         }
@@ -275,41 +319,39 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
         </div>
         {step === 1 ? (
           <>
-            <section className="card">
-              <h2>Client</h2>
-              <Combo<Customer>
-                label="Client"
-                placeholder="Nom ou téléphone du client (3 caractères minimum)"
-                items={clients}
-                getLabel={(c) => c.name}
-                getSub={(c) => [c.type, c.phone].filter(Boolean).join(' · ')}
-                getPhone={(c) => c.phone}
-                onPick={(c) => maj({ clientId: c.id })}
-                onCreate={(texte) => setClientDrawer(texte)}
-                hint={client ? undefined : 'Aucun client choisi = vente au comptoir (ni crédit, ni casiers au compte).'}
-              />
-              {client ? (
-                <div className="picker" style={{ marginTop: 10 }}>
-                  <div className="chosen"><span className="ini">{client.name.slice(0, 2).toUpperCase()}</span><span><b>{client.name}</b><span>{libelleType(client)}{client.phone ? ` · ${client.phone}` : ''} · doit {fcfa(client.moneyBalance)} · plafond {fcfa(client.creditLimit)}</span></span><button type="button" className="btn sm" onClick={() => maj({ clientId: '' })}>Changer</button></div>
+            <section className="box" aria-labelledby="t-cl">
+              <div className="box-t"><b id="t-cl">Client</b></div>
+              {!client ? (
+                <Combo<Customer>
+                  label="Client"
+                  placeholder="Nom ou téléphone du client (3 caractères minimum)"
+                  items={clients}
+                  getLabel={(c) => c.name}
+                  getSub={(c) => [c.type, c.phone].filter(Boolean).join(' · ')}
+                  getPhone={(c) => c.phone}
+                  onPick={(c) => maj({ clientId: c.id })}
+                  onCreate={(texte) => setClientDrawer(texte)}
+                  hint="Aucun client choisi = vente au comptoir (ni crédit, ni casiers au compte)."
+                />
+              ) : (
+                <div className="picker">
+                  <div className="chosen"><span className="ini">{client.name.slice(0, 2).toUpperCase()}</span><span><b>{client.name}</b><span>{libelleType(client)}{client.phone ? ` · ${client.phone}` : ''} · doit {fcfa(client.moneyBalance)} · plafond {fcfa(client.creditLimit)}</span></span></div>
+                  <button type="button" className="btn" onClick={() => maj({ clientId: '' })}><Icon name="x" /><span>Changer</span></button>
                 </div>
-              ) : null}
-              {!gerant ? <div className="banner info" style={{ marginTop: 10 }}>Un client créé par le caissier n’a pas de crédit : le plafond reste à 0 jusqu’à l’accord du gérant.</div> : null}
+              )}
+              {!gerant ? <div className="banner info">Un client créé par le caissier n’a pas de crédit : le plafond reste à 0 jusqu’à l’accord du gérant.</div> : null}
             </section>
-            <section className="card">
-              <div className="card-h"><div><h2>Produits</h2><p className="sub">Un appui = un casier (ou un pack).</p></div></div>
-              <div className="toolbar"><div className="search"><input className="input" aria-label="Rechercher un produit" placeholder="Rechercher ou scanner un code-barres" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
+            <section className="box" aria-labelledby="t-pr">
+              <div className="box-t"><b id="t-pr">Produits</b><span style={{ fontSize: 12.5, color: 'var(--muted)' }}>Un appui = un casier (ou un pack)</span></div>
+              <div className="combo-row">
+                <div className="search" style={{ maxWidth: 'none' }}>
+                  <Icon name="search" />
+                  <input className="input" aria-label="Rechercher un produit" placeholder="Rechercher ou scanner un code-barres" value={q} onChange={(e) => setQ(e.target.value)} />
+                </div>
+                {gerant ? <button type="button" className="btn combo-add" aria-label="Nouveau produit" title="Nouveau produit" onClick={() => setNouveauProduit('')}><Icon name="plus" /></button> : null}
+              </div>
               <CategoryChips allCount={produits.length} categories={categories.map((c) => ({ key: c.id, label: c.label, count: produits.filter((p) => (p.category ?? '').endsWith(`/${c.id}`)).length }))} value={cat} onChange={setCat} />
-              <ProductTiles produits={filtres} quantites={d.panier} requete={q} onAjouter={(p) => qte(p.id, (d.panier[p.id] ?? 0) + 1)} />
-            </section>
-            <section className="card">
-              <h2>Casiers vides rendus</h2>
-              <QtyStepper label="casier vide" value={d.returned} onChange={(n) => maj({ returned: n })} />
-              {manquants > 0 && client ? (
-                <div className="seg" style={{ marginTop: 10 }}>
-                  <button type="button" className={d.crateMode === 'pay_deposit' ? 'on' : ''} onClick={() => maj({ crateMode: 'pay_deposit' })}>Payer la consigne ({fcfa(manquants * (me?.activeSite?.crateDeposit ?? 3600))})</button>
-                  <button type="button" className={d.crateMode === 'on_account' ? 'on' : ''} onClick={() => maj({ crateMode: 'on_account' })}>Au compte du client ({manquants})</button>
-                </div>
-              ) : null}
+              <ProductTiles produits={filtres} quantites={d.panier} requete={q} onAjouter={(p) => qte(p.id, (d.panier[p.id] ?? 0) + 1)} onCreer={gerant ? (t) => setNouveauProduit(t) : undefined} />
             </section>
           </>
         ) : (
@@ -325,6 +367,26 @@ export function NouvelleVente({ liste, profil }: { liste: string; profil: 'selle
           />
         )}
       </EditorLayout>
+      {gerant ? (
+        <NewProductDrawer
+          open={nouveauProduit !== null}
+          prefill={nouveauProduit ?? ''}
+          onClose={() => setNouveauProduit(null)}
+          categories={categories.map((c) => ({ id: c.id, label: c.label }))}
+          enLigne={online}
+          onCreer={async (p) => {
+            const cree = await api<SiteProduct>('/api/site_products', { method: 'POST', body: {
+              newProduct: { name: p.name, format: p.format, category: p.categoryId ? `/api/categories/${p.categoryId}` : null, newCategory: p.newCategory, deposit: p.deposit },
+              salePrice: p.salePrice,
+              purchasePrice: p.purchasePrice,
+            } });
+            await qc.invalidateQueries({ queryKey: ['catalogue-vente'] });
+            await qc.invalidateQueries({ queryKey: ['categories-vente'] });
+            if (cree?.id) qte(cree.id, 1);
+            toast(`${p.name} créé et ajouté à la vente.`);
+          }}
+        />
+      ) : null}
       <NouveauClientDrawer
         open={clientDrawer !== null}
         texte={clientDrawer ?? ''}

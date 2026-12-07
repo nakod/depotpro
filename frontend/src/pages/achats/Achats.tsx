@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Icon } from '@/theme/icons';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/http';
@@ -101,7 +102,7 @@ export function Achats({ nouveau }: { nouveau: string }) {
       <ListPage<PurchaseReceipt>
         titre="Achats"
         sousTitre="Achats et réceptions du site"
-        action={gerant || hasRole('ROLE_STOREKEEPER') ? <Link className="btn pri" to={nouveau}>+ Nouvel achat</Link> : undefined}
+        action={gerant || hasRole('ROLE_STOREKEEPER') ? <Link className="btn pri big" to={nouveau}><Icon name="plus" />Nouvel achat</Link> : undefined}
         stats={<StatCards actif={filtre} onChange={(k) => setFiltre(k as FiltreAchat)} items={[
           { key: 'a_valider', label: 'À valider', count: compte('a_valider').n, value: gerant ? fcfa(compte('a_valider').total) : `${compte('a_valider').crates} casiers` },
           { key: 'ecart', label: 'Avec écart', count: compte('ecart').n, value: gerant ? fcfa(compte('ecart').total) : `${compte('ecart').crates} casiers` },

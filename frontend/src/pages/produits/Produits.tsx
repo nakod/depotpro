@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Icon } from '@/theme/icons';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/http';
@@ -134,7 +135,7 @@ export function Produits({ inventaire }: { inventaire: string }) {
   const actions = (
     <div className="acts-h">
       <Link className="btn big" to={inventaire}>Faire un inventaire</Link>
-      {gerant ? <button type="button" className="btn pri big" disabled={lectureSeule} onClick={() => setNouveau(true)}>+ Nouveau produit</button> : null}
+      {gerant ? <button type="button" className="btn pri big" disabled={lectureSeule} onClick={() => setNouveau(true)}><Icon name="plus" />Nouveau produit</button> : null}
     </div>
   );
 
