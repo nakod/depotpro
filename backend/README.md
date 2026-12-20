@@ -35,6 +35,8 @@ Sans Apache : `php -S 127.0.0.1:8000 -t public`.
 
 Premier Super-admin en production : `php bin/console app:admin:create "Nom" "Prénom" email@exemple.com +22990000001 "MotDePasse"` (`--support` pour un compte Support). Les cinq champs sont obligatoires ; un champ absent est demandé (mot de passe masqué). Le compte se connecte sur `/admin/connexion`, par téléphone ou par email.
 
+Mot de passe perdu d'un compte plateforme : pas de « Code oublié » (il alerte les responsables d'un dépôt, qu'un Super-admin ou un Support n'a pas). Sur le serveur : `php bin/console app:admin:reset-password +22990000001 "Provisoire1"` (téléphone ou email ; mot de passe demandé, masqué, s'il est absent). Le mot de passe posé est provisoire : sessions révoquées, nouveau mot de passe exigé à la connexion, réinitialisation au journal d'audit.
+
 Tâches planifiées (une seule ligne) : `* * * * * cd /chemin/backend && php bin/console app:cron >> var/log/cron.log 2>&1`
 
 ## Configuration (`.env`)
