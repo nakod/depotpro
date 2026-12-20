@@ -1,0 +1,8 @@
+framework:
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+        # Expéditeur par défaut : MAILER_FROM / MAILER_FROM_NAME (.env).
+        envelope:
+            sender: '%env(MAILER_FROM)%'
+        headers:
+            From: '%env(MAILER_FROM_NAME)% <%env(MAILER_FROM)%>'

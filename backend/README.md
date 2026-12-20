@@ -52,6 +52,8 @@ Tâches planifiées (une seule ligne) : `* * * * * cd /chemin/backend && php bin
 | `MEDIA_STORAGE_DIR` | Fichiers téléversés (scans de BL) |
 | `MESSENGER_TRANSPORT_DSN` | File asynchrone (`doctrine://…table_name=dp_messenger_messages`) |
 | `WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN` | Passerelle WhatsApp ; vide = envoi simulé (`var/log/whatsapp.log`) |
+| `MAILER_DSN` | Serveur SMTP (Symfony Mailer) : `smtps://utilisateur%40domaine:motdepasse@mail20.lwspanel.com:465` (LWS, SSL implicite) ; `null://null` = aucun envoi (tests) |
+| `MAILER_FROM`, `MAILER_FROM_NAME` | Expéditeur de tous les emails (`noreply@nakod.net`, « DépôtPro ») |
 | `SESSION_TTL` | Durée d’une session en secondes, comptée depuis la connexion (défaut `14400` = 4 h) |
 | `MOMO_API_URL`, `MOMO_API_KEY` | Passerelle PayConnect (MTN MoMo, Moov) ; vide = passerelle simulée |
 
